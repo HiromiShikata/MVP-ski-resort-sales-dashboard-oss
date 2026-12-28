@@ -1,0 +1,265 @@
+import { useState } from "react";
+import type { useAccountIssuance } from "../repository/useAccountIssuance";
+type AccountIssuanceData = ReturnType<typeof useAccountIssuance>;
+export type AccountIssuanceViewProps = Partial<AccountIssuanceData> & {
+  tenants?: readonly { id: string; name: string }[];
+  tenantId?: string | null;
+  onTenantChange?: (tenantId: string) => void;
+  roleNames?: readonly string[];
+  view?: unknown;
+  unassignedSection?: React.ReactNode;
+};
+export function AccountIssuanceView({
+  accounts = [],
+  roles = [],
+  facilities = [],
+  loading = false,
+  error = null,
+  issued = null,
+  csvResults = [],
+  issue = async () => false,
+  importCsv = async () => undefined,
+  clearIssued = () => undefined,
+  tenants = [],
+  tenantId = null,
+  onTenantChange,
+  unassignedSection = null,
+}: AccountIssuanceViewProps) {
+  const [loginId, setLoginId] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [roleId, setRoleId] = useState("");
+  const [facilityIds, setFacilityIds] = useState<string[]>([]);
+  const [consent, setConsent] = useState(false);
+  const role = roles.find((item) => item.id === roleId);
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!consent) return;
+    await issue({ loginId, displayName, roleId, facilityIds });
+    setLoginId("");
+    setDisplayName("");
+    setConsent(false);
+  };
+  return (
+    <section className="grid min-w-0 gap-5 text-[#1B2A41]">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-bold">アカウント発行</h2>
+        {tenants.length > 0 && (
+          <select
+            aria-label="テナント"
+            value={tenantId ?? ""}
+            onChange={(event) => onTenantChange?.(event.target.value)}
+            className="h-10 rounded-md border px-3"
+          >
+            {tenants.map((tenant) => (
+              <option key={tenant.id} value={tenant.id}>
+                {tenant.name}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      {unassignedSection}
+      {error && (
+        <p
+          role="alert"
+          className="rounded-md bg-red-50 p-3 text-sm text-red-700"
+        >
+          {error}
+        </p>
+      )}
+      <div className="grid gap-5 lg:grid-cols-[repeat(2,minmax(0,1fr))]">
+        <div className="rounded-lg border bg-white p-5 shadow-sm">
+          <h3 className="mb-4 text-lg font-semibold">アカウントを発行</h3>
+          <form className="grid gap-4" onSubmit={(event) => void submit(event)}>
+            <label className="grid gap-1 text-sm">
+              ログインID
+              <input
+                required
+                value={loginId}
+                onChange={(event) => setLoginId(event.target.value)}
+                className="h-10 rounded-md border px-3"
+              />
+            </label>
+            <label className="grid gap-1 text-sm">
+              氏名
+              <input
+                required
+                value={displayName}
+                onChange={(event) => setDisplayName(event.target.value)}
+                className="h-10 rounded-md border px-3"
+              />
+            </label>
+            <label className="grid gap-1 text-sm">
+              ロール
+              <select
+                required
+                value={roleId}
+                onChange={(event) => {
+                  setRoleId(event.target.value);
+                  setFacilityIds([]);
+                }}
+                className="h-10 rounded-md border px-3"
+              >
+                <option value="">選択してください</option>
+                {roles.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {role?.facilityScope === "assigned" && (
+              <fieldset className="grid gap-2 text-sm">
+                <legend>担当施設</legend>
+                {facilities.length === 0 ? (
+                  <p className="text-gray-500">登録済みの施設がありません</p>
+                ) : (
+                  facilities.map((facility) => (
+                    <label
+                      key={facility.id}
+                      className="flex items-center gap-2"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={facilityIds.includes(facility.id)}
+                        onChange={(event) =>
+                          setFacilityIds((current) =>
+                            event.target.checked
+                              ? [...current, facility.id]
+                              : current.filter((id) => id !== facility.id),
+                          )
+                        }
+                      />
+                      {facility.name}
+                    </label>
+                  ))
+                )}
+              </fieldset>
+            )}
+            <p className="text-xs text-gray-600">
+              氏名とログインIDはログインと権限管理のために使います
+            </p>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                required
+                checked={consent}
+                onChange={(event) => setConsent(event.target.checked)}
+              />
+              利用目的に同意を得ています
+            </label>
+            <button
+              type="submit"
+              disabled={!consent}
+              className="h-10 rounded-md bg-[#2F5E9E] px-4 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              発行
+            </button>
+          </form>
+        </div>
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
+          <div className="rounded-lg border bg-white p-5 shadow-sm">
+            <h3 className="mb-3 text-lg font-semibold">初期パスワード</h3>
+            {issued ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <code className="rounded bg-slate-100 px-3 py-2">
+                  {issued.initialPassword}
+                </code>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void navigator.clipboard?.writeText(issued.initialPassword)
+                  }
+                  className="rounded-md border px-3 py-2 text-sm"
+                >
+                  コピー
+                </button>
+                <button
+                  type="button"
+                  onClick={clearIssued}
+                  className="rounded-md border px-3 py-2 text-sm"
+                >
+                  閉じる
+                </button>
+              </div>
+            ) : (
+              <p className="text-sm text-gray-500">1回だけ表示されます</p>
+            )}
+          </div>
+          <div className="rounded-lg border bg-white p-5 shadow-sm">
+            <h3 className="mb-3 text-lg font-semibold">CSVで発行</h3>
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              className="w-full min-w-0 max-w-full"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) void file.text().then(importCsv);
+              }}
+            />
+            {csvResults.length > 0 && (
+              <ul className="mt-3 grid gap-1 text-sm">
+                {csvResults.map((result, index) => (
+                  <li
+                    key={`${result.loginId}-${index}`}
+                    className={result.ok ? "text-green-700" : "text-red-700"}
+                  >
+                    {result.loginId || "CSV"}: {result.message}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </div>
+      <div className="overflow-x-auto rounded-lg border bg-white p-5 shadow-sm">
+        <h3 className="mb-3 text-lg font-semibold">発行したアカウント</h3>
+        <table className="w-full whitespace-nowrap text-left text-sm">
+          <thead>
+            <tr className="border-b text-gray-600">
+              <th className="py-2">ログインID</th>
+              <th>氏名</th>
+              <th>ロール</th>
+              <th>担当施設</th>
+              <th>発行日</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan={5} className="py-5 text-center">
+                  読み込み中
+                </td>
+              </tr>
+            ) : accounts.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="py-5 text-center text-gray-500">
+                  発行したアカウントはありません
+                </td>
+              </tr>
+            ) : (
+              accounts.map((account) => (
+                <tr key={account.loginId} className="border-b">
+                  <td className="py-2">{account.loginId}</td>
+                  <td>{account.displayName}</td>
+                  <td>{account.roleName}</td>
+                  <td>
+                    {account.facilityIds
+                      .map(
+                        (id) =>
+                          facilities.find((facility) => facility.id === id)
+                            ?.name,
+                      )
+                      .filter(Boolean)
+                      .join("、") || "—"}
+                  </td>
+                  <td>{account.createdAt.slice(0, 10)}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

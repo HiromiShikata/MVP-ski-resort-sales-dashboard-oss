@@ -1,0 +1,159 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 20.0% 97.1%;
+    --foreground: 216 41.3% 18.0%;
+    --card: 0 0% 100.0%;
+    --card-foreground: 216 41.3% 18.0%;
+    --primary: 216 41.3% 18.0%;
+    --primary-foreground: 0 0% 100.0%;
+    --secondary: 214 43.8% 93.7%;
+    --secondary-foreground: 216 41.3% 18.0%;
+    --muted: 220 20.0% 97.1%;
+    --muted-foreground: 222 5.5% 35.7%;
+    --accent: 214 43.8% 93.7%;
+    --accent-foreground: 216 41.3% 18.0%;
+    --destructive: 7 51.6% 47.8%;
+    --destructive-foreground: 0 0% 100.0%;
+    --border: 220 4.8% 75.3%;
+    --input: 220 4.8% 75.3%;
+    --ring: 215 54.1% 40.2%;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
+  }
+  h1, h2 {
+    font-family: "Noto Serif JP", serif;
+  }
+}
+
+@layer components {
+  .forecast-empty {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    color: #1b2a41;
+  }
+  .forecast-empty-header,
+  .forecast-empty-explanation-header,
+  .forecast-empty-factor-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .forecast-empty-title {
+    font-family: "Noto Serif JP", serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .forecast-empty-badge {
+    border-radius: 0.25rem;
+    background: #e9eff8;
+    padding: 0.125rem 0.5rem;
+    color: #2f5e9e;
+    font-size: 0.75rem;
+  }
+  .forecast-empty-layout {
+    display: grid;
+    min-width: 0;
+    gap: 1.25rem;
+  }
+  .forecast-empty-main {
+    display: grid;
+    min-width: 0;
+    gap: 1.25rem;
+  }
+  .forecast-empty-summary {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+  .forecast-empty-card,
+  .forecast-empty-explanation {
+    border: 1px solid #bdbfc3;
+    background: white;
+  }
+  .forecast-empty-card-header {
+    padding: 1.5rem 1.5rem 0.5rem;
+  }
+  .forecast-empty-card-content {
+    padding: 0 1.5rem 1.5rem;
+  }
+  .forecast-empty-label,
+  .forecast-empty-detail,
+  .forecast-empty-explanation-intro,
+  .forecast-empty-explanation-date {
+    color: #565960;
+    font-size: 0.75rem;
+  }
+  .forecast-empty-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  .forecast-empty-chart-title {
+    font-family: "Noto Serif JP", serif;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .forecast-empty-chart-content {
+    padding: 0 1.5rem 1.5rem;
+  }
+  .forecast-empty-chart {
+    display: flex;
+    height: 15rem;
+    align-items: flex-end;
+    border: 1px dashed #a9bedc;
+    border-radius: 0.5rem;
+    padding: 0 2.5rem 1.25rem;
+  }
+  .forecast-empty-chart-message {
+    width: 100%;
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .forecast-empty-explanation {
+    border-left: 4px solid #2f5e9e;
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+  }
+  .forecast-empty-explanation-title {
+    font-weight: 600;
+  }
+  .forecast-empty-close {
+    color: #2f5e9e;
+    font-size: 0.875rem;
+  }
+  .forecast-empty-factors {
+    display: grid;
+    gap: 1rem;
+    margin-top: 0.75rem;
+  }
+  .forecast-empty-factor {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .forecast-empty-factor-label {
+    font-size: 0.75rem;
+  }
+  .forecast-empty-factor-bar {
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: #e9eff8;
+  }
+  .forecast-empty-explanation-date {
+    margin-top: 1rem;
+    border-top: 1px solid #bdbfc3;
+    padding-top: 0.75rem;
+  }
+  @media (min-width: 768px) {
+    .forecast-empty-layout {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+    }
+  }
+}
