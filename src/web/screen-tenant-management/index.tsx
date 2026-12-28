@@ -5,6 +5,14 @@ export function TenantManagementPage({
 }: {
   enabled?: boolean;
 }) {
-  return <TenantManagementView {...useTenantManagement(enabled)} />;
+  const tenantManagement = useTenantManagement(enabled);
+  return (
+    <TenantManagementView
+      tenants={tenantManagement.tenants}
+      loading={tenantManagement.loading}
+      error={tenantManagement.error}
+      create={tenantManagement.create}
+    />
+  );
 }
 export default TenantManagementPage;

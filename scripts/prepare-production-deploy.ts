@@ -25,6 +25,7 @@ function readEnvironmentValue(variable: string): string {
 }
 
 function validateInput(): { appPathId: string; databaseId: string; superAdminLoginId: string } {
+  if (process.env.DEPLOY_REF !== "refs/heads/main") invalid("DEPLOY_REF");
   if (process.env.DEPLOY_TARGET !== "production") invalid("DEPLOY_TARGET");
 
   const appPathId = readEnvironmentValue("APP_PATH_ID");
