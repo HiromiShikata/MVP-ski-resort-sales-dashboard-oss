@@ -22,7 +22,7 @@ The app is served only under the path in `src/shared/app-path.ts`. Requests outs
 
 ## Deployment
 
-Deployment is manual: run the `workflow_dispatch` action and enter `production` for `target_environment`. The workflow checks the input before changing deployment files.
+Deployment is manual and runs only from the `main` branch: run the `workflow_dispatch` action on `main` and enter `production` for `target_environment`. The workflow checks the branch and input before changing deployment files.
 
 The required repository secrets are `APP_PATH_ID`, `D1_DATABASE_ID`, `SUPER_ADMIN_LOGIN_ID`, `CLOUDFLARE_API_TOKEN`, and `CLOUDFLARE_ACCOUNT_ID`. Do not commit their values.
 

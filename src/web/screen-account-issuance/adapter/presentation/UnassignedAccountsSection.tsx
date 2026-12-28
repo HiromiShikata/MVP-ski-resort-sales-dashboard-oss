@@ -1,6 +1,7 @@
 import { useState } from "react";
-import type { UnassignedAccount, UnassignedAccountAssignment } from "../repository/useUnassignedAccounts";
 
+export type UnassignedAccount = { id: string; loginId: string; displayName: string };
+export type UnassignedAccountAssignment = { userId: string; roleId: string; facilityIds: string[] };
 type Role = { id: string; name: string; kind?: string; facilityScope?: "all" | "assigned" };
 type Facility = { id: string; name: string };
 

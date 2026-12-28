@@ -1,8 +1,14 @@
 import { useState } from "react";
-import type { useTenantManagement } from "../repository/useTenantManagement";
-export type TenantManagementViewProps = Partial<
-  ReturnType<typeof useTenantManagement>
-> & { view?: unknown };
+export type ManagedTenant = { id: string; name: string };
+export type TenantManagementViewModel = {
+  tenants: ManagedTenant[];
+  loading: boolean;
+  error: string | null;
+  create: (name: string) => Promise<boolean>;
+};
+export type TenantManagementViewProps = Partial<TenantManagementViewModel> & {
+  view?: unknown;
+};
 export function TenantManagementView({
   tenants = [],
   loading = false,

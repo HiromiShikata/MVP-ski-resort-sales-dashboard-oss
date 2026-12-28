@@ -13,9 +13,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
+    environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 7
     env:
+      DEPLOY_REF: ${{ github.ref }}
       DEPLOY_TARGET: ${{ inputs.target_environment }}
       APP_PATH_ID: ${{ secrets.APP_PATH_ID }}
       D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}

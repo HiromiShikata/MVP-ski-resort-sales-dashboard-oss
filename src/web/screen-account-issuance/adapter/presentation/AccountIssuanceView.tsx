@@ -1,7 +1,47 @@
 import { useState } from "react";
-import type { useAccountIssuance } from "../repository/useAccountIssuance";
-type AccountIssuanceData = ReturnType<typeof useAccountIssuance>;
-export type AccountIssuanceViewProps = Partial<AccountIssuanceData> & {
+export type AccountIssuanceRole = {
+  id: string;
+  name: string;
+  kind?: string;
+  facilityScope?: "all" | "assigned";
+};
+export type AccountIssuanceFacility = { id: string; name: string };
+export type IssuedAccount = {
+  loginId: string;
+  displayName: string;
+  roleId: string;
+  roleName: string;
+  facilityIds: string[];
+  createdAt: string;
+};
+export type AccountIssuanceResult = {
+  loginId: string;
+  ok: boolean;
+  message: string;
+};
+export type AccountIssuanceRecord = {
+  loginId: string;
+  initialPassword: string;
+};
+export type AccountIssuanceInput = {
+  loginId: string;
+  displayName: string;
+  roleId: string;
+  facilityIds: string[];
+};
+export type AccountIssuanceViewModel = {
+  accounts: IssuedAccount[];
+  roles: AccountIssuanceRole[];
+  facilities: AccountIssuanceFacility[];
+  loading: boolean;
+  error: string | null;
+  issued: AccountIssuanceRecord | null;
+  csvResults: AccountIssuanceResult[];
+  issue: (input: AccountIssuanceInput) => Promise<boolean>;
+  importCsv: (text: string) => Promise<void>;
+  clearIssued: () => void;
+};
+export type AccountIssuanceViewProps = Partial<AccountIssuanceViewModel> & {
   tenants?: readonly { id: string; name: string }[];
   tenantId?: string | null;
   onTenantChange?: (tenantId: string) => void;
