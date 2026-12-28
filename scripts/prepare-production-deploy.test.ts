@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 const appPathPlaceholder = "00000000-0000-4000-8000-000000000000";
 const databasePlaceholder = "00000000-0000-0000-0000-000000000000";
 const superAdminPlaceholder = "__SUPER_ADMIN_LOGIN_ID__";
+const deployRef = "refs/heads/main";
 const temporaryDirectories: string[] = [];
 
 const fixtureContents = {
@@ -30,9 +31,10 @@ function createFixture(overrides: Partial<typeof fixtureContents> = {}) {
 }
 
 function runPrepareProductionDeploy(mode: string, directory: string, values: Record<string, string | undefined>) {
+  const defaultValues = { DEPLOY_REF: deployRef, ...values };
   const result = spawnSync(process.execPath, ["--experimental-strip-types", join(process.cwd(), "scripts/prepare-production-deploy.ts"), mode], {
     cwd: directory,
-    env: Object.fromEntries(Object.entries({ ...process.env, DEPLOY_TARGET: undefined, APP_PATH_ID: undefined, D1_DATABASE_ID: undefined, SUPER_ADMIN_LOGIN_ID: undefined, ...values }).filter(([, value]) => value !== undefined)),
+    env: Object.fromEntries(Object.entries({ ...process.env, DEPLOY_TARGET: undefined, DEPLOY_REF: undefined, APP_PATH_ID: undefined, D1_DATABASE_ID: undefined, SUPER_ADMIN_LOGIN_ID: undefined, ...defaultValues }).filter(([, value]) => value !== undefined)),
     encoding: "utf8",
   });
   return { ...result, output: `${result.stdout ?? ""}${result.stderr ?? ""}` };
@@ -47,6 +49,46 @@ afterEach(() => {
 });
 
 describe("prepare-production-deploy", () => {
+  it.each([
+    { name: "main branch", ref: deployRef, expectedStatus: 0 },
+    { name: "other branch", ref: "refs/heads/feature/deploy", expectedStatus: 1 },
+    { name: "tag", ref: "refs/tags/v1.0.0", expectedStatus: 1 },
+    { name: "missing ref", ref: undefined, expectedStatus: 1 },
+  ])("requires DEPLOY_REF for check mode: $name", ({ ref, expectedStatus }) => {
+    const fixture = createFixture();
+    const before = readFixture(fixture.paths);
+    const result = runPrepareProductionDeploy("check", fixture.directory, {
+      DEPLOY_TARGET: "production",
+      DEPLOY_REF: ref,
+      APP_PATH_ID: "11111111-1111-4111-8111-111111111111",
+      D1_DATABASE_ID: "22222222-2222-4222-8222-222222222222",
+      SUPER_ADMIN_LOGIN_ID: "demo-super-admin",
+    });
+    expect(result.status).toBe(expectedStatus);
+    if (expectedStatus !== 0) expect(result.output).toContain("DEPLOY_REF");
+    expect(readFixture(fixture.paths)).toEqual(before);
+  });
+
+  it.each([
+    { name: "main branch", ref: deployRef, expectedStatus: 0 },
+    { name: "other branch", ref: "refs/heads/feature/deploy", expectedStatus: 1 },
+    { name: "tag", ref: "refs/tags/v1.0.0", expectedStatus: 1 },
+    { name: "missing ref", ref: undefined, expectedStatus: 1 },
+  ])("requires DEPLOY_REF for apply mode: $name", ({ ref, expectedStatus }) => {
+    const fixture = createFixture();
+    const before = readFixture(fixture.paths);
+    const result = runPrepareProductionDeploy("apply", fixture.directory, {
+      DEPLOY_TARGET: "production",
+      DEPLOY_REF: ref,
+      APP_PATH_ID: "11111111-1111-4111-8111-111111111111",
+      D1_DATABASE_ID: "22222222-2222-4222-8222-222222222222",
+      SUPER_ADMIN_LOGIN_ID: "demo-super-admin",
+    });
+    expect(result.status).toBe(expectedStatus);
+    if (expectedStatus !== 0) expect(result.output).toContain("DEPLOY_REF");
+    if (expectedStatus !== 0) expect(readFixture(fixture.paths)).toEqual(before);
+  });
+
   it.each([
     { name: "no input", values: {}, variable: "DEPLOY_TARGET" },
     { name: "empty DEPLOY_TARGET", values: { DEPLOY_TARGET: "" }, variable: "DEPLOY_TARGET" },
