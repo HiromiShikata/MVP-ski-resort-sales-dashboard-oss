@@ -195,7 +195,8 @@ describe("HomePage AI question panel", () => {
     let resolveAnswer: ((response: Response) => void) | undefined;
     vi.stubGlobal("fetch", routeFetch(() => new Promise<Response>((resolve) => { resolveAnswer = resolve; })));
     renderHomePage();
-    await waitFor(() => expect((screen.getByRole("combobox", { name: "施設" }) as HTMLSelectElement).value).toBe("facility-a"));
+    await flushAnswerUpdate();
+    expect((screen.getByRole("combobox", { name: "施設" }) as HTMLSelectElement).value).toBe("facility-a");
     fireEvent.change(screen.getByRole("textbox", { name: "質問を入力" }), { target: { value: "質問" } });
     fireEvent.click(screen.getByRole("button", { name: "送信" }));
     await waitFor(() => expect(screen.getByRole("status")).toBeTruthy());
