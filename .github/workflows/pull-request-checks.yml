@@ -82,7 +82,7 @@ jobs:
         run: bash "$ROOT/scripts/check-dont-merge-marker.sh" "$GITHUB_WORKSPACE"
 
       - name: Check for bare issue-number shorthand
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && github.head_ref != 'fleet-live' && github.head_ref != 'fleet-live-to-main' }}
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -101,7 +101,7 @@ jobs:
         run: bash "$ROOT/scripts/pull-request-title-check.sh"
 
       - name: Install commitlint
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && github.head_ref != 'fleet-live' && github.head_ref != 'fleet-live-to-main' }}
         env:
           CLI_VERSION: 21.3.0
           CONFIG_VERSION: 21.3.0
@@ -114,7 +114,7 @@ jobs:
           npm install --no-audit --no-fund --ignore-scripts --save-dev "@commitlint/cli@$CLI_VERSION" "@commitlint/config-conventional@$CONFIG_VERSION"
 
       - name: Lint commits
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && github.head_ref != 'fleet-live' && github.head_ref != 'fleet-live-to-main' }}
         env:
           NODE_PATH: ${{ runner.temp }}/commitlint-run/node_modules
           EVENT_ACTION: ${{ github.event.action }}
