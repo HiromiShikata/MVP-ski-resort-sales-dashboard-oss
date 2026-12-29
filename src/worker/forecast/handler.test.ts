@@ -212,12 +212,12 @@ describe("handleGetForecast", () => {
       weatherShiftYen: null,
     });
     expect(body.explanation).toEqual({
-      modelId: "@cf/meta/llama-3.1-8b-instruct",
+      modelId: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
       body: "週末に向けて来場が増える見込みです。",
     });
     expect(run).toHaveBeenCalledTimes(1);
     expect(run).toHaveBeenCalledWith(
-      "@cf/meta/llama-3.1-8b-instruct",
+      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
       { messages: expect.any(Array), max_tokens: 400 },
     );
 
@@ -227,6 +227,14 @@ describe("handleGetForecast", () => {
         .body,
     ).toBe("週末に向けて来場が増える見込みです。");
     expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls Workers AI with the 70B explanation model", async () => {
+    const run = vi.fn(async () => ({ response: "説明" }));
+
+    await handleGetForecast(request(), env({ run }));
+
+    expect(run.mock.calls[0]?.[0]).toBe("@cf/meta/llama-3.3-70b-instruct-fp8-fast");
   });
 
   it("returns insufficient history without calling AI or caching an explanation when every target day is unpredicted", async () => {
@@ -240,7 +248,7 @@ describe("handleGetForecast", () => {
 
     expect(body.days).toHaveLength(7);
     expect(body.days.every((day) => day.expectedYen === null && day.lowYen === null && day.highYen === null)).toBe(true);
-    expect(body.explanation).toEqual({ modelId: "@cf/meta/llama-3.1-8b-instruct", body: null, unavailableReason: "insufficient_history" });
+    expect(body.explanation).toEqual({ modelId: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", body: null, unavailableReason: "insufficient_history" });
     expect(run).not.toHaveBeenCalled();
     expect(state.cache).toEqual(new Map());
   });
@@ -298,14 +306,28 @@ describe("handleGetForecast", () => {
   });
 
   it("does not cache a failed model explanation and reports why it is unavailable", async () => {
+    const successfulRun = vi.fn(async () => ({ response: "説明" }));
+    const successfulResponse = await handleGetForecast(request(), env({ run: successfulRun }));
+    const successfulBody = (await successfulResponse.json()) as {
+      days: { date: string; expectedYen: number; lowYen: number; highYen: number; weatherShiftYen: number | null }[];
+    };
+    state.cache = new Map();
+
     const run = vi.fn(async () => {
       throw new Error("model unavailable");
     });
     const response = await handleGetForecast(request(), env({ run }));
+    const body = (await response.json()) as {
+      days: { date: string; expectedYen: number; lowYen: number; highYen: number; weatherShiftYen: number | null }[];
+      explanation: { modelId: string; body: string | null; unavailableReason?: string };
+    };
 
     expect(response.status).toBe(200);
-    expect((await response.json()) as { explanation: { body: string | null; unavailableReason?: string } }).toMatchObject({
-      explanation: { body: null, unavailableReason: "ai_unavailable" },
+    expect(body.days).toEqual(successfulBody.days);
+    expect(body.explanation).toEqual({
+      modelId: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      body: null,
+      unavailableReason: "ai_unavailable",
     });
     expect(run).toHaveBeenCalledTimes(1);
     expect(state.cache.get("facility-a|2026-12-22")).toBeUndefined();
@@ -322,7 +344,7 @@ describe("handleGetForecast", () => {
     await handleGetForecast(request(), env({ run }));
 
     expect(state.cache.get("facility-a|2026-12-22")).toEqual({
-      modelId: "@cf/meta/llama-3.1-8b-instruct",
+      modelId: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
       body: "十分な履歴に基づく説明",
     });
   });

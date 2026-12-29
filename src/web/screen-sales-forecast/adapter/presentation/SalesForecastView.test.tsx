@@ -133,12 +133,13 @@ describe("SalesForecastView", () => {
   });
 
   it.each([
-    { kind: "insufficient_history" as const, message: "登録が足りないため、説明はありません", reason: "登録が足りないため、説明はありません" },
-    { kind: "error" as const, message: "AIから説明を取得できませんでした", reason: "AIから説明を取得できませんでした" },
-  ])("shows the $kind explanation reason", ({ kind, message, reason }) => {
+    { kind: "insufficient_history" as const, message: "登録が足りないため、説明はありません", reason: "登録が足りないため、説明はありません", expectedForecastHeading: "来週の予測売上（12/23〜12/29）" },
+    { kind: "error" as const, message: "AIから説明を取得できませんでした", reason: "AIから説明を取得できませんでした", expectedForecastHeading: "来週の予測売上（12/23〜12/29）" },
+  ])("shows the $kind explanation reason with the forecast", ({ kind, message, reason, expectedForecastHeading }) => {
     const html = renderToStaticMarkup(<SalesForecastView view={unavailableViewData({ kind, message })} />);
 
     expect(html).toContain(reason);
+    expect(html).toContain(expectedForecastHeading);
   });
 
   it("shows no amount, range, crowded-day sentence, or forecast digits when there is no predicted day", () => {

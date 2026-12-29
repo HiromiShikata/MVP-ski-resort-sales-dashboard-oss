@@ -23,6 +23,6 @@ describe("buildExplanationMessages", () => {
   });
 
   it("uses a US-company model", () => {
-    expect(explanationModelId).toBe("@cf/meta/llama-3.1-8b-instruct");
+    expect(explanationModelId).toBe("@cf/meta/llama-3.3-70b-instruct-fp8-fast");
   });
 });
