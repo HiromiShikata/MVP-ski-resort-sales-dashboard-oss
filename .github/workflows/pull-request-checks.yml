@@ -1,0 +1,167 @@
+name: Pull request checks
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pull-request-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pull-request-checks:
+    name: pull-request-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    env:
+      REPOSITORY: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      - name: Checkout base revision checks
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base-checkout
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /.github/workflows/configs/
+            /.gitleaks.toml
+            /.gitleaksignore
+
+      - name: Export base revision checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$GITHUB_WORKSPACE/base-checkout"
+          root="$RUNNER_TEMP/base-revision"
+          rm -rf "$root"
+          mkdir -p "$root"
+          for path in scripts .github/workflows/configs .gitleaks.toml .gitleaksignore; do
+            if [ -e "$base/$path" ]; then
+              (cd "$base" && cp -a --parents "$path" "$root/")
+            fi
+          done
+          rm -rf "$base"
+          echo "ROOT=$root" >> "$GITHUB_ENV"
+
+      - name: Use Node.js
+        if: ${{ !cancelled() }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+
+      - name: Check for DONTMERGE marker
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: bash "$ROOT/scripts/check-dont-merge-marker.sh" "$GITHUB_WORKSPACE"
+
+      - name: Check for bare issue-number shorthand
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          PR_TITLE=$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER" --jq .title)
+          export PR_TITLE
+          git log --format=%s "origin/$DEFAULT_BRANCH..HEAD" > "$RUNNER_TEMP/commit-subjects.txt"
+          bash "$ROOT/scripts/reject-bare-issue-number-references.sh" "$RUNNER_TEMP/commit-subjects.txt"
+
+      - name: Check PR title follows conventional commit format
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: bash "$ROOT/scripts/pull-request-title-check.sh"
+
+      - name: Install commitlint
+        if: ${{ !cancelled() }}
+        env:
+          CLI_VERSION: 21.3.0
+          CONFIG_VERSION: 21.3.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/commitlint-run"
+          cd "$RUNNER_TEMP/commitlint-run"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund --ignore-scripts --save-dev "@commitlint/cli@$CLI_VERSION" "@commitlint/config-conventional@$CONFIG_VERSION"
+
+      - name: Lint commits
+        if: ${{ !cancelled() }}
+        env:
+          NODE_PATH: ${{ runner.temp }}/commitlint-run/node_modules
+          EVENT_ACTION: ${{ github.event.action }}
+          EVENT_BEFORE: ${{ github.event.before }}
+          DEFAULT_BRANCH_REF: origin/${{ github.event.repository.default_branch }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          COMMITLINT_BIN: ${{ runner.temp }}/commitlint-run/node_modules/.bin/commitlint
+          COMMITLINT_CONFIG: ${{ runner.temp }}/base-revision/.github/workflows/configs/commitlint.config.mjs
+        shell: bash
+        run: bash "$ROOT/scripts/pull-request-commit-lint.sh"
+
+      - name: Download and verify gitleaks binary
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          GITLEAKS_VERSION="8.30.1"
+          GITLEAKS_ARCHIVE="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -sSLf --retry 3 --retry-all-errors "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${GITLEAKS_ARCHIVE}" -o "$GITLEAKS_ARCHIVE"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  ${GITLEAKS_ARCHIVE}" | sha256sum --check
+          tar -xzf "$GITLEAKS_ARCHIVE" gitleaks
+          chmod +x gitleaks
+          ./gitleaks version
+
+      - name: Run gitleaks on pull request commits
+        if: ${{ !cancelled() }}
+        env:
+          GIT_AUTH_TOKEN: ${{ github.token }}
+          GITLEAKS_BIN: ${{ runner.temp }}/gitleaks
+          GITLEAKS_LOG: ${{ runner.temp }}/gitleaks.log
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The base config is copied over the pull request's, so the pull request cannot supply its own allowlist.
+          cp "$ROOT/.gitleaks.toml" "$GITHUB_WORKSPACE/.gitleaks.toml"
+          if [ -f "$ROOT/.gitleaksignore" ]; then
+            cp "$ROOT/.gitleaksignore" "$GITHUB_WORKSPACE/.gitleaksignore"
+          else
+            rm -f "$GITHUB_WORKSPACE/.gitleaksignore"
+          fi
+          bash "$ROOT/scripts/pull-request-gitleaks.sh"
+
+      - name: Check linked issues in pull request description
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACCOUNT_OWNER: HiromiShikata
+        shell: bash
+        run: bash "$ROOT/scripts/check-pull-request-linked-issues-runner.sh"
