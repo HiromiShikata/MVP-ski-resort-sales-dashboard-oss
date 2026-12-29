@@ -2,6 +2,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomePage } from "./index";
 
+vi.mock("recharts", async (importOriginal) => ({ ...(await importOriginal<typeof import("recharts")>()), ResponsiveContainer: () => null }));
+
 const user = { id: "user-1", loginId: "login-1", displayName: "利用者", role: { id: "role-owner", name: "Owner", kind: "owner" as const, facilityScope: "all" as const, permissions: [] } };
 
 const stubFacilities = [
