@@ -72,19 +72,27 @@ function isWeatherDay(value: unknown): value is WeatherDay {
   );
 }
 
-export type WeatherResponse = { today: string; areaName?: string; observationStationName?: string; days: WeatherDay[] };
+export type WeatherResponse = {
+  today: string;
+  areaName?: string;
+  observationStationName?: string;
+  observationStationPublishesWeather?: boolean;
+  days: WeatherDay[];
+};
 
 export function parseWeatherResponse(body: unknown): WeatherResponse | null {
   if (typeof body !== "object" || body === null) return null;
   const today = (body as Record<string, unknown>).today;
   const areaName = (body as Record<string, unknown>).areaName;
   const observationStationName = (body as Record<string, unknown>).observationStationName;
+  const observationStationPublishesWeather = (body as Record<string, unknown>).observationStationPublishesWeather;
   const days = (body as Record<string, unknown>).days;
   if (
     typeof today !== "string" ||
     !/^\d{4}-\d{2}-\d{2}$/.test(today) ||
     (areaName !== undefined && typeof areaName !== "string") ||
     (observationStationName !== undefined && typeof observationStationName !== "string") ||
+    (observationStationPublishesWeather !== undefined && typeof observationStationPublishesWeather !== "boolean") ||
     !Array.isArray(days) ||
     days.length === 0 ||
     !days.every(isWeatherDay)
@@ -94,6 +102,7 @@ export function parseWeatherResponse(body: unknown): WeatherResponse | null {
     today,
     ...(typeof areaName === "string" ? { areaName } : {}),
     ...(typeof observationStationName === "string" ? { observationStationName } : {}),
+    ...(typeof observationStationPublishesWeather === "boolean" ? { observationStationPublishesWeather } : {}),
     days: [...days].sort((first, second) =>
       first.date.localeCompare(second.date),
     ),
@@ -153,6 +162,7 @@ export function weatherSourceLabel(
   dailyRows: readonly SalesWeatherRow[],
   status: WeatherStatus,
   observationStationName: string | null,
+  publishesWeather = true,
 ): string {
   if (status === "unselected") return "施設を選択してください";
   if (status === "loading") return "天気を取得中";
@@ -161,6 +171,10 @@ export function weatherSourceLabel(
     return observationStationName === null
       ? "天気：気象庁（過去は観測値、今日は予報）"
       : `天気：気象庁 ${observationStationName}（過去は観測値、今日は予報）`;
+  if (dailyRows.every((row) => row.weather === null) && !publishesWeather)
+    return observationStationName === null
+      ? "天気：この観測所は天気を発表していません（気温と積雪のみ）"
+      : `天気：気象庁 ${observationStationName} は天気を発表していません（気温と積雪のみ）`;
   if (dailyRows.every((row) => row.weather === null))
     return "天気：取得できませんでした";
   return observationStationName === null

@@ -69,6 +69,9 @@ export default function DailySalesWeatherScreen({
               ? currentWeather.response.observationStationName
               : null)
           : null,
+        currentWeather?.status === "loaded"
+          ? currentWeather.response.observationStationPublishesWeather !== false
+          : true,
       )}
       dailyRows={dailyRows}
       chartRows={chartRows}

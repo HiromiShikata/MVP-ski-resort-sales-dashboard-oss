@@ -135,6 +135,7 @@ export async function handleGetWeather(
         source: "気象庁",
         areaName: area.name,
         observationStationName: area.observationStation.name,
+        observationStationPublishesWeather: area.observationStation.pageKind === "local",
         today,
         days,
       },

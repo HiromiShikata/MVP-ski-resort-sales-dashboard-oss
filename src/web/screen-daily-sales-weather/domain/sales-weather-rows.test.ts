@@ -44,8 +44,10 @@ describe("weatherSourceLabel", () => {
     { status: "loaded" as const, rows: [salesWeatherRow("2026-11-28", { weather: null })], station: "長野", expected: "天気：取得できませんでした" },
     { status: "loaded" as const, rows: [salesWeatherRow("2026-11-28"), salesWeatherRow("2026-11-29", { weather: null })], station: "長野", expected: "天気：気象庁 長野（一部の日は取得できませんでした）" },
     { status: "loaded" as const, rows: [salesWeatherRow("2026-11-28"), salesWeatherRow("2026-11-29", { weather: null })], station: null, expected: "天気：気象庁（一部の日は取得できませんでした）" },
-  ])("returns the exact $status coverage label", ({ status, rows, station, expected }) => {
-    expect(weatherSourceLabel(rows, status, station)).toBe(expected);
+    { status: "loaded" as const, rows: [salesWeatherRow("2026-11-28", { weather: null }), salesWeatherRow("2026-11-29", { weather: null })], station: "白馬", publishesWeather: false, expected: "天気：気象庁 白馬 は天気を発表していません（気温と積雪のみ）" },
+    { status: "loaded" as const, rows: [salesWeatherRow("2026-11-28", { weather: null })], station: "白馬", publishesWeather: true, expected: "天気：取得できませんでした" }
+  ])("returns the exact $status coverage label", ({ status, rows, station, publishesWeather, expected }) => {
+    expect(weatherSourceLabel(rows, status, station, publishesWeather)).toBe(expected);
   });
 });
 
