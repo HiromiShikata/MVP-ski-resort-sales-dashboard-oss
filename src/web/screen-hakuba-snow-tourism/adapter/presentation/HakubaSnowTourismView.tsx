@@ -87,26 +87,26 @@ export function HakubaSnowTourismView({ seasons, observationMonths, tourismRecor
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="min-w-0">
-            <ResponsiveContainer width="100%" height={260}>
-              <ComposedChart data={seasonChartRows} margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
+            <ResponsiveContainer width="100%" height={320}>
+              <ComposedChart data={seasonChartRows} margin={{ top: 40, right: 8, bottom: 8, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="season" tick={{ fontSize: 11 }} label={{ value: "シーズン", position: "insideBottom", offset: -2, fontSize: 12 }} />
+                <XAxis dataKey="season" tick={{ fontSize: 10 }} angle={-35} textAnchor="end" interval={0} height={56} label={{ value: "シーズン", position: "insideBottom", offset: -2, fontSize: 12 }} />
                 <YAxis width={48} tick={{ fontSize: 11 }} label={{ value: "cm", angle: -90, position: "insideLeft", fontSize: 12 }} />
                 <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Legend verticalAlign="top" align="left" wrapperStyle={{ fontSize: 12, paddingBottom: 4 }} />
                 <Bar dataKey="totalSnowfall" name="降雪の合計（cm）" fill="#2F6DB5" />
                 <Line dataKey="maxSnowDepth" name="最深積雪（cm）" stroke="#1B2A41" strokeWidth={2} dot connectNulls={false} />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
           <div className="min-w-0">
-            <ResponsiveContainer width="100%" height={220}>
-              <LineChart data={seasonChartRows} margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
+            <ResponsiveContainer width="100%" height={270}>
+              <LineChart data={seasonChartRows} margin={{ top: 40, right: 8, bottom: 8, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="season" tick={{ fontSize: 11 }} label={{ value: "シーズン", position: "insideBottom", offset: -2, fontSize: 12 }} />
+                <XAxis dataKey="season" tick={{ fontSize: 10 }} angle={-35} textAnchor="end" interval={0} height={56} label={{ value: "シーズン", position: "insideBottom", offset: -2, fontSize: 12 }} />
                 <YAxis width={48} tick={{ fontSize: 11 }} label={{ value: "℃", angle: -90, position: "insideLeft", fontSize: 12 }} />
                 <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Legend verticalAlign="top" align="left" wrapperStyle={{ fontSize: 12, paddingBottom: 4 }} />
                 <Line dataKey="meanTemperature" name="平均気温（℃）" stroke="#B5473A" strokeWidth={2} dot connectNulls={false} />
               </LineChart>
             </ResponsiveContainer>
@@ -128,7 +128,7 @@ export function HakubaSnowTourismView({ seasons, observationMonths, tourismRecor
               <tbody>
                 {seasons.map((season) => (
                   <tr key={season.season} className="border-b">
-                    <th scope="row" className="py-1 pr-2 font-normal">{season.season}</th>
+                    <th scope="row" className="whitespace-nowrap py-1 pr-2 font-normal">{season.season}</th>
                     <td className="py-1 pr-2 text-right tabular-nums">{formatWithSymbol(season.meanTemperatureCelsius, 1)}</td>
                     <td className="py-1 pr-2 text-right tabular-nums">{formatWithSymbol(season.totalSnowfallCentimeters, 0)}</td>
                     <td className="py-1 text-right tabular-nums">{formatWithSymbol(season.maxSnowDepthCentimeters, 0)}</td>
@@ -168,7 +168,7 @@ export function HakubaSnowTourismView({ seasons, observationMonths, tourismRecor
                     const month = selectedMonths.find((entry) => entry.month === monthNumber);
                     return (
                       <tr key={monthNumber} className="border-b">
-                        <th scope="row" className="py-1 pr-2 font-normal">{monthLabels[monthNumber]}</th>
+                        <th scope="row" className="whitespace-nowrap py-1 pr-2 font-normal">{monthLabels[monthNumber]}</th>
                         <td className="py-1 pr-2 text-right tabular-nums">{month ? formatWithSymbol(month.meanTemperatureCelsius, 1) : ""}</td>
                         <td className="py-1 pr-2 text-right tabular-nums">{month ? formatWithSymbol(month.totalSnowfallCentimeters, 0) : ""}</td>
                         <td className="py-1 text-right tabular-nums">{month ? formatWithSymbol(month.maxSnowDepthCentimeters, 0) : ""}</td>
@@ -200,13 +200,14 @@ export function HakubaSnowTourismView({ seasons, observationMonths, tourismRecor
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="min-w-0">
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={tourismChartRows} margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
+            <p className="mb-1 text-xs text-[#565960]">縦軸：延べ利用者数（百人）</p>
+            <ResponsiveContainer width="100%" height={320}>
+              <BarChart data={tourismChartRows} margin={{ top: 40, right: 8, bottom: 8, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="year" tick={{ fontSize: 11 }} label={{ value: "年（暦年）", position: "insideBottom", offset: -2, fontSize: 12 }} />
-                <YAxis width={64} tick={{ fontSize: 11 }} label={{ value: "延べ利用者数（百人）", angle: -90, position: "insideLeft", fontSize: 12 }} />
+                <XAxis dataKey="year" tick={{ fontSize: 11 }} interval={0} height={40} label={{ value: "年（暦年）", position: "insideBottom", offset: -2, fontSize: 12 }} />
+                <YAxis width={64} tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Legend verticalAlign="top" align="left" wrapperStyle={{ fontSize: 12, paddingBottom: 4 }} />
                 <Bar dataKey="白馬村" fill="#2F6DB5" />
                 <Bar dataKey="小谷村" fill="#5C8A4B" />
                 <Bar dataKey="大町市" fill="#B5473A" />
@@ -230,7 +231,7 @@ export function HakubaSnowTourismView({ seasons, observationMonths, tourismRecor
               <tbody>
                 {yearRows.map((row) => (
                   <tr key={row.calendarYear} className="border-b">
-                    <th scope="row" className="py-1 pr-2 font-normal">{row.calendarYear}年</th>
+                    <th scope="row" className="whitespace-nowrap py-1 pr-2 font-normal">{row.calendarYear}年</th>
                     {tourismMunicipalities.map((municipality) => (
                       <td key={municipality} className="py-1 pr-2 text-right tabular-nums">
                         {formatTotal(row.totals[municipality])}
@@ -270,7 +271,7 @@ export function HakubaSnowTourismView({ seasons, observationMonths, tourismRecor
                 <tbody>
                   {tourismMonthLabels.map((label, index) => (
                     <tr key={label} className="border-b">
-                      <th scope="row" className="py-1 pr-2 font-normal">{label}</th>
+                      <th scope="row" className="whitespace-nowrap py-1 pr-2 font-normal">{label}</th>
                       {tourismMunicipalities.map((municipality) => {
                         const record = selectedRecords.find((entry) => entry.municipality === municipality);
                         const value = record?.monthlyHundredPersons[index] ?? null;
@@ -293,7 +294,7 @@ export function HakubaSnowTourismView({ seasons, observationMonths, tourismRecor
         <CardHeader>
           <CardTitle className="text-base">出典</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3 text-sm text-[#1B2A41]">
+        <CardContent className="flex min-w-0 flex-col gap-3 text-sm text-[#1B2A41]">
           <section className="flex flex-col gap-1">
             <h2 className="font-semibold">気温・降雪・積雪（白馬観測所）</h2>
             <p>出典：気象庁ホームページ（過去の気象データ検索、白馬 月別値、2016年〜2026年）。確認日 {checkedOn}。</p>
@@ -314,7 +315,7 @@ export function HakubaSnowTourismView({ seasons, observationMonths, tourismRecor
             <p>
               編集：白馬村・小谷村・大町市の値は、県の表に印刷された観光地の行を足して作成しました。
             </p>
-            <p>
+            <p className="break-all">
               「出典：観光地利用者数（長野県）、長野県、クリエイティブ・コモンズ・ライセンス表示4.0国際 (http://creativecommons.org/licenses/by/4.0/deed.ja)」
             </p>
           </section>

@@ -1,4 +1,4 @@
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { APP_BASE_PATH } from "../src/shared/app-path.ts";
 import { E2E_LOGIN_ID, E2E_SUPER_ADMIN_LOGIN_ID } from "./e2e-account.ts";
 
@@ -459,3 +459,50 @@ test("daily sales weather view keeps 日別 and 週別 buttons on one line at bo
   expect(buttons.every(({ textHeight, fontSize }) => textHeight <= fontSize * 1.6)).toBe(true);
 });
 
+
+test("the snow and tourism screen shows every x-axis label, keeps axis names clear of the legend, keeps the vertical axis name whole, keeps source text inside the viewport, and keeps season and month names on one line", async ({ page }, testInfo) => {
+  const width = widthLabel(testInfo);
+  await signIn(page, E2E_LOGIN_ID);
+  await goToPage(page, "白馬エリアの雪・気温と利用者数", width);
+  const snowChart = page.locator(".recharts-wrapper").nth(0);
+  const temperatureChart = page.locator(".recharts-wrapper").nth(1);
+  const tourismChart = page.locator(".recharts-wrapper").nth(2);
+
+  for (const chart of [snowChart, temperatureChart]) {
+    const ticks = chart.locator(".recharts-xAxis .recharts-cartesian-axis-tick-value");
+    await expect(ticks).toHaveCount(10);
+    await expect(ticks.filter({ hasText: "2024-25" })).toHaveCount(1);
+  }
+  await expect(tourismChart.locator(".recharts-xAxis .recharts-cartesian-axis-tick-value")).toHaveCount(5);
+
+  const boxOf = async (locator: Locator) => {
+    const box = await locator.boundingBox();
+    expect(box).not.toBeNull();
+    return box ?? { x: 0, y: 0, width: 0, height: 0 };
+  };
+  const overlaps = (first: { x: number; y: number; width: number; height: number }, second: { x: number; y: number; width: number; height: number }) =>
+    !(first.x + first.width <= second.x || second.x + second.width <= first.x || first.y + first.height <= second.y || second.y + second.height <= first.y);
+
+  for (const [chart, axisName] of [
+    [snowChart, "シーズン"],
+    [temperatureChart, "シーズン"],
+    [tourismChart, "年（暦年）"],
+  ] as const) {
+    const legend = await boxOf(chart.locator(".recharts-legend-wrapper"));
+    const axisLabel = await boxOf(chart.locator("text.recharts-label", { hasText: axisName }));
+    expect(overlaps(legend, axisLabel), `${axisName} overlaps the legend`).toBe(false);
+  }
+
+  const verticalName = await boxOf(page.getByText("縦軸：延べ利用者数（百人）"));
+  const chartBox = await boxOf(tourismChart);
+  expect(verticalName.x).toBeGreaterThanOrEqual(chartBox.x);
+  expect(verticalName.x + verticalName.width).toBeLessThanOrEqual(chartBox.x + chartBox.width + 1);
+
+  const viewportWidth = page.viewportSize()?.width ?? 0;
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewportWidth);
+
+  const seasonName = await boxOf(page.getByRole("rowheader", { name: "2016-17", exact: true }));
+  const monthName = await boxOf(page.getByRole("rowheader", { name: "12月", exact: true }).first());
+  expect(seasonName.height).toBeLessThan(36);
+  expect(monthName.height).toBeLessThan(36);
+});
