@@ -1,0 +1,17 @@
+ALTER TABLE users ADD COLUMN email TEXT;
+CREATE UNIQUE INDEX users_email_idx ON users(email) WHERE email IS NOT NULL;
+CREATE TABLE sign_up_requests (id TEXT PRIMARY KEY, email TEXT NOT NULL, organization_name TEXT NOT NULL, display_name TEXT NOT NULL, password_hash TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL, expires_at TEXT NOT NULL, verified_at TEXT);
+CREATE TABLE tenant_subscriptions (tenant_id TEXT PRIMARY KEY REFERENCES tenants(id), plan_code TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('pending_payment','active','past_due','canceled')), stripe_customer_id TEXT UNIQUE, stripe_subscription_id TEXT UNIQUE, current_period_end TEXT, cancel_at_period_end INTEGER NOT NULL DEFAULT 0, ended_at TEXT, data_deletion_due_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE stripe_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, received_at TEXT NOT NULL);
+CREATE TABLE tenant_document_consents (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL REFERENCES tenants(id), user_id TEXT NOT NULL REFERENCES users(id), document TEXT NOT NULL CHECK (document IN ('terms_of_service','privacy_policy')), version TEXT NOT NULL, consented_at TEXT NOT NULL, ip_address TEXT);
+CREATE TABLE password_reset_tokens (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), created_at TEXT NOT NULL, expires_at TEXT NOT NULL, used_at TEXT);
+CREATE TABLE user_totp_credentials (user_id TEXT PRIMARY KEY REFERENCES users(id), encrypted_secret TEXT NOT NULL, confirmed_at TEXT, last_used_step INTEGER);
+CREATE TABLE user_recovery_codes (user_id TEXT NOT NULL REFERENCES users(id), code_hash TEXT NOT NULL, used_at TEXT, PRIMARY KEY (user_id, code_hash));
+CREATE TABLE login_challenges (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), attempt_count INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, expires_at TEXT NOT NULL);
+CREATE TABLE tenant_oidc_connections (tenant_id TEXT PRIMARY KEY REFERENCES tenants(id), issuer TEXT NOT NULL, client_id TEXT NOT NULL, encrypted_client_secret TEXT NOT NULL, email_domain TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE oidc_login_states (state_hash TEXT PRIMARY KEY, tenant_id TEXT NOT NULL REFERENCES tenants(id), nonce TEXT NOT NULL, code_verifier TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL);
+CREATE TABLE audit_logs (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, actor_user_id TEXT, actor_login_id TEXT, action TEXT NOT NULL, target TEXT, ip_address TEXT, created_at TEXT NOT NULL);
+CREATE INDEX audit_logs_tenant_created_idx ON audit_logs(tenant_id, created_at DESC, id DESC);
+CREATE TABLE operator_error_events (id TEXT PRIMARY KEY, occurred_at TEXT NOT NULL, kind TEXT NOT NULL, message TEXT NOT NULL, request_path TEXT, notified_at TEXT);
+CREATE TABLE request_attempts (attempt_key TEXT NOT NULL, window_start TEXT NOT NULL, attempt_count INTEGER NOT NULL, PRIMARY KEY (attempt_key, window_start));
+CREATE TABLE deleted_tenants (tenant_id TEXT PRIMARY KEY, deleted_at TEXT NOT NULL);

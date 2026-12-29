@@ -13,7 +13,7 @@ const temporaryDirectories: string[] = [];
 const fixtureContents = {
   appPath: `export const APP_PATH_ID = "${appPathPlaceholder}";\n`,
   wrangler: `name = "fixture"\n\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "fixture"\ndatabase_id = "${databasePlaceholder}"\n`,
-  migration: `CREATE TABLE users (login_id TEXT, tenant_id TEXT, role_id TEXT);\nUPDATE users SET tenant_id = 'tenant-umino', role_id = 'role-super-admin' WHERE login_id = '${superAdminPlaceholder}';\n`,
+  migration: `CREATE TABLE users (login_id TEXT, tenant_id TEXT, role_id TEXT);\nUPDATE users SET tenant_id = 'tenant-operator', role_id = 'role-super-admin' WHERE login_id = '${superAdminPlaceholder}';\n`,
 };
 
 function createFixture(overrides: Partial<typeof fixtureContents> = {}) {

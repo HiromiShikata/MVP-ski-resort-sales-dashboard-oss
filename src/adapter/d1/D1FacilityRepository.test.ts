@@ -16,8 +16,8 @@ afterEach(() => {
   for (const database of openDatabases.splice(0)) database.close();
 });
 
-const north: Facility = { id: "facility-1", tenantId: "tenant-umino", name: "北の森スキー場", facilityType: "ski_resort", jmaAreaCode: "200000", createdAtIso: "2026-12-01T00:00:00.000Z" };
-const south: Facility = { id: "facility-2", tenantId: "tenant-umino", name: "南の丘ゴルフ場", facilityType: "golf_course", jmaAreaCode: "150000", createdAtIso: "2026-12-02T00:00:00.000Z" };
+const north: Facility = { id: "facility-1", tenantId: "tenant-operator", name: "北の森スキー場", facilityType: "ski_resort", jmaAreaCode: "200000", createdAtIso: "2026-12-01T00:00:00.000Z" };
+const south: Facility = { id: "facility-2", tenantId: "tenant-operator", name: "南の丘ゴルフ場", facilityType: "golf_course", jmaAreaCode: "150000", createdAtIso: "2026-12-02T00:00:00.000Z" };
 
 describe("D1FacilityRepository", () => {
   it("stores facilities and reads them back with their fields", async () => {

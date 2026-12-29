@@ -19,16 +19,16 @@ describe("D1UserFacilityAssignmentRepository", () => {
     ]);
     openDatabases.push(database);
     database.exec(
-      "INSERT INTO users (id, login_id, display_name, password_hash, created_at, tenant_id, role_id) VALUES ('user-1', 'staff-1', '担当者', 'hash', '2026-12-01T00:00:00.000Z', 'tenant-umino', 'role-owner-tenant-umino')",
+      "INSERT INTO users (id, login_id, display_name, password_hash, created_at, tenant_id, role_id) VALUES ('user-1', 'staff-1', '担当者', 'hash', '2026-12-01T00:00:00.000Z', 'tenant-operator', 'role-owner-tenant-operator')",
     );
     database.exec(
-      "INSERT INTO users (id, login_id, display_name, password_hash, created_at, tenant_id, role_id) VALUES ('user-2', 'staff-2', '担当者', 'hash', '2026-12-01T00:00:00.000Z', 'tenant-umino', 'role-owner-tenant-umino')",
+      "INSERT INTO users (id, login_id, display_name, password_hash, created_at, tenant_id, role_id) VALUES ('user-2', 'staff-2', '担当者', 'hash', '2026-12-01T00:00:00.000Z', 'tenant-operator', 'role-owner-tenant-operator')",
     );
     database.exec(
-      "INSERT INTO facilities (id, tenant_id, name, facility_type, jma_area_code, created_at) VALUES ('facility-1', 'tenant-umino', '北の森', 'ski_resort', '200000', '2026-12-01T00:00:00.000Z')",
+      "INSERT INTO facilities (id, tenant_id, name, facility_type, jma_area_code, created_at) VALUES ('facility-1', 'tenant-operator', '北の森', 'ski_resort', '200000', '2026-12-01T00:00:00.000Z')",
     );
     database.exec(
-      "INSERT INTO facilities (id, tenant_id, name, facility_type, jma_area_code, created_at) VALUES ('facility-2', 'tenant-umino', '南の丘', 'golf_course', '150000', '2026-12-01T00:00:00.000Z')",
+      "INSERT INTO facilities (id, tenant_id, name, facility_type, jma_area_code, created_at) VALUES ('facility-2', 'tenant-operator', '南の丘', 'golf_course', '150000', '2026-12-01T00:00:00.000Z')",
     );
     database.exec(
       "INSERT INTO user_facility_assignments (user_id, facility_id) VALUES ('user-1', 'facility-2')",

@@ -19,13 +19,16 @@ import { facilityTypeOptions, type WebFacility } from "../domain/facility";
 import { buildScreenUrl, parseScreenRoute } from "./domain/route";
 import { isPermitted, type Area } from "../../domain/auth/permission";
 import { settingsAreaDefinitions } from "../domain/settings";
+import type { SettingsCard } from "../settings-cards";
 
 export function HomePage({
   user,
   onLoggedOut,
+  settingsCards,
 }: {
   user: AuthUserView;
   onLoggedOut: () => void;
+  settingsCards?: readonly SettingsCard[];
 }) {
   const { logout, failure } = useLogout(onLoggedOut);
   const { facilities, error: facilitiesError, addFacility } = useFacilities();
@@ -50,6 +53,7 @@ export function HomePage({
   const [tenantId, setTenantId] = useState(initialRoute.tenantId);
   const [aiQuestionOpen, setAiQuestionOpen] = useState(true);
   const screenContentRef = useRef<HTMLDivElement>(null);
+  const autoSelectedFacilityRef = useRef(false);
   const navigate = (route: {
     screen?: ScreenKey;
     facilityId?: string | null;
@@ -85,8 +89,10 @@ export function HomePage({
     if (
       facilities.length > 0 &&
       !facilities.some((facility) => facility.id === selectedFacilityId)
-    )
+    ) {
+      autoSelectedFacilityRef.current = true;
       setSelectedFacilityId(facilities[0].id);
+    }
   }, [facilities, selectedFacilityId]);
   const activeEntry =
     screenEntries.find((entry) => entry.key === activeScreenKey) ??
@@ -112,6 +118,10 @@ export function HomePage({
   const aiQuestion = useAiQuestionPanel();
   const { reset: resetAiQuestion } = aiQuestion;
   useEffect(() => {
+    if (autoSelectedFacilityRef.current) {
+      autoSelectedFacilityRef.current = false;
+      return;
+    }
     resetAiQuestion();
   }, [activeScreenKey, selectedFacilityId, periodDays, tenantId, resetAiQuestion]);
   const role = user.role;
@@ -155,6 +165,7 @@ export function HomePage({
         navigate({ screen });
       }}
       role={role}
+      settingsCards={settingsCards}
     />
   ) : (
     <p className="rounded-lg border bg-white p-6 text-sm">

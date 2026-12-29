@@ -12,7 +12,7 @@ afterEach(() => {
 
 const postAuthMigrationNames = () =>
   readdirSync("migrations")
-    .filter((name) => /^(000[3-9]|0010)_.*\.sql$/.test(name))
+    .filter((name) => /^(000[3-9]|00[1-9]\d)_.*\.sql$/.test(name))
     .sort();
 
 function openAllMigrations(): DatabaseSync {
@@ -27,6 +27,32 @@ function openAllMigrations(): DatabaseSync {
 }
 
 describe("post-auth migrations", () => {
+  it("creates all SaaS tables and the users email column in migration 0011", () => {
+    const database = openAllMigrations();
+    const tables = database
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+      .all() as { name: string }[];
+    expect(tables.map((table) => table.name)).toEqual(
+      expect.arrayContaining([
+        "sign_up_requests", "tenant_subscriptions", "stripe_events",
+        "tenant_document_consents", "password_reset_tokens",
+        "user_totp_credentials", "user_recovery_codes", "login_challenges",
+        "tenant_oidc_connections", "oidc_login_states", "audit_logs",
+        "operator_error_events", "request_attempts", "deleted_tenants",
+      ]),
+    );
+    expect(
+      (database.prepare("PRAGMA table_info(users)").all() as { name: string }[]).map(
+        (column) => column.name,
+      ),
+    ).toContain("email");
+    expect(() =>
+      database.exec(
+        "INSERT INTO tenant_subscriptions (tenant_id, plan_code, status, created_at, updated_at) VALUES ('tenant-a', 'standard', 'bogus', '2026-12-28T00:00:00.000Z', '2026-12-28T00:00:00.000Z')",
+      ),
+    ).toThrow(/CHECK constraint failed/);
+  });
+
   it("does not assign SuperAdmin when the committed migration has no production login input", () => {
     const migration = readMigrationSql("0003_create_facilities.sql");
     expect(migration).toContain("__SUPER_ADMIN_LOGIN_ID__");
@@ -40,11 +66,11 @@ describe("post-auth migrations", () => {
     );
     for (const migrationName of postAuthMigrationNames()) opened.database.exec(readMigrationSql(migrationName));
     expect(opened.database.prepare("SELECT id, name FROM tenants ORDER BY id").all()).toEqual([
-      { id: "tenant-umino", name: "海野制作株式会社" },
+      { id: "tenant-operator", name: "Example Operator" },
     ]);
     expect(opened.database.prepare("SELECT id, tenant_id, name, kind, facility_scope FROM roles ORDER BY id").all()).toEqual([
-      { id: "role-owner-tenant-umino", tenant_id: "tenant-umino", name: "Owner", kind: "owner", facility_scope: "all" },
-      { id: "role-super-admin", tenant_id: "tenant-umino", name: "SuperAdmin", kind: "super_admin", facility_scope: "all" },
+      { id: "role-owner-tenant-operator", tenant_id: "tenant-operator", name: "Owner", kind: "owner", facility_scope: "all" },
+      { id: "role-super-admin", tenant_id: "tenant-operator", name: "SuperAdmin", kind: "super_admin", facility_scope: "all" },
     ]);
     expect(opened.database.prepare("SELECT tenant_id, role_id FROM users WHERE login_id = 'demo-super-admin'").all()).toEqual([
       { tenant_id: null, role_id: null },
@@ -96,7 +122,7 @@ describe("post-auth migrations", () => {
     );
     expect(() =>
       database.exec(
-        "INSERT INTO role_permissions (role_id, area, operation) VALUES ('role-owner-tenant-umino', 'sales-registration', 'delete')",
+        "INSERT INTO role_permissions (role_id, area, operation) VALUES ('role-owner-tenant-operator', 'sales-registration', 'delete')",
       ),
     ).toThrow(/CHECK constraint failed|FOREIGN KEY constraint failed/);
   });

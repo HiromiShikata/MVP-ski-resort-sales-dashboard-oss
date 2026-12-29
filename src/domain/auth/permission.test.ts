@@ -20,7 +20,7 @@ const superAdmin: Role = {
   permissions: [],
 };
 const owner: Role = {
-  id: "role-owner-tenant-umino",
+  id: "role-owner-tenant-operator",
   name: "Owner",
   kind: "owner",
   facilityScope: "all",

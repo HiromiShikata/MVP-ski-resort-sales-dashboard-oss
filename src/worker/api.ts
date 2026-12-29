@@ -84,7 +84,7 @@ async function handleManagementRequest(
     if (request.method === "GET")
       return rowsResponse(
         database,
-        "SELECT id, name FROM tenants ORDER BY CASE WHEN id = 'tenant-umino' THEN 0 ELSE 1 END, created_at ASC, id ASC",
+        "SELECT id, name FROM tenants ORDER BY CASE WHEN id = 'tenant-operator' THEN 0 ELSE 1 END, created_at ASC, id ASC",
         "tenants",
       );
     if (request.method === "POST") {

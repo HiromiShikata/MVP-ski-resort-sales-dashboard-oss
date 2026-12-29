@@ -9,6 +9,8 @@ import type {
 import type { Role } from "../domain/auth/permission";
 import { handleApiRequest, SESSION_COOKIE_NAME } from "./api";
 
+const demoPasswordHashOnce = hashPassword("pw-1");
+
 class MemoryStore implements AuthSessionStore {
   readonly sessions = new Map<
     string,
@@ -69,10 +71,10 @@ async function buildStore(): Promise<MemoryStore> {
       id: "u1",
       loginId: "demo",
       displayName: "デモ",
-      tenantId: "tenant-umino",
-      tenantName: "海野制作株式会社",
+      tenantId: "tenant-operator",
+      tenantName: "Example Operator",
       role,
-      passwordHash: await hashPassword("pw-1"),
+      passwordHash: await demoPasswordHashOnce,
     },
   ]);
 }
@@ -151,8 +153,8 @@ describe("auth api", () => {
         id: "u1",
         loginId: "demo",
         displayName: "デモ",
-        tenantId: "tenant-umino",
-        tenantName: "海野制作株式会社",
+        tenantId: "tenant-operator",
+        tenantName: "Example Operator",
         role: {
           id: "super_admin",
           name: "SuperAdmin",

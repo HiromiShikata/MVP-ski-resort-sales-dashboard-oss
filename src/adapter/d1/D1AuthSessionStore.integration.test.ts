@@ -79,7 +79,7 @@ function seedUser(
 ) {
   database
     .prepare(
-      "INSERT INTO users (id, login_id, display_name, password_hash, created_at, tenant_id, role_id) VALUES (?, ?, ?, ?, ?, 'tenant-umino', 'role-owner-tenant-umino')",
+      "INSERT INTO users (id, login_id, display_name, password_hash, created_at, tenant_id, role_id) VALUES (?, ?, ?, ?, ?, 'tenant-operator', 'role-owner-tenant-operator')",
     )
     .run(
       user.id,
@@ -136,10 +136,10 @@ describe("D1AuthSessionStore against SQLite with the 0001_init_auth and 0006_add
       loginId: "demo",
       displayName: "デモ",
       passwordHash: "hash-1",
-      tenantId: "tenant-umino",
-      tenantName: "海野制作株式会社",
+      tenantId: "tenant-operator",
+      tenantName: "Example Operator",
       role: {
-        id: "role-owner-tenant-umino",
+        id: "role-owner-tenant-operator",
         name: "Owner",
         kind: "owner",
         facilityScope: "all",
@@ -210,10 +210,10 @@ describe("D1AuthSessionStore against SQLite with the 0001_init_auth and 0006_add
         id: "u1",
         loginId: "demo",
         displayName: "デモ",
-        tenantId: "tenant-umino",
-        tenantName: "海野制作株式会社",
+        tenantId: "tenant-operator",
+        tenantName: "Example Operator",
         role: {
-          id: "role-owner-tenant-umino",
+          id: "role-owner-tenant-operator",
           name: "Owner",
           kind: "owner",
           facilityScope: "all",

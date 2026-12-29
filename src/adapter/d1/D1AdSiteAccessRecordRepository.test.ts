@@ -24,7 +24,7 @@ describe("D1AdSiteAccessRecordRepository", () => {
   it("replaces the figures for the same facility and date and keeps the original id and creation time", async () => {
     const { database, d1 } = openMigratedDatabase(["0001_init_auth.sql", "0003_create_facilities.sql", "0005_create_ad_site_access_record.sql"]);
     openDatabases.push(database);
-    database.exec("INSERT INTO facilities (id, tenant_id, name, facility_type, jma_area_code, created_at) VALUES ('facility-1', 'tenant-umino', '北の森', 'ski_resort', '200000', '2026-12-01T00:00:00.000Z')");
+    database.exec("INSERT INTO facilities (id, tenant_id, name, facility_type, jma_area_code, created_at) VALUES ('facility-1', 'tenant-operator', '北の森', 'ski_resort', '200000', '2026-12-01T00:00:00.000Z')");
     const repository = new D1AdSiteAccessRecordRepository(d1 as unknown as D1Database);
 
     await repository.upsert({ ...base, id: "ad-1" });

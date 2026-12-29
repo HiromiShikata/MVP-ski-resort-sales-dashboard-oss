@@ -26,10 +26,11 @@ class MemoryStore implements AuthSessionStore {
 
 const NOW_MS = Date.UTC(2026, 11, 18, 6, 0, 0);
 const DEMO_ROLE: Role = { id: "super_admin", name: "SuperAdmin", kind: "super_admin", facilityScope: "all", permissions: [] };
-const DEMO_USER: AuthUser = { id: "u1", loginId: "demo", displayName: "デモ", tenantId: "tenant-umino", tenantName: "海野制作株式会社", role: DEMO_ROLE };
+const DEMO_USER: AuthUser = { id: "u1", loginId: "demo", displayName: "デモ", tenantId: "tenant-operator", tenantName: "Example Operator", role: DEMO_ROLE };
+const demoPasswordHashOnce = hashPassword("pw-1");
 
 async function buildStore(): Promise<MemoryStore> {
-  return new MemoryStore([{ ...DEMO_USER, passwordHash: await hashPassword("pw-1") }]);
+  return new MemoryStore([{ ...DEMO_USER, passwordHash: await demoPasswordHashOnce }]);
 }
 
 function jsonRequest(method: string, path: string, body: unknown, cookie?: string): Request {
