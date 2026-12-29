@@ -159,7 +159,11 @@ jobs:
           bash "$ROOT/scripts/pull-request-gitleaks.sh"
 
       - name: Check linked issues in pull request description
-        if: ${{ !cancelled() }}
+        if: >-
+          ${{ !cancelled() && github.repository != 'HiromiShikata/test-repository' &&
+          github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]' && github.actor != 'app/dependabot' &&
+          github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.user.login != 'app/dependabot' &&
+          github.event.pull_request.head.repo.full_name == github.repository }}
         env:
           GH_TOKEN: ${{ github.token }}
           ACCOUNT_OWNER: HiromiShikata
