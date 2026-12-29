@@ -234,7 +234,10 @@ describe("handleGetForecast", () => {
 
     await handleGetForecast(request(), env({ run }));
 
-    expect(run.mock.calls[0]?.[0]).toBe("@cf/meta/llama-3.3-70b-instruct-fp8-fast");
+    expect(run).toHaveBeenCalledWith(
+      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      expect.anything(),
+    );
   });
 
   it("returns insufficient history without calling AI or caching an explanation when every target day is unpredicted", async () => {
