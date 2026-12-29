@@ -407,6 +407,24 @@ describe("handleGetForecast", () => {
     expect(body.factors.find((factor) => factor.name === "積雪")?.effectPercent).toBe(100);
   });
 
+  it("reads the Hakuba station for a facility registered under the Hakuba area and keeps the forecast area", async () => {
+    state.facilities = [{ ...facility, jmaAreaCode: "hakuba" }];
+    const observation = readFileSync(fileURLToPath(new URL("../../domain/weather/fixtures/jma-daily-hakuba-2025-12.html", import.meta.url).toString()), "utf8");
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      return String(input).includes("forecast")
+        ? Promise.resolve(Response.json(jmaForecastNaganoFixture))
+        : Promise.resolve(new Response(observation, { status: 200 }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await handleGetForecast(request(), env());
+    expect(response.status).toBe(200);
+    const urls = fetchMock.mock.calls.map(([input]) => String(input));
+    expect(urls).toContain("https://www.jma.go.jp/bosai/forecast/data/forecast/200000.json");
+    expect(urls).toContain("https://www.data.jma.go.jp/stats/etrn/view/daily_a1.php?prec_no=48&block_no=0396&year=2026&month=12&day=1&view=p1");
+    expect(urls.some((url) => url.includes("block_no=47610"))).toBe(false);
+  });
+
   it("keeps the statistical numbers and says why when the JMA forecast cannot be read", async () => {
     const response = await handleGetForecast(request(), env(undefined));
     const body = (await response.json()) as {

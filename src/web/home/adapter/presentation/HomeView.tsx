@@ -45,6 +45,7 @@ function Navigation({
         "advance-ticket-lead-time",
         "ai-sales-forecast",
         "ad-site-access",
+        "hakuba-snow-tourism",
       ],
     },
     {

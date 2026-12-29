@@ -4,7 +4,7 @@ import { DailySalesWeatherView } from "./DailySalesWeatherView";
 import jmaDailyNaganoFixture from "../../../../domain/weather/fixtures/jma-daily-nagano-2026-12.html?raw";
 import { parseJmaDailyObservation } from "../../../../domain/weather/parse-jma-daily-observation";
 
-const weatherDays = parseJmaDailyObservation(jmaDailyNaganoFixture, 2026, 12).map((day) => ({ ...day, kind: "observed" as const }));
+const weatherDays = parseJmaDailyObservation(jmaDailyNaganoFixture, 2026, 12, "local").map((day) => ({ ...day, kind: "observed" as const }));
 const dailyRows = buildDailyRows({ facilityId: "facility-a", periodDays: 7, endDate: "2026-12-21", weatherDays, registeredSales: [] });
 const thirtyDayRows = buildDailyRows({ facilityId: "facility-b", periodDays: 30, endDate: "2026-12-21", weatherDays, registeredSales: [] });
 

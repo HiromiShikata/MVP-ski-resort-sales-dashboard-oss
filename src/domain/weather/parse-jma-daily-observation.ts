@@ -6,17 +6,33 @@ export type ObservedWeatherDay = {
   snowDepthCentimeters: number | null;
 };
 
-export function parseJmaDailyObservation(html: string, year: number, month: number): ObservedWeatherDay[] {
+export type JmaDailyPageKind = "amedas" | "local";
+
+const localColumnCount = 21;
+const amedasColumnCount = 18;
+
+export function parseJmaDailyObservation(html: string, year: number, month: number, pageKind: JmaDailyPageKind): ObservedWeatherDay[] {
   const tableMatch = html.match(/<table\b[^>]*\bid\s*=\s*["']tablefix1["'][^>]*>([\s\S]*?)<\/table>/i);
   if (!tableMatch) throw new Error("気象庁の観測データに表がありません");
+  const expectedColumns = pageKind === "amedas" ? amedasColumnCount : localColumnCount;
   const rows = tableMatch[1].match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi) ?? [];
   return rows.flatMap((row) => {
     const cells = [...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map((match) => stripTags(match[1]));
     const day = cells[0]?.trim() ?? "";
     if (!/^\d+$/.test(day)) return [];
-    if (cells.length !== 21) throw new Error("気象庁の観測データの列数が想定と異なります");
+    if (cells.length !== expectedColumns) throw new Error("気象庁の観測データの列数が想定と異なります");
+    const date = `${year}-${String(month).padStart(2, "0")}-${day.padStart(2, "0")}`;
+    if (pageKind === "amedas") {
+      return [{
+        date,
+        weather: null,
+        temperatureMaxCelsius: nullableNumber(cells[5] ?? null),
+        temperatureMinCelsius: nullableNumber(cells[6] ?? null),
+        snowDepthCentimeters: nullableNumber(cells[17] ?? null),
+      }];
+    }
     return [{
-      date: `${year}-${String(month).padStart(2, "0")}-${day.padStart(2, "0")}`,
+      date,
       weather: nullableText(cells[19] ?? null),
       temperatureMaxCelsius: nullableNumber(cells[7] ?? null),
       temperatureMinCelsius: nullableNumber(cells[8] ?? null),

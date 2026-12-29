@@ -11,6 +11,7 @@ describe("validateFacilityInput", () => {
     { name: "retired snow park type is rejected", body: { ...validBody, facilityType: "snow_park" }, expected: { kind: "invalid", errors: ["施設の種類はスキー場・ゴルフ場・温浴施設・その他のいずれかを指定してください"] } },
     { name: "golf course type is accepted", body: { ...validBody, facilityType: "golf_course" }, expected: { kind: "valid", input: { ...validBody, facilityType: "golf_course" } } },
     { name: "unknown JMA area code is rejected", body: { ...validBody, jmaAreaCode: "999999" }, expected: { kind: "invalid", errors: ["気象庁の予報地域コードが正しくありません"] } },
+    { name: "Hakuba area code is accepted", body: { ...validBody, jmaAreaCode: "hakuba" }, expected: { kind: "valid", input: { ...validBody, jmaAreaCode: "hakuba" } } },
     { name: "non-object body is rejected", body: null, expected: { kind: "invalid", errors: ["施設の情報は項目を指定して送ってください"] } },
   ])("$name", ({ body, expected }) => {
     expect(validateFacilityInput(body)).toEqual(expected);

@@ -20,6 +20,7 @@ const screenKeys: readonly ScreenKey[] = [
   "advance-ticket-lead-time",
   "ai-sales-forecast",
   "ad-site-access",
+  "hakuba-snow-tourism",
   "sales-registration",
   "advance-ticket-input",
   "ad-site-access-input",

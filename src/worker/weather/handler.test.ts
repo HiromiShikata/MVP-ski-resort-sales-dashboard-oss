@@ -163,7 +163,7 @@ describe("handleGetWeather", () => {
     const forecastUrl =
       "https://www.jma.go.jp/bosai/forecast/data/forecast/200000.json";
     const observationUrl = jmaDailyObservationUrl(
-      { precNo: "48", blockNo: "47610", name: "長野" },
+      { precNo: "48", blockNo: "47610", name: "長野", pageKind: "local" },
       2026,
       12,
     );
@@ -205,7 +205,7 @@ describe("handleGetWeather", () => {
     const forecastUrl =
       "https://www.jma.go.jp/bosai/forecast/data/forecast/200000.json";
     const observationUrl = jmaDailyObservationUrl(
-      { precNo: "48", blockNo: "47610", name: "長野" },
+      { precNo: "48", blockNo: "47610", name: "長野", pageKind: "local" },
       2026,
       12,
     );

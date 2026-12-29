@@ -4,6 +4,7 @@ export type ScreenKey =
   | "advance-ticket-lead-time"
   | "ai-sales-forecast"
   | "ad-site-access"
+  | "hakuba-snow-tourism"
   | "sales-registration"
   | "facility-registration"
   | "advance-ticket-input"
@@ -22,6 +23,7 @@ export const screenEntries: readonly ScreenEntry[] = [
   { key: "advance-ticket-lead-time", label: "前売り券のリードタイム", folder: "screen-advance-ticket-lead-time" },
   { key: "ai-sales-forecast", label: "AI売上予測", folder: "screen-sales-forecast" },
   { key: "ad-site-access", label: "広告・サイトアクセスと売上", folder: "screen-ad-site-access" },
+  { key: "hakuba-snow-tourism", label: "白馬エリアの雪・気温と利用者数", folder: "screen-hakuba-snow-tourism" },
   { key: "sales-registration", label: "売上の登録", folder: "screen-sales-registration", },
   { key: "facility-registration", label: "施設の登録", folder: "screen-facility-registration", },
   { key: "advance-ticket-input", label: "前売り券の入力", folder: "screen-advance-ticket-input", },

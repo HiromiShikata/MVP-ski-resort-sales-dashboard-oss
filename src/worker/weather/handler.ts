@@ -96,6 +96,7 @@ export async function handleGetWeather(
             await response.text(),
             year!,
             month!,
+            area.observationStation.pageKind,
           ))
             observedByDate.set(day.date, day);
         } catch (error) {

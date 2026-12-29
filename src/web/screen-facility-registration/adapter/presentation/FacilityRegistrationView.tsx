@@ -2,6 +2,7 @@ import type { WebFacility, WebFacilityType } from "../../../domain/facility";
 import {
   facilityTypeLabels,
   facilityTypeOptions,
+  jmaAreaCodeLabels,
   jmaAreaCodeOptions,
 } from "../../../domain/facility";
 
@@ -82,7 +83,7 @@ export function FacilityRegistrationView({
             <option value="">選択してください</option>
             {jmaAreaCodeOptions.map((code) => (
               <option key={code} value={code}>
-                {code}
+                {jmaAreaCodeLabels[code]}
               </option>
             ))}
           </select>

@@ -17,7 +17,15 @@ export const facilityTypeOptions: readonly { id: WebFacilityType; name: string }
   { id: "other", name: facilityTypeLabels.other },
 ];
 
-export const jmaAreaCodeOptions = ["200000", "150000", "070000", "016000"] as const;
+export const jmaAreaCodeOptions = ["hakuba", "200000", "150000", "070000", "016000"] as const;
+
+export const jmaAreaCodeLabels: Readonly<Record<(typeof jmaAreaCodeOptions)[number], string>> = {
+  hakuba: "白馬エリア（長野県）",
+  "200000": "長野県",
+  "150000": "新潟県",
+  "070000": "福島県",
+  "016000": "北海道石狩",
+};
 
 export function findFacilityName(facilities: readonly WebFacility[], facilityId: string): string {
   return facilities.find((facility) => facility.id === facilityId)?.name ?? "—";

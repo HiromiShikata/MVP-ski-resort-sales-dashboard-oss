@@ -93,7 +93,7 @@ async function fetchObservedWeather(area: JmaForecastArea, dates: string[]): Pro
         return [];
       }
       try {
-        return parseJmaDailyObservation(await response.text(), year!, month!);
+        return parseJmaDailyObservation(await response.text(), year!, month!, area.observationStation.pageKind);
       } catch (error) {
         console.error("JMA daily observation parse failed", { monthKey, message: error instanceof Error ? error.message : String(error) });
         return [];
