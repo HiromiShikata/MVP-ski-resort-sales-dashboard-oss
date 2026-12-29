@@ -36,6 +36,16 @@ function useForecastUnderTest(periodDays = 7): SalesForecastState {
   return useSalesForecast("facility/a", periodDays);
 }
 
+const forecastResponseWithPredictions = {
+  days: Array.from({ length: 7 }, (_, index) => ({
+    date: `2026-12-${String(index + 23).padStart(2, "0")}`,
+    expectedYen: 100000,
+    lowYen: 90000,
+    highYen: 110000,
+  })),
+  factors: [],
+};
+
 describe("useSalesForecast", () => {
   beforeEach(() => {
     reactState.effectDependencies = undefined;
@@ -51,7 +61,7 @@ describe("useSalesForecast", () => {
     {
       name: "successful response",
       respond: (input: RequestInfo | URL) => String(input).includes("forecast")
-        ? Promise.resolve(Response.json({ areaName: "長野県", days: [], factors: [] }))
+        ? Promise.resolve(Response.json({ areaName: "長野県", ...forecastResponseWithPredictions }))
         : Promise.resolve(Response.json({ records: [
           { date: "2026-12-18", facilityId: "facility/a", category: "shop", salesYen: 128500 },
           { date: "2026-12-18", facilityId: "facility/a", category: "liftTicket", salesYen: 71500 },
@@ -63,7 +73,7 @@ describe("useSalesForecast", () => {
     {
       name: "successful response without a forecast area name",
       respond: (input: RequestInfo | URL) => String(input).includes("forecast")
-        ? Promise.resolve(Response.json({ days: [], factors: [] }))
+        ? Promise.resolve(Response.json(forecastResponseWithPredictions))
         : Promise.resolve(Response.json({ records: [
           { date: "2026-12-18", facilityId: "facility/a", category: "shop", salesYen: 128500 },
           { date: "2026-12-18", facilityId: "facility/a", category: "liftTicket", salesYen: 71500 },
@@ -107,7 +117,9 @@ describe("useSalesForecast", () => {
   });
 
   it("returns empty after a successful response with zero sales records", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(Response.json({ records: [] }))));
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => String(input).includes("forecast")
+      ? Promise.resolve(Response.json(forecastResponseWithPredictions))
+      : Promise.resolve(Response.json({ records: [] }))));
 
     expect(useForecastUnderTest()).toMatchObject({ status: "loading" });
     await flushMicrotasks();
@@ -145,7 +157,9 @@ describe("useSalesForecast", () => {
   it("does not show a generated holiday factor", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(() => Promise.resolve(Response.json({ records: [{ date: "2026-12-18", facilityId: "facility/a", category: "shop", salesYen: 128500 }] }))),
+      vi.fn((input: RequestInfo | URL) => String(input).includes("forecast")
+        ? Promise.resolve(Response.json(forecastResponseWithPredictions))
+        : Promise.resolve(Response.json({ records: [{ date: "2026-12-18", facilityId: "facility/a", category: "shop", salesYen: 128500 }] }))),
     );
 
     expect(useForecastUnderTest()).toMatchObject({ status: "loading" });
@@ -160,7 +174,9 @@ describe("useSalesForecast", () => {
   it("includes advance-ticket sales as a factor", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(() => Promise.resolve(Response.json({ records: [{ date: "2026-12-18", facilityId: "facility/a", category: "shop", salesYen: 128500 }] }))),
+      vi.fn((input: RequestInfo | URL) => String(input).includes("forecast")
+        ? Promise.resolve(Response.json(forecastResponseWithPredictions))
+        : Promise.resolve(Response.json({ records: [{ date: "2026-12-18", facilityId: "facility/a", category: "shop", salesYen: 128500 }] }))),
     );
 
     expect(useForecastUnderTest()).toMatchObject({ status: "loading" });
@@ -267,7 +283,16 @@ describe("useSalesForecast", () => {
 
     expect(state?.forecast.days).toEqual([]);
     expect(state?.summary).toBeNull();
-    expect(state?.chartData).toEqual([{ label: "12/18", actual: 12, forecast: null, range: null }]);
+    expect(state?.chartData).toEqual([
+      { label: "12/18", actual: 12, forecast: null, range: null },
+      { label: "12/23", actual: null, forecast: null, range: null },
+      { label: "12/24", actual: null, forecast: null, range: null },
+      { label: "12/25", actual: null, forecast: null, range: null },
+      { label: "12/26", actual: null, forecast: null, range: null },
+      { label: "12/27", actual: null, forecast: null, range: null },
+      { label: "12/28", actual: null, forecast: null, range: null },
+      { label: "12/29", actual: null, forecast: null, range: null },
+    ]);
     expect(state?.crowdedDays).toEqual([]);
     expect(state?.factors.find((factor) => factor.name === "曜日")?.effectPercent).toBeNull();
   });
@@ -295,14 +320,16 @@ describe("useSalesForecast", () => {
   });
 
   it("updates chart data length when periodDays changes without refetching history", async () => {
-    const fetchMock = vi.fn(() => Promise.resolve(Response.json({ records: [
-      { date: "2026-12-13", facilityId: "facility/a", category: "shop", salesYen: 10000 },
-      { date: "2026-12-14", facilityId: "facility/a", category: "shop", salesYen: 20000 },
-      { date: "2026-12-15", facilityId: "facility/a", category: "shop", salesYen: 30000 },
-      { date: "2026-12-16", facilityId: "facility/a", category: "shop", salesYen: 40000 },
-      { date: "2026-12-17", facilityId: "facility/a", category: "shop", salesYen: 50000 },
-      { date: "2026-12-18", facilityId: "facility/a", category: "shop", salesYen: 60000 },
-    ] })));
+    const fetchMock = vi.fn((input: RequestInfo | URL) => String(input).includes("forecast")
+      ? Promise.resolve(Response.json(forecastResponseWithPredictions))
+      : Promise.resolve(Response.json({ records: [
+        { date: "2026-12-13", facilityId: "facility/a", category: "shop", salesYen: 10000 },
+        { date: "2026-12-14", facilityId: "facility/a", category: "shop", salesYen: 20000 },
+        { date: "2026-12-15", facilityId: "facility/a", category: "shop", salesYen: 30000 },
+        { date: "2026-12-16", facilityId: "facility/a", category: "shop", salesYen: 40000 },
+        { date: "2026-12-17", facilityId: "facility/a", category: "shop", salesYen: 50000 },
+        { date: "2026-12-18", facilityId: "facility/a", category: "shop", salesYen: 60000 },
+      ] })));
     vi.stubGlobal("fetch", fetchMock);
 
     expect(useForecastUnderTest(2)).toMatchObject({ status: "loading" });
