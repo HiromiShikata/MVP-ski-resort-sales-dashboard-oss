@@ -76,7 +76,7 @@ jobs:
         with:
           node-version: 26.15.0
 
-      - name: Check for DONTMERGE marker
+      - name: Check for merge-blocking marker
         if: ${{ !cancelled() }}
         shell: bash
         run: bash "$ROOT/scripts/check-dont-merge-marker.sh" "$GITHUB_WORKSPACE"
