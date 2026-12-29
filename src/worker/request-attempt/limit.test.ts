@@ -32,7 +32,7 @@ function createEnv(database: D1Database): Env {
 }
 
 function createRequest(
-  body: Record<string, string>,
+  body: Record<string, string | undefined>,
   ipAddress = "192.0.2.10",
 ): Request {
   return new Request("https://example.test/api/auth/login", {
