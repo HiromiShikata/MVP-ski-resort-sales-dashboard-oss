@@ -72,6 +72,7 @@ export default function DailySalesWeatherScreen({
         currentWeather?.status === "loaded"
           ? currentWeather.response.observationStationPublishesWeather !== false
           : true,
+        currentWeather?.status === "loaded" ? (currentWeather.response.forecastAreaName ?? null) : null,
       )}
       dailyRows={dailyRows}
       chartRows={chartRows}

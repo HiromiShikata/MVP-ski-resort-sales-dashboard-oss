@@ -226,6 +226,7 @@ describe("handleGetWeather", () => {
       areaName: "長野県",
       observationStationName: "長野",
       observationStationPublishesWeather: true,
+      forecastAreaName: "長野県",
       today: "2026-12-22",
       days: [
         {

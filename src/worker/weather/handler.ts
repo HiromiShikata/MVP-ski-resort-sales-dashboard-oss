@@ -136,6 +136,7 @@ export async function handleGetWeather(
         areaName: area.name,
         observationStationName: area.observationStation.name,
         observationStationPublishesWeather: area.observationStation.pageKind === "local",
+        forecastAreaName: area.forecastName,
         today,
         days,
       },
