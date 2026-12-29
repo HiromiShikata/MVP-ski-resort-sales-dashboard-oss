@@ -100,12 +100,10 @@ const acceptedGateCases = [
 ];
 
 describe("verify-deploy-approval-gate", () => {
-  // Each nested describe starts at most two child processes in its beforeAll, so each hook stays within its own time limit.
   const describeInvalidEnvironment = (title: string, cases: typeof invalidEnvironmentCases) =>
     describe(title, () => {
       const results = new Map<string, CachedRun>();
       beforeAll(async () => {
-        // The script exits before any request, so one server records every request for the cases of this group.
         const api = await startApiServer({ status: 200, body: {} });
         await Promise.all(
           cases.map(async (testCase) => {
@@ -132,7 +130,6 @@ describe("verify-deploy-approval-gate", () => {
     }
   });
 
-  // Each case gets its own describe, so every beforeAll starts exactly one child process that reads the API.
   const describeIncompleteGate = (title: string, cases: typeof reviewerGateCases) =>
     describe(title, () => {
       const results = new Map<string, CachedRun>();
