@@ -20,10 +20,10 @@ const fields = [
   ["シーズン", "season"],
   ["段階", "tierName"],
   ["販売日", "saleDate"],
-  ["価格", "priceYen"],
+  ["価格（円）", "priceYen"],
   ["特典", "perks"],
-  ["販売枚数", "ticketCount"],
-  ["販売数の上限", "quantityLimit"],
+  ["販売枚数（枚）", "ticketCount"],
+  ["販売数の上限（枚）", "quantityLimit"],
 ] as const;
 export function TicketTierSalesRecordForm({
   facilityId,
@@ -63,16 +63,24 @@ export function TicketTierSalesRecordForm({
         <label key={key} className="grid gap-1 text-sm">
           {label}
           <input
+            className="w-full rounded border border-[#BDBFC3] bg-white px-2 py-1"
             required={key !== "perks" && key !== "quantityLimit"}
             type={
-              key === "saleDate"
-                ? "date"
-                : key === "priceYen" ||
-                    key === "ticketCount" ||
-                    key === "quantityLimit"
-                  ? "number"
-                  : "text"
+              key === "priceYen" ||
+              key === "ticketCount" ||
+              key === "quantityLimit"
+                ? "number"
+                : "text"
             }
+            inputMode={
+              key === "priceYen" ||
+              key === "ticketCount" ||
+              key === "quantityLimit"
+                ? "numeric"
+                : undefined
+            }
+            placeholder={key === "saleDate" ? "例 2026-10-01" : undefined}
+            pattern={key === "saleDate" ? "\\d{4}-\\d{2}-\\d{2}" : undefined}
             value={values[key]}
             onChange={(event) =>
               setValues({ ...values, [key]: event.target.value })
@@ -80,7 +88,12 @@ export function TicketTierSalesRecordForm({
           />
         </label>
       ))}
-      <button type="submit">販売記録を追加</button>
+      <button
+        type="submit"
+        className="justify-self-start rounded border border-[#1B2A41] bg-[#1B2A41] px-3 py-1 text-sm text-white"
+      >
+        販売記録を追加
+      </button>
     </form>
   );
 }

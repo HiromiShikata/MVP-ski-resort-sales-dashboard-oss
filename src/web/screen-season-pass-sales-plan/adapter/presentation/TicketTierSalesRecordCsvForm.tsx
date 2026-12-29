@@ -14,19 +14,31 @@ export function TicketTierSalesRecordCsvForm({
   };
   return (
     <div className="space-y-2">
-      <input
-        type="file"
-        accept=".csv,text/csv"
-        onChange={(event: ChangeEvent<HTMLInputElement>) =>
-          setFile(event.target.files?.[0] ?? null)
-        }
-      />
-      <button type="button" onClick={() => void submit()} disabled={!file}>
-        CSVを取り込む
-      </button>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <label className="cursor-pointer rounded border border-[#BDBFC3] bg-white px-3 py-1">
+          CSVファイルを選ぶ
+          <input
+            type="file"
+            accept=".csv,text/csv"
+            className="sr-only"
+            onChange={(event: ChangeEvent<HTMLInputElement>) =>
+              setFile(event.target.files?.[0] ?? null)
+            }
+          />
+        </label>
+        <span>{file ? file.name : "未選択"}</span>
+        <button
+          type="button"
+          onClick={() => void submit()}
+          disabled={!file}
+          className="rounded border border-[#1B2A41] bg-[#1B2A41] px-3 py-1 text-white disabled:opacity-40"
+        >
+          CSVを取り込む
+        </button>
+      </div>
       {errors.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className="min-w-[420px] text-sm">
+        <div>
+          <table className="w-full text-sm">
             <thead>
               <tr>
                 <th>行</th>

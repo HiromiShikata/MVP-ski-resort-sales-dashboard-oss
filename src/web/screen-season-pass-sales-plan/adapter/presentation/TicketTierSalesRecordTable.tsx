@@ -6,18 +6,23 @@ export function TicketTierSalesRecordTable({
   records,
 }: TicketTierSalesRecordTableProps) {
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-[900px] text-sm">
+    <div>
+      {records.length === 0 && (
+        <p className="mb-2 text-sm text-[#565960]">
+          販売記録はまだありません。下のフォームかCSVで登録すると、ここに表示されます
+        </p>
+      )}
+      <table className="w-full text-xs sm:text-sm">
         <thead>
           <tr>
             <th>券の種類</th>
             <th>シーズン</th>
             <th>段階</th>
             <th>販売日</th>
-            <th>価格</th>
+            <th>価格（円）</th>
             <th>特典</th>
-            <th>販売枚数</th>
-            <th>販売数の上限</th>
+            <th>販売枚数（枚）</th>
+            <th>販売数の上限（枚）</th>
           </tr>
         </thead>
         <tbody>

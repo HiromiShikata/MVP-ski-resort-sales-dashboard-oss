@@ -22,10 +22,8 @@ describe("handleGetMarketTicketPrice", () => {
   it("returns parsed public data without a daysMedian field", async () => {
     const response = await handleGetMarketTicketPrice(request(), env());
     expect(response.status).toBe(200);
-    const body = await response.json() as { soldOut?: Array<Record<string, unknown>> };
-    const serialized = JSON.stringify(body);
-    expect(serialized).not.toContain("daysMedian");
-    expect(body.soldOut?.[0]).toEqual(expect.objectContaining({ daysMin: expect.anything(), daysMax: expect.anything() }));
-    expect(Object.keys(body.soldOut?.[0] ?? {}).sort()).toEqual(["announcementCount", "datedCount", "daysMax", "daysMin", "limitPublished", "soldOutWithin7DaysCount"].sort());
+    const body = await response.json() as Record<string, unknown>;
+    expect(JSON.stringify(body)).not.toContain("daysMedian");
+    expect(body).not.toHaveProperty("soldOut");
   });
 });

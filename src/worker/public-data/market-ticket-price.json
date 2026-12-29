@@ -426,23 +426,5 @@
    "withLimitCount": 4,
    "withPerksCount": 5
   }
- },
- "soldOut": [
-  {
-   "limitPublished": true,
-   "announcementCount": 5,
-   "datedCount": 2,
-   "soldOutWithin7DaysCount": 1,
-   "daysMin": 1,
-   "daysMax": 32
-  },
-  {
-   "limitPublished": false,
-   "announcementCount": 3,
-   "datedCount": 3,
-   "soldOutWithin7DaysCount": 0,
-   "daysMin": 48,
-   "daysMax": 201
-  }
- ]
+ }
 }

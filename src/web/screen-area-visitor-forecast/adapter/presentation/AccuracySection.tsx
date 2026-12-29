@@ -17,15 +17,18 @@ export function AccuracySection({ data }: { data: AreaVisitorForecast }) {
     <section className="rounded-lg border border-[#BDBFC3] bg-white p-4 shadow-sm">
       <h3 className="mb-3 font-serif text-base font-bold">予測精度</h3>
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="min-w-0 overflow-x-auto">
-          <table className="min-w-[42rem] w-full border-collapse text-sm">
+        <div className="min-w-0">
+          <table className="w-full border-collapse text-sm">
+            <caption className="mb-2 text-left text-[#565960]">
+              平均誤差率（%）。小さいほど実績に近い
+            </caption>
             <thead>
               <tr className="border-b border-slate-200 text-left">
-                <th className="p-2">方法</th>
-                <th className="p-2">月</th>
-                <th className="p-2">直近4季 MAE</th>
-                <th className="p-2">全期間 MAE</th>
-                <th className="p-2">全期間季数</th>
+                <th className="p-1">方法</th>
+                <th className="p-1">対象月</th>
+                <th className="p-1 text-right">直近4季</th>
+                <th className="p-1 text-right">全期間</th>
+                <th className="p-1 text-right">季数</th>
               </tr>
             </thead>
             <tbody>
@@ -34,33 +37,36 @@ export function AccuracySection({ data }: { data: AreaVisitorForecast }) {
                   key={`${row.method}-${row.month}`}
                   className="border-b border-slate-100"
                 >
-                  <th className="p-2 text-left font-medium">
+                  <th className="p-1 text-left font-medium">
                     {labels[row.method]}
                   </th>
-                  <td className="p-2">
+                  <td className="p-1">
                     {row.month === "total" ? "合計" : `${row.month}月`}
                   </td>
-                  <td className="p-2">
+                  <td className="p-1">
                     {numberText(row.meanAbsoluteErrorPercentRecent4)}%
                   </td>
-                  <td className="p-2">
+                  <td className="p-1">
                     {numberText(row.meanAbsoluteErrorPercentAll)}%
                   </td>
-                  <td className="p-2">{numberText(row.seasonCountAll)}</td>
+                  <td className="p-1">{numberText(row.seasonCountAll)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div className="min-w-0 overflow-x-auto">
-          <table className="min-w-[38rem] w-full border-collapse text-sm">
+        <div className="min-w-0">
+          <table className="w-full border-collapse text-sm">
+            <caption className="mb-2 text-left text-[#565960]">
+              過去シーズンの当てはめ（来場者数は千人、誤差は%）
+            </caption>
             <thead>
               <tr className="border-b border-slate-200 text-left">
-                <th className="p-2">シーズン</th>
-                <th className="p-2">方法</th>
-                <th className="p-2">予測</th>
-                <th className="p-2">実績</th>
-                <th className="p-2">誤差</th>
+                <th className="p-1">シーズン</th>
+                <th className="p-1">方法</th>
+                <th className="p-1 text-right">予測</th>
+                <th className="p-1 text-right">実績</th>
+                <th className="p-1 text-right">誤差</th>
               </tr>
             </thead>
             <tbody>
@@ -69,11 +75,11 @@ export function AccuracySection({ data }: { data: AreaVisitorForecast }) {
                   key={`${row.method}-${row.season}`}
                   className="border-b border-slate-100"
                 >
-                  <th className="p-2 text-left font-medium">{row.season}</th>
-                  <td className="p-2">{labels[row.method]}</td>
-                  <td className="p-2">{numberText(row.predictedThousand)}</td>
-                  <td className="p-2">{numberText(row.actualThousand)}</td>
-                  <td className="p-2">{numberText(row.errorPercent)}%</td>
+                  <th className="p-1 text-left font-medium">{row.season}</th>
+                  <td className="p-1">{labels[row.method]}</td>
+                  <td className="p-1">{numberText(row.predictedThousand)}</td>
+                  <td className="p-1">{numberText(row.actualThousand)}</td>
+                  <td className="p-1">{numberText(row.errorPercent)}%</td>
                 </tr>
               ))}
             </tbody>

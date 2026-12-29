@@ -76,16 +76,6 @@ const market: MarketTicketPrice = {
       withPerksCount: 28,
     },
   },
-  soldOut: [
-    {
-      limitPublished: true,
-      announcementCount: 4,
-      datedCount: 2,
-      soldOutWithin7DaysCount: 1,
-      daysMin: 3,
-      daysMax: 6,
-    },
-  ],
 };
 
 const outcomes: (SalesOutcome | null)[] = [

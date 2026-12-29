@@ -3,6 +3,7 @@ import {
   Bar,
   CartesianGrid,
   ComposedChart,
+  Legend,
   Line,
   ResponsiveContainer,
   Tooltip,
@@ -59,39 +60,58 @@ export function MarketTicketPriceMonthlyChart({
   );
 
   return (
-    <div className="overflow-x-auto">
-      <div className="h-64 min-w-[560px]">
-        <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="month" />
-            <YAxis />
-            <Tooltip />
-            <Area
-              dataKey="min"
-              name="割引最小"
-              stackId="discount"
-              fill="transparent"
-              stroke="none"
-            />
-            <Area
-              dataKey="band"
-              name="割引範囲"
-              stackId="discount"
-              fill="#93c5fd"
-              stroke="none"
-            />
-            <Bar dataKey="listCount" name="料金表件数" fill="#64748b" />
-            <Line
-              dataKey="median"
-              name="割引中央値"
-              stroke="#0f766e"
-              connectNulls
-            />
-          </ComposedChart>
-        </ResponsiveContainer>
+    <div className="w-full space-y-4">
+      <div>
+        <p className="mb-1 text-sm font-semibold">販売中の料金表の件数（件）</p>
+        <div className="h-56 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={data}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+              <YAxis width={40} tick={{ fontSize: 11 }} allowDecimals={false} />
+              <Tooltip />
+              <Legend wrapperStyle={{ fontSize: 12 }} />
+              <Bar dataKey="listCount" name="料金表の件数（件）" fill="#64748b" />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
       </div>
-      <span className="text-sm">販売開始日なし {product.undatedListCount}</span>
+      <div>
+        <p className="mb-1 text-sm font-semibold">割引率（%）</p>
+        <div className="h-56 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={data}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+              <YAxis width={40} unit="%" tick={{ fontSize: 11 }} />
+              <Tooltip />
+              <Legend wrapperStyle={{ fontSize: 12 }} />
+              <Area
+                dataKey="min"
+                name="割引の最小（%）"
+                stackId="discount"
+                fill="transparent"
+                stroke="none"
+                legendType="none"
+              />
+              <Area
+                dataKey="band"
+                name="割引の範囲（%）"
+                stackId="discount"
+                fill="#93c5fd"
+                stroke="none"
+              />
+              <Line
+                dataKey="median"
+                name="割引の中央値（%）"
+                stroke="#0f766e"
+                connectNulls
+              />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+      <p className="text-sm">販売開始日が未掲載の料金表 {product.undatedListCount} 件</p>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import type {
   TicketTierSalesRecord,
 } from "../../../../domain/ticket-tier-sales-record/ticket-tier-sales-plan";
 import type { TicketType } from "../../../../domain/ticket-tier-sales-record/ticket-tier-sales-record";
-import { MarketSoldOutTable } from "./MarketSoldOutTable";
+import { MarketSummary } from "./MarketSummary";
 import { MarketTicketPriceMonthlyChart } from "./MarketTicketPriceMonthlyChart";
 import { MarketTicketPriceMonthlyTable } from "./MarketTicketPriceMonthlyTable";
 import { ProjectionVerificationTable } from "./ProjectionVerificationTable";
@@ -65,11 +65,15 @@ export function SeasonPassSalesPlanView(props: SeasonPassSalesPlanViewProps) {
           </select>
         </div>
         <h2 className="mt-3 font-semibold">市場価格</h2>
-        {product && (
+        {product && props.market && (
           <>
+            <MarketSummary
+              product={product}
+              season={props.market.season}
+              checkedAt={props.market.checkedAt}
+            />
             <MarketTicketPriceMonthlyChart product={product} />
             <MarketTicketPriceMonthlyTable months={product.months} />
-            <MarketSoldOutTable soldOut={props.market?.soldOut ?? []} />
           </>
         )}
       </section>
@@ -90,6 +94,14 @@ export function SeasonPassSalesPlanView(props: SeasonPassSalesPlanViewProps) {
           />
         </div>
       </section>
+      {props.records.length === 0 && (
+        <section className={panel}>
+          <h2 className="font-semibold">販売結果</h2>
+          <p className="mt-2 text-sm">
+            販売記録を登録すると、売り切れの日と売上の見込みがここに表示されます
+          </p>
+        </section>
+      )}
       {props.records.length > 0 && (
         <section className={panel}>
           <h2 className="mb-3 font-semibold">販売結果</h2>

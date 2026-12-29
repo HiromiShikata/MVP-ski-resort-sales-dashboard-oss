@@ -1,8 +1,10 @@
 import {
   Area,
   CartesianGrid,
+  Legend,
   Line,
   LineChart,
+  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
@@ -46,18 +48,6 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
         ),
       };
     }),
-    (() => {
-      const total = data.forecast.months.find((item) => item.month === "total");
-      return {
-        month: "合計",
-        low: total?.lowThousand,
-        band: total ? total.highThousand - total.lowThousand : undefined,
-        mean: total?.meanThousand,
-        ...Object.fromEntries(
-          data.history.map((season) => [season.season, season.totalThousand]),
-        ),
-      };
-    })(),
   ];
 
   return (
@@ -65,16 +55,24 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
       <h3 className="mb-3 font-serif text-base font-bold">
         予測 {data.forecast.season}
       </h3>
-      <div className="overflow-x-auto" aria-label="月別来場者数予測チャート">
-        <LineChart width={760} height={260} data={chartData}>
+      <p className="mb-2 text-sm text-[#565960]">
+        月別の来場者数（単位: 千人）。12月から3月の4か月を表示
+      </p>
+      <div className="h-80 w-full" aria-label="月別来場者数予測チャート">
+        <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={chartData}>
           <CartesianGrid
             stroke="#BDBFC3"
             strokeDasharray="3 3"
             vertical={false}
           />
           <XAxis dataKey="month" tick={{ fill: "#565960", fontSize: 12 }} />
-          <YAxis tick={{ fill: "#565960", fontSize: 12 }} width={48} />
+          <YAxis
+            tick={{ fill: "#565960", fontSize: 12 }}
+            width={56}
+          />
           <Tooltip />
+          <Legend wrapperStyle={{ fontSize: 12 }} />
           <Area
             dataKey="low"
             name="予測下限"
@@ -111,16 +109,20 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
             />
           ))}
         </LineChart>
+        </ResponsiveContainer>
       </div>
-      <div className="mt-3 overflow-x-auto">
-        <table className="min-w-[34rem] w-full border-collapse text-sm">
+      <div className="mt-3">
+        <table className="w-full border-collapse text-sm">
+          <caption className="mb-2 text-left text-[#565960]">
+            来場者数（単位: 千人）。実績は観測後に入ります
+          </caption>
           <thead>
-            <tr className="border-b border-slate-200 text-left">
-              <th className="p-2">月</th>
-              <th className="p-2">予測</th>
-              <th className="p-2">下限</th>
-              <th className="p-2">上限</th>
-              <th className="p-2">実績</th>
+            <tr className="border-b border-slate-200 text-right">
+              <th className="p-1 text-left">月</th>
+              <th className="p-1">予測</th>
+              <th className="p-1">下限</th>
+              <th className="p-1">上限</th>
+              <th className="p-1">実績</th>
             </tr>
           </thead>
           <tbody>
@@ -129,13 +131,13 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
                 key={String(month.month)}
                 className="border-b border-slate-100"
               >
-                <th className="p-2 text-left font-medium">
+                <th className="p-1 text-left font-medium">
                   {monthText(month.month)}
                 </th>
-                <td className="p-2">{numberText(month.meanThousand)}</td>
-                <td className="p-2">{numberText(month.lowThousand)}</td>
-                <td className="p-2">{numberText(month.highThousand)}</td>
-                <td className="p-2">{numberText(month.actualThousand)}</td>
+                <td className="p-1">{numberText(month.meanThousand)}</td>
+                <td className="p-1">{numberText(month.lowThousand)}</td>
+                <td className="p-1">{numberText(month.highThousand)}</td>
+                <td className="p-1">{numberText(month.actualThousand)}</td>
               </tr>
             ))}
           </tbody>

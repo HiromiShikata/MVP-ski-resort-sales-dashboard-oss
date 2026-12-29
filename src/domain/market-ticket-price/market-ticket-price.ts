@@ -30,14 +30,6 @@ export type MarketTicketPrice = {
       withPerksCount: number;
     }
   >;
-  soldOut: {
-    limitPublished: boolean;
-    announcementCount: number;
-    datedCount: number;
-    soldOutWithin7DaysCount: number;
-    daysMin: number | null;
-    daysMax: number | null;
-  }[];
 };
 
 const finite = (value: unknown): value is number =>
@@ -56,8 +48,7 @@ export function parseMarketTicketPrice(
     typeof root.season !== "string" ||
     typeof root.checkedAt !== "string" ||
     typeof products !== "object" ||
-    products === null ||
-    !Array.isArray(root.soldOut)
+    products === null
   ) {
     return { ok: false, reason: "invalid root" };
   }
@@ -113,45 +104,12 @@ export function parseMarketTicketPrice(
     parsedProducts[key] = item as MarketTicketPrice["products"][typeof key];
   }
 
-  const soldOut = root.soldOut.map((item) => {
-    if (typeof item !== "object" || item === null) {
-      return null;
-    }
-    const row = item as Record<string, unknown>;
-    const required = [
-      "announcementCount",
-      "datedCount",
-      "soldOutWithin7DaysCount",
-    ];
-    if (
-      typeof row.limitPublished !== "boolean" ||
-      required.some((field) => !finite(row[field])) ||
-      (row.daysMin !== null && !finite(row.daysMin)) ||
-      (row.daysMax !== null && !finite(row.daysMax)) ||
-      "daysMedian" in row
-    ) {
-      return null;
-    }
-    return {
-      limitPublished: row.limitPublished,
-      announcementCount: row.announcementCount,
-      datedCount: row.datedCount,
-      soldOutWithin7DaysCount: row.soldOutWithin7DaysCount,
-      daysMin: row.daysMin,
-      daysMax: row.daysMax,
-    };
-  });
-
-  if (soldOut.some((row) => row === null)) {
-    return { ok: false, reason: "invalid sold out" };
-  }
   return {
     ok: true,
     value: {
       season: root.season,
       checkedAt: root.checkedAt,
       products: parsedProducts,
-      soldOut: soldOut as MarketTicketPrice["soldOut"],
     },
   };
 }

@@ -6,7 +6,6 @@ import SeasonPassSalesPlanScreen from "./index";
 const emptyMarket = {
   season: "2026-27", checkedAt: "2026-12-28T00:00:00Z",
   products: { season_pass: { listCount: 0, datedListCount: 0, undatedListCount: 0, sellerCount: 0, months: [], firstSaleMonth: [], priceLevelCount: [], withLimitCount: 0, withPerksCount: 0 }, advance_ticket: { listCount: 0, datedListCount: 0, undatedListCount: 0, sellerCount: 0, months: [], firstSaleMonth: [], priceLevelCount: [], withLimitCount: 0, withPerksCount: 0 } },
-  soldOut: [{ limitPublished: true, announcementCount: 0, datedCount: 0, soldOutWithin7DaysCount: 0, daysMin: null, daysMax: null }, { limitPublished: false, announcementCount: 0, datedCount: 0, soldOutWithin7DaysCount: 0, daysMin: null, daysMax: null }],
 };
 
 describe("SeasonPassSalesPlanScreen", () => {

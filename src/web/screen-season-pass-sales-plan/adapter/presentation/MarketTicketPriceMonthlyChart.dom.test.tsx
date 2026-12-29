@@ -7,7 +7,7 @@ import { MarketTicketPriceMonthlyChart } from "./MarketTicketPriceMonthlyChart";
 vi.mock("recharts", () => {
   const passThrough = ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children);
   const composedChart = ({ data, children }: { data: Array<{ month: string }>; children?: React.ReactNode }) => React.createElement("div", null, data.map((item) => React.createElement("span", { key: item.month }, item.month)), children);
-  return { Area: passThrough, Bar: passThrough, CartesianGrid: passThrough, ComposedChart: composedChart, Line: passThrough, ResponsiveContainer: passThrough, Tooltip: passThrough, XAxis: passThrough, YAxis: passThrough };
+  return { Legend: passThrough, Area: passThrough, Bar: passThrough, CartesianGrid: passThrough, ComposedChart: composedChart, Line: passThrough, ResponsiveContainer: passThrough, Tooltip: passThrough, XAxis: passThrough, YAxis: passThrough };
 });
 
 const month = (value: string) => ({ month: value, listCount: 1, listWithDiscountCount: 0, discountMedianPercent: 10, discountMinPercent: 5, discountMaxPercent: 15, listWithPerksCount: 0 });
@@ -22,20 +22,20 @@ describe("MarketTicketPriceMonthlyChart", () => {
       priceLevelCount: [], withLimitCount: 0, withPerksCount: 0,
     }} />);
 
-    const chart = screen.getByText("販売開始日なし 0").parentElement as HTMLElement;
+    const chart = screen.getByText("販売開始日が未掲載の料金表 0 件").parentElement as HTMLElement;
     expect(chart).toHaveTextContent("2026-08");
     expect(chart).toHaveTextContent("2027-05");
     expect(chart).not.toHaveTextContent("2026-01");
   });
 
-  it("wraps the wide market chart in horizontal overflow at narrow widths", () => {
+  it("does not force a fixed minimum width that clips the chart at narrow widths", () => {
     render(<MarketTicketPriceMonthlyChart product={{
       listCount: 1, datedListCount: 1, undatedListCount: 0, sellerCount: 1,
       months: [month("2026-08")], firstSaleMonth: [{ month: "2026-08", listCount: 1 }],
       priceLevelCount: [], withLimitCount: 0, withPerksCount: 0,
     }} />);
 
-    const chart = screen.getByText("販売開始日なし 0").parentElement as HTMLElement;
-    expect(chart.className).toContain("overflow-x-auto");
+    const chart = screen.getByText("販売開始日が未掲載の料金表 0 件").parentElement as HTMLElement;
+    expect(chart.innerHTML).not.toContain("min-w-[560px]");
   });
 });

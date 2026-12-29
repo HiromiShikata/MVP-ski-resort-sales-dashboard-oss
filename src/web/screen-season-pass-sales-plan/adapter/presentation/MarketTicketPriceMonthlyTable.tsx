@@ -6,33 +6,34 @@ export function MarketTicketPriceMonthlyTable({
   months,
 }: MarketTicketPriceMonthlyTableProps) {
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-[700px] text-sm">
-        <thead>
-          <tr>
-            <th>月</th>
-            <th>件数</th>
-            <th>割引あり</th>
-            <th>割引中央値</th>
-            <th>最小</th>
-            <th>最大</th>
-            <th>特典付き</th>
+    <table className="w-full border-collapse text-xs sm:text-sm">
+      <caption className="mb-2 text-left text-[#565960]">
+        月別の料金表（件数は件、割引は%）
+      </caption>
+      <thead>
+        <tr className="border-b border-slate-200 text-right">
+          <th className="p-1 text-left">月</th>
+          <th className="p-1">件数</th>
+          <th className="p-1">割引あり</th>
+          <th className="p-1">中央値</th>
+          <th className="p-1">最小</th>
+          <th className="p-1">最大</th>
+          <th className="p-1">特典付き</th>
+        </tr>
+      </thead>
+      <tbody>
+        {months.map((item) => (
+          <tr key={item.month} className="border-b border-slate-100 text-right">
+            <th className="p-1 text-left font-medium">{item.month}</th>
+            <td className="p-1">{item.listCount}</td>
+            <td className="p-1">{item.listWithDiscountCount}</td>
+            <td className="p-1">{item.discountMedianPercent ?? ""}</td>
+            <td className="p-1">{item.discountMinPercent ?? ""}</td>
+            <td className="p-1">{item.discountMaxPercent ?? ""}</td>
+            <td className="p-1">{item.listWithPerksCount}</td>
           </tr>
-        </thead>
-        <tbody>
-          {months.map((item) => (
-            <tr key={item.month}>
-              <th>{item.month}</th>
-              <td>{item.listCount}</td>
-              <td>{item.listWithDiscountCount}</td>
-              <td>{item.discountMedianPercent ?? ""}</td>
-              <td>{item.discountMinPercent ?? ""}</td>
-              <td>{item.discountMaxPercent ?? ""}</td>
-              <td>{item.listWithPerksCount}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+        ))}
+      </tbody>
+    </table>
   );
 }

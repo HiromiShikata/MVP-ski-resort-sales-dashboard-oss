@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AreaVisitorForecastScreen from "./index";
 import type { AreaVisitorForecast } from "../../domain/area-visitor-forecast/area-visitor-forecast";
 import publicForecast from "../../worker/public-data/area-visitor-forecast.json";
@@ -13,6 +13,7 @@ const forecast: AreaVisitorForecast = {
 };
 
 describe("AreaVisitorForecastScreen", () => {
+  beforeEach(() => vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} }));
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
   it("leaves actual cells empty when the API returns null", async () => {
     const fetchMock = vi.fn(() => Promise.resolve(Response.json(forecast)));
@@ -49,13 +50,11 @@ describe("AreaVisitorForecastScreen", () => {
     expect(section).toHaveTextContent("—");
   });
 
-  it("includes the total series in the forecast chart, not only in the table", () => {
+  it("states the unit and keeps the season total out of the monthly chart", () => {
     render(<AreaVisitorForecastScreen facilityId="facility-a" periodDays={7} data={forecast} />);
 
-    const chart = screen
-      .getAllByLabelText("月別来場者数予測チャート")
-      .find((element) => element.textContent?.includes("合計"));
-    expect(chart).toBeDefined();
-    expect(chart).toHaveTextContent("合計");
+    expect(screen.getByLabelText("月別来場者数予測チャート")).toBeInTheDocument();
+    expect(screen.getByText("月別の来場者数（単位: 千人）。12月から3月の4か月を表示")).toBeInTheDocument();
+    expect(screen.getByText("来場者数（単位: 千人）。実績は観測後に入ります")).toBeInTheDocument();
   });
 });

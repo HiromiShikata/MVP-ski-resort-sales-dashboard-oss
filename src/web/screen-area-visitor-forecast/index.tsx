@@ -30,7 +30,6 @@ export default function AreaVisitorForecastScreen({
     return (
       <main className="mx-auto max-w-7xl bg-[#F6F7F9] p-4 text-[#1B2A41]">
         <h2 className="font-serif text-xl font-bold">白馬エリアの来場者数予測</h2>
-        <h3 className="font-serif text-xl font-bold">来場者数予測</h3>
       </main>
     );
   }
@@ -39,7 +38,6 @@ export default function AreaVisitorForecastScreen({
     <main className="mx-auto grid min-w-0 max-w-7xl grid-cols-[minmax(0,1fr)] gap-4 bg-[#F6F7F9] p-4 text-[#1B2A41]">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-serif text-xl font-bold">白馬エリアの来場者数予測</h2>
-        <h3 className="font-serif text-xl font-bold">来場者数予測</h3>
         <span className="text-sm font-semibold">{areaLabel}</span>
       </div>
       <ForecastSection data={data} />
