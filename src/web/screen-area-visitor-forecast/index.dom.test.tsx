@@ -1,0 +1,61 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import AreaVisitorForecastScreen from "./index";
+import type { AreaVisitorForecast } from "../../domain/area-visitor-forecast/area-visitor-forecast";
+import publicForecast from "../../worker/public-data/area-visitor-forecast.json";
+
+const forecast: AreaVisitorForecast = {
+  area: "hakuba_four_facilities", unit: "thousand_visitors", history: [],
+  forecast: { season: "2026-27", createdAt: "2026-12-28T00:00:00Z", method: "visitors_only", months: [{ month: 12, meanThousand: 100, lowThousand: 90, highThousand: 110, actualThousand: null }, { month: "total", meanThousand: 100, lowThousand: 90, highThousand: 110, actualThousand: null }] },
+  accuracy: [{ method: "one_month_ahead_update", month: 12, meanAbsoluteErrorPercentRecent4: 1, meanErrorPercentRecent4: 0, meanAbsoluteErrorPercentAll: 2, seasonCountAll: 3 }],
+  backtestTotals: [], revenueCheck: publicForecast.revenueCheck, savedForecasts: [{ key: "hakuba_december", area: "白馬エリア 4施設合計", period: "2026-12", unit: "thousand_visitors_per_month", forecast: 158.6, savedAt: "2026-12-28T17:06:00Z", actual: null }, { key: "gunma_new_year", area: "群馬県 4地区合計", period: "2026-12-26..2027-01-03", unit: "visitors_per_day", forecast: 22047, savedAt: "2026-12-26T20:05:49Z", actual: null }],
+};
+
+describe("AreaVisitorForecastScreen", () => {
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+  it("leaves actual cells empty when the API returns null", async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(Response.json(forecast)));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<AreaVisitorForecastScreen facilityId="" periodDays={7} />);
+    await screen.findAllByRole("cell");
+    expect(screen.getAllByRole("cell").some((cell) => cell.textContent === "")).toBe(true);
+    expect(screen.queryByText("one_month_ahead_update")).not.toBeInTheDocument();
+    expect(screen.queryByText(/株式会社/)).not.toBeInTheDocument();
+  }, 15000);
+  it("uses Japanese saved-row labels and keeps raw chart keys out of rendered text", () => {
+    render(<AreaVisitorForecastScreen facilityId="facility-a" periodDays={7} data={forecast} />);
+
+    expect(screen.getAllByText("白馬エリア 4施設合計")).toHaveLength(2);
+    expect(screen.getByText("群馬県 4地区合計")).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent("hakuba_december");
+    expect(document.body).not.toHaveTextContent("gunma_new_year");
+    expect(document.body).not.toHaveTextContent("low");
+    expect(document.body).not.toHaveTextContent("band");
+    expect(document.body).not.toHaveTextContent("mean");
+  });
+
+  it("shows the revenue growth check with the three-year mean differences and labels the visitor-based values as actuals", () => {
+    render(<AreaVisitorForecastScreen facilityId="facility-a" periodDays={7} data={forecast} />);
+
+    const section = screen.getByRole("heading", { name: "売上確認" }).closest("section");
+    expect(section).not.toBeNull();
+    expect(section).toHaveTextContent("2024年7月期〜2026年7月期 3年");
+    expect(section).toHaveTextContent("来場者数の実績から");
+    expect(section).toHaveTextContent("15.6");
+    expect(section).toHaveTextContent("7.2");
+    expect(section).toHaveTextContent("12.7");
+    expect(section).toHaveTextContent("39.1%");
+    expect(section).toHaveTextContent("—");
+  });
+
+  it("includes the total series in the forecast chart, not only in the table", () => {
+    render(<AreaVisitorForecastScreen facilityId="facility-a" periodDays={7} data={forecast} />);
+
+    const chart = screen
+      .getAllByLabelText("月別来場者数予測チャート")
+      .find((element) => element.textContent?.includes("合計"));
+    expect(chart).toBeDefined();
+    expect(chart).toHaveTextContent("合計");
+  });
+});

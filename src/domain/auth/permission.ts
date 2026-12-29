@@ -11,6 +11,8 @@ export const areas = [
   "account-issuance",
   "permission-management",
   "tenant-management",
+  "season-pass-sales-plan",
+  "area-visitor-forecast",
 ] as const;
 export type Area = (typeof areas)[number];
 export type RoleKind = "super_admin" | "owner" | "custom";

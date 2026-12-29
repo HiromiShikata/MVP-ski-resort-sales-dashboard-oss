@@ -13,7 +13,9 @@ export type ScreenKey =
   | "settings/facilities"
   | "settings/accounts"
   | "settings/roles"
-  | "settings/tenants";
+  | "settings/tenants"
+  | "season-pass-sales-plan"
+  | "area-visitor-forecast";
 
 export type ScreenEntry = { key: ScreenKey; label: string; folder: string };
 
@@ -21,7 +23,9 @@ export const screenEntries: readonly ScreenEntry[] = [
   { key: "facility-comparison", label: "施設の比較", folder: "screen-facility-comparison" },
   { key: "daily-sales-weather", label: "日別・週別の売上と天気", folder: "screen-daily-sales-weather" },
   { key: "advance-ticket-lead-time", label: "前売り券のリードタイム", folder: "screen-advance-ticket-lead-time" },
+  { key: "season-pass-sales-plan", label: "シーズン券・前売り券の販売計画", folder: "screen-season-pass-sales-plan" },
   { key: "ai-sales-forecast", label: "AI売上予測", folder: "screen-sales-forecast" },
+  { key: "area-visitor-forecast", label: "白馬エリアの来場者数予測", folder: "screen-area-visitor-forecast" },
   { key: "ad-site-access", label: "広告・サイトアクセスと売上", folder: "screen-ad-site-access" },
   { key: "hakuba-snow-tourism", label: "白馬エリアの雪・気温と利用者数", folder: "screen-hakuba-snow-tourism" },
   { key: "sales-registration", label: "売上の登録", folder: "screen-sales-registration", },

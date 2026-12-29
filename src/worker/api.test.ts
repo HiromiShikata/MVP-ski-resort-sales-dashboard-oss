@@ -1,3 +1,4 @@
+import { screensNotReleased, type ScreenReleaseSettings } from "../domain/screen-release/screen-release";
 import { describe, expect, it } from "vitest";
 import { hashPassword } from "../domain/auth/password";
 import { hashSessionToken } from "../domain/auth/session-token";
@@ -148,6 +149,7 @@ describe("auth api", () => {
     expect(session.status).toBe(200);
     expect(await session.json()).toEqual({
       user: {
+        releasedScreens: [],
         id: "u1",
         loginId: "demo",
         displayName: "デモ",
@@ -196,5 +198,38 @@ describe("auth api", () => {
       (await handleApiRequest(after, "/api/auth/session", store, NOW_MS))
         .status,
     ).toBe(401);
+  });
+});
+
+describe("screen release switches in the auth responses", () => {
+  it("lists the released screens in the login and session responses in both states", async () => {
+    const cases: { settings: ScreenReleaseSettings; released: string[] }[] = [
+      { settings: screensNotReleased, released: [] },
+      { settings: { "season-pass-sales-plan": true, "area-visitor-forecast": true }, released: ["season-pass-sales-plan", "area-visitor-forecast"] },
+    ];
+    for (const { settings, released } of cases) {
+      const store = await buildStore();
+      const login = await handleApiRequest(
+        loginRequest({ loginId: "demo", password: "pw-1" }),
+        "/api/auth/login",
+        store,
+        NOW_MS,
+        undefined,
+        "",
+        settings,
+      );
+      expect(((await login.json()) as { user: { releasedScreens: string[] } }).user.releasedScreens).toEqual(released);
+      const token = /sid=([^;]+)/.exec(login.headers.get("Set-Cookie") ?? "")?.[1] ?? "";
+      const session = await handleApiRequest(
+        new Request("https://example.test/api/auth/session", { headers: { Cookie: `${SESSION_COOKIE_NAME}=${token}` } }),
+        "/api/auth/session",
+        store,
+        NOW_MS,
+        undefined,
+        "",
+        settings,
+      );
+      expect(((await session.json()) as { user: { releasedScreens: string[] } }).user.releasedScreens).toEqual(released);
+    }
   });
 });

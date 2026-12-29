@@ -8,8 +8,20 @@ import { handleGetForecast } from "./forecast/handler";
 import { handlePostAiQuestion } from "./ai-question/handler";
 import { handleGetSalesRecords, handlePostSalesRecords } from "./sales-record/handler";
 import { handleGetWeather } from "./weather/handler";
+import {
+  isApiPathReleased,
+  readScreenReleaseSettings,
+  type ScreenReleaseVariables,
+} from "../domain/screen-release/screen-release";
+import { handleGetMarketTicketPrice } from "./market-ticket-price/handler";
+import { handleGetAreaVisitorForecast } from "./area-visitor-forecast/handler";
+import {
+  handleGetTicketTierSales,
+  handlePostTicketTierSalesCsv,
+  handlePostTicketTierSalesRecord,
+} from "./ticket-tier-sales/handler";
 
-export interface Env {
+export interface Env extends ScreenReleaseVariables {
   DB: D1Database;
   ASSETS: Fetcher;
   /** Workers AI binding; absent in tests and when the binding is not configured. */
@@ -51,6 +63,22 @@ export default {
       if (request.method === "GET") return handleGetAdSiteAccess(request, env);
       return new Response("Method Not Allowed", { status: 405 });
     }
+    const releaseSettings = readScreenReleaseSettings(env);
+    if (!isApiPathReleased(stripped.path, releaseSettings)) {
+      return new Response("Not Found", { status: 404 });
+    }
+    if (stripped.path === "/api/ticket-tier-sales/csv" && request.method === "POST") return handlePostTicketTierSalesCsv(request, env);
+    if (stripped.path === "/api/ticket-tier-sales") {
+      if (request.method === "POST") {
+        return handlePostTicketTierSalesRecord(request, env);
+      }
+      if (request.method === "GET") {
+        return handleGetTicketTierSales(request, env);
+      }
+      return new Response("Method Not Allowed", { status: 405 });
+    }
+    if (stripped.path === "/api/market-ticket-price" && request.method === "GET") return handleGetMarketTicketPrice(request, env);
+    if (stripped.path === "/api/area-visitor-forecast" && request.method === "GET") return handleGetAreaVisitorForecast(request, env);
     if (stripped.path === "/api/accounts") {
       if (request.method === "POST") return handleApiRequest(request, stripped.path, new D1AuthSessionStore(env.DB, env.SUPER_ADMIN_LOGIN_ID ?? ""), Date.now(), env.DB, env.SUPER_ADMIN_LOGIN_ID ?? "");
       if (request.method === "GET") return handleApiRequest(request, stripped.path, new D1AuthSessionStore(env.DB, env.SUPER_ADMIN_LOGIN_ID ?? ""), Date.now(), env.DB, env.SUPER_ADMIN_LOGIN_ID ?? "");
@@ -67,7 +95,7 @@ export default {
       return handleGetWeather(request, env);
     }
     if (stripped.path.startsWith("/api/")) {
-      return handleApiRequest(request, stripped.path, new D1AuthSessionStore(env.DB, env.SUPER_ADMIN_LOGIN_ID ?? ""), Date.now(), env.DB, env.SUPER_ADMIN_LOGIN_ID ?? "");
+      return handleApiRequest(request, stripped.path, new D1AuthSessionStore(env.DB, env.SUPER_ADMIN_LOGIN_ID ?? ""), Date.now(), env.DB, env.SUPER_ADMIN_LOGIN_ID ?? "", releaseSettings);
     }
     const assetUrl = new URL(request.url);
     const pathSegment = stripped.path.split("/").at(-1) ?? "";
@@ -84,3 +112,4 @@ export default {
     return env.ASSETS.fetch(new Request(assetUrl, request));
   },
 } satisfies ExportedHandler<Env>;
+

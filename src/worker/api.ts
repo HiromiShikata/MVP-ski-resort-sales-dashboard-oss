@@ -1,5 +1,10 @@
 import { loginWithPassword, type AuthSessionStore } from "../domain/auth/login";
 import { hashSessionToken } from "../domain/auth/session-token";
+import {
+  releasedScreenKeys,
+  screensNotReleased,
+  type ScreenReleaseSettings,
+} from "../domain/screen-release/screen-release";
 import { APP_BASE_PATH } from "../shared/app-path";
 import {
   areas,
@@ -23,6 +28,7 @@ export async function handleApiRequest(
   nowMs: number,
   database?: D1Database,
   superAdminLoginId = "",
+  screenReleases: ScreenReleaseSettings = screensNotReleased,
 ): Promise<Response> {
   if (
     database !== undefined &&
@@ -39,10 +45,10 @@ export async function handleApiRequest(
     );
   }
   if (apiPath === "/api/auth/login" && request.method === "POST") {
-    return handleLogin(request, store, nowMs);
+    return handleLogin(request, store, nowMs, screenReleases);
   }
   if (apiPath === "/api/auth/session" && request.method === "GET") {
-    return handleCurrentSession(request, store, nowMs);
+    return handleCurrentSession(request, store, nowMs, screenReleases);
   }
   if (apiPath === "/api/auth/logout" && request.method === "POST") {
     return handleLogout(request, store);
@@ -472,6 +478,7 @@ async function handleLogin(
   request: Request,
   store: AuthSessionStore,
   nowMs: number,
+  screenReleases: ScreenReleaseSettings,
 ): Promise<Response> {
   const body: unknown = await request.json().catch(() => null);
   const loginId = readStringField(body, "loginId");
@@ -483,18 +490,23 @@ async function handleLogin(
   if (outcome.kind === "invalid_credentials") {
     return jsonResponse({ error: "invalid_credentials" }, 401);
   }
-  return jsonResponse({ user: outcome.user }, 200, {
+  return jsonResponse(
+    { user: { ...outcome.user, releasedScreens: releasedScreenKeys(screenReleases) } },
+    200,
+    {
     "Set-Cookie": sessionCookie(
       outcome.sessionToken,
       Math.floor((Date.parse(outcome.expiresAtIso) - nowMs) / 1000),
     ),
-  });
+    },
+  );
 }
 
 async function handleCurrentSession(
   request: Request,
   store: AuthSessionStore,
   nowMs: number,
+  screenReleases: ScreenReleaseSettings,
 ): Promise<Response> {
   const token = readCookie(request, SESSION_COOKIE_NAME);
   if (token === null) return jsonResponse({ error: "unauthenticated" }, 401);
@@ -503,7 +515,10 @@ async function handleCurrentSession(
     new Date(nowMs).toISOString(),
   );
   if (user === null) return jsonResponse({ error: "unauthenticated" }, 401);
-  return jsonResponse({ user }, 200);
+  return jsonResponse(
+    { user: { ...user, releasedScreens: releasedScreenKeys(screenReleases) } },
+    200,
+  );
 }
 
 async function handleLogout(

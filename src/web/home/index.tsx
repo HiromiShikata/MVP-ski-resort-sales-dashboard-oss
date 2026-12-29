@@ -19,6 +19,7 @@ import { facilityTypeOptions, type WebFacility } from "../domain/facility";
 import { buildScreenUrl, parseScreenRoute } from "./domain/route";
 import { isPermitted, type Area } from "../../domain/auth/permission";
 import { settingsAreaDefinitions } from "../domain/settings";
+import { isReleasableScreenKey } from "../../domain/screen-release/screen-release";
 
 export function HomePage({
   user,
@@ -102,6 +103,8 @@ export function HomePage({
     "advance-ticket-input": "advance-ticket-input",
     "ad-site-access-input": "ad-site-access-input",
     "facility-registration": "facility-registration",
+    "season-pass-sales-plan": "season-pass-sales-plan",
+    "area-visitor-forecast": "area-visitor-forecast",
   };
   const permissionArea = (key: ScreenKey): Area | null =>
     permissionAreas[key] ??
@@ -117,6 +120,7 @@ export function HomePage({
   const role = user.role;
   const canRead = (key: ScreenKey) =>
     role !== undefined &&
+    (!isReleasableScreenKey(key) || (user.releasedScreens ?? []).includes(key)) &&
     (key === "settings"
       ? settingsAreaDefinitions.some(({ area }) =>
           isPermitted(role, area, "read"),
@@ -187,7 +191,7 @@ export function HomePage({
         setPeriodDays(days);
         navigate({ periodDays: days });
       }}
-      content={<div ref={screenContentRef}>{content}</div>}
+      content={<div ref={screenContentRef} className="min-w-0">{content}</div>}
       aiQuestionPanel={
       <AiQuestionPanelView
         areas={aiQuestionAreas}

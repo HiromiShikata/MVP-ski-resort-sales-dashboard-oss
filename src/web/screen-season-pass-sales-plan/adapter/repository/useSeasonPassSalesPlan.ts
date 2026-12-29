@@ -1,0 +1,110 @@
+import { useCallback, useEffect, useState } from "react";
+import { APP_BASE_PATH } from "../../../../shared/app-path";
+import {
+  parseMarketTicketPrice,
+  type MarketTicketPrice,
+} from "../../../../domain/market-ticket-price/market-ticket-price";
+import type { TicketTierSalesRecord } from "../../../../domain/ticket-tier-sales-record/ticket-tier-sales-record";
+
+type CsvError = { line: number; reason: string };
+type RecordInput = Omit<TicketTierSalesRecord, "id" | "createdAt">;
+export type SeasonPassSalesPlanRepository = {
+  records: TicketTierSalesRecord[];
+  market: MarketTicketPrice | null;
+  loading: boolean;
+  error: string | null;
+  csvErrors: CsvError[];
+  createRecord: (record: RecordInput) => Promise<void>;
+  importCsv: (csv: string) => Promise<void>;
+};
+
+export function useSeasonPassSalesPlan(
+  facilityId: string,
+): SeasonPassSalesPlanRepository {
+  const [records, setRecords] = useState<TicketTierSalesRecord[]>([]);
+  const [market, setMarket] = useState<MarketTicketPrice | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [csvErrors, setCsvErrors] = useState<CsvError[]>([]);
+  const reload = useCallback(async () => {
+    if (!facilityId) {
+      setRecords([]);
+      setMarket(null);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const [salesResponse, marketResponse] = await Promise.all([
+        fetch(
+          `${APP_BASE_PATH}/api/ticket-tier-sales?facilityId=${encodeURIComponent(facilityId)}`,
+          { credentials: "same-origin" },
+        ),
+        fetch(`${APP_BASE_PATH}/api/market-ticket-price`, {
+          credentials: "same-origin",
+        }),
+      ]);
+      if (!salesResponse.ok) throw new Error("データを取得できません");
+      const sales = (await salesResponse.json()) as {
+        records?: TicketTierSalesRecord[];
+      };
+      setRecords(sales.records ?? []);
+      if (!marketResponse.ok) throw new Error("データを取得できません");
+      const parsed = parseMarketTicketPrice(await marketResponse.json());
+      if (!parsed.ok) throw new Error(parsed.reason);
+      setMarket(parsed.value);
+    } catch (caught) {
+      setError(
+        caught instanceof Error ? caught.message : "データを取得できません",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [facilityId]);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+  const createRecord = useCallback(
+    async (record: RecordInput) => {
+      const response = await fetch(`${APP_BASE_PATH}/api/ticket-tier-sales`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ facilityId, record }),
+        credentials: "same-origin",
+      });
+      if (!response.ok) throw new Error("販売記録を保存できません");
+      await reload();
+    },
+    [facilityId, reload],
+  );
+  const importCsv = useCallback(
+    async (csv: string) => {
+      const response = await fetch(
+        `${APP_BASE_PATH}/api/ticket-tier-sales/csv`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ facilityId, csv }),
+          credentials: "same-origin",
+        },
+      );
+      if (!response.ok) {
+        const body = (await response.json()) as { errors?: CsvError[] };
+        setCsvErrors(body.errors ?? []);
+        return;
+      }
+      setCsvErrors([]);
+      await reload();
+    },
+    [facilityId, reload],
+  );
+  return {
+    records,
+    market,
+    loading,
+    error,
+    csvErrors,
+    createRecord,
+    importCsv,
+  };
+}

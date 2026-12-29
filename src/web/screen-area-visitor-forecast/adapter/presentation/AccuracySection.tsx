@@ -1,0 +1,85 @@
+import type { AreaVisitorForecast } from "../../../../domain/area-visitor-forecast/area-visitor-forecast";
+
+const labels: Record<string, string> = {
+  last_season_same_month: "前シーズンの同じ月",
+  visitors_only: "来場者数の伸びだけ",
+  visitors_with_external_data: "訪日客・宿泊・降雪を含む予測",
+};
+const methods = Object.keys(labels);
+const numberText = (value: number): string => value.toLocaleString("ja-JP");
+
+export function AccuracySection({ data }: { data: AreaVisitorForecast }) {
+  const accuracy = data.accuracy.filter((row) => methods.includes(row.method));
+  const backtests = data.backtestTotals.filter((row) =>
+    methods.includes(row.method),
+  );
+  return (
+    <section className="rounded-lg border border-[#BDBFC3] bg-white p-4 shadow-sm">
+      <h3 className="mb-3 font-serif text-base font-bold">予測精度</h3>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="min-w-0 overflow-x-auto">
+          <table className="min-w-[42rem] w-full border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-left">
+                <th className="p-2">方法</th>
+                <th className="p-2">月</th>
+                <th className="p-2">直近4季 MAE</th>
+                <th className="p-2">全期間 MAE</th>
+                <th className="p-2">全期間季数</th>
+              </tr>
+            </thead>
+            <tbody>
+              {accuracy.map((row) => (
+                <tr
+                  key={`${row.method}-${row.month}`}
+                  className="border-b border-slate-100"
+                >
+                  <th className="p-2 text-left font-medium">
+                    {labels[row.method]}
+                  </th>
+                  <td className="p-2">
+                    {row.month === "total" ? "合計" : `${row.month}月`}
+                  </td>
+                  <td className="p-2">
+                    {numberText(row.meanAbsoluteErrorPercentRecent4)}%
+                  </td>
+                  <td className="p-2">
+                    {numberText(row.meanAbsoluteErrorPercentAll)}%
+                  </td>
+                  <td className="p-2">{numberText(row.seasonCountAll)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="min-w-0 overflow-x-auto">
+          <table className="min-w-[38rem] w-full border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-left">
+                <th className="p-2">シーズン</th>
+                <th className="p-2">方法</th>
+                <th className="p-2">予測</th>
+                <th className="p-2">実績</th>
+                <th className="p-2">誤差</th>
+              </tr>
+            </thead>
+            <tbody>
+              {backtests.map((row) => (
+                <tr
+                  key={`${row.method}-${row.season}`}
+                  className="border-b border-slate-100"
+                >
+                  <th className="p-2 text-left font-medium">{row.season}</th>
+                  <td className="p-2">{labels[row.method]}</td>
+                  <td className="p-2">{numberText(row.predictedThousand)}</td>
+                  <td className="p-2">{numberText(row.actualThousand)}</td>
+                  <td className="p-2">{numberText(row.errorPercent)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  );
+}

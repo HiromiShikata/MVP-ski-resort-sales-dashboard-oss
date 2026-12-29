@@ -8,11 +8,13 @@ if (stateDirectory === "" || wranglerConfig === "") {
 
 const flagOnPort = 18787;
 const flagOffPort = 18788;
+const screensReleasedPort = 18789;
 const desktopViewport = { width: 1280, height: 800 };
 const phoneViewport = { width: 390, height: 844 };
 
-function localWorker(port: number, prototypeEnabled: "true" | "false"): string {
-  return `node_modules/.bin/wrangler dev -c ${wranglerConfig} --local --ip 127.0.0.1 --port ${port} --persist-to ${stateDirectory} --var PROTOTYPE_ENABLED:${prototypeEnabled}`;
+function localWorker(port: number, prototypeEnabled: "true" | "false", screenReleaseVars: string[] = []): string {
+  const releaseArgs = screenReleaseVars.map((name) => `--var ${name}:true`).join(" ");
+  return `node_modules/.bin/wrangler dev -c ${wranglerConfig} --local --ip 127.0.0.1 --port ${port} --persist-to ${stateDirectory} --var PROTOTYPE_ENABLED:${prototypeEnabled} ${releaseArgs}`.trimEnd();
 }
 
 export default defineConfig({
@@ -25,22 +27,37 @@ export default defineConfig({
   webServer: [
     { command: localWorker(flagOnPort, "true"), port: flagOnPort, reuseExistingServer: false },
     { command: localWorker(flagOffPort, "false"), port: flagOffPort, reuseExistingServer: false },
+    {
+      command: localWorker(screensReleasedPort, "true", ["SEASON_PASS_SALES_PLAN_RELEASED", "AREA_VISITOR_FORECAST_RELEASED"]),
+      port: screensReleasedPort,
+      reuseExistingServer: false,
+    },
   ],
   projects: [
     {
       name: "flag-on-desktop",
-      testMatch: /flag-on(-layout)?\.spec\.ts/,
+      testMatch: /flag-on(-layout|-screens-off)?\.spec\.ts/,
       use: { baseURL: `http://127.0.0.1:${flagOnPort}`, viewport: desktopViewport },
     },
     {
       name: "flag-on-phone",
-      testMatch: /flag-on(-layout)?\.spec\.ts/,
+      testMatch: /flag-on(-layout|-screens-off)?\.spec\.ts/,
       use: { baseURL: `http://127.0.0.1:${flagOnPort}`, viewport: phoneViewport },
     },
     {
       name: "flag-off",
       testMatch: /flag-off\.spec\.ts/,
       use: { baseURL: `http://127.0.0.1:${flagOffPort}`, viewport: desktopViewport },
+    },
+    {
+      name: "screens-released-desktop",
+      testMatch: /(season-pass-sales-plan|area-visitor-forecast)\.spec\.ts/,
+      use: { baseURL: `http://127.0.0.1:${screensReleasedPort}`, viewport: desktopViewport },
+    },
+    {
+      name: "screens-released-phone",
+      testMatch: /(season-pass-sales-plan|area-visitor-forecast)\.spec\.ts/,
+      use: { baseURL: `http://127.0.0.1:${screensReleasedPort}`, viewport: phoneViewport },
     },
   ],
 });

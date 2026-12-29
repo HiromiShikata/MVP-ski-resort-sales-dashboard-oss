@@ -1,0 +1,41 @@
+import { expect, test, type Page } from "@playwright/test";
+import { APP_BASE_PATH } from "../src/shared/app-path.ts";
+import { E2E_LOGIN_ID, E2E_UNASSIGNED_LOGIN_IDS } from "./e2e-account.ts";
+
+async function signIn(page: Page, loginId = E2E_LOGIN_ID): Promise<void> {
+  await page.goto(`${APP_BASE_PATH}/`);
+  await page.getByLabel("ID").fill(loginId);
+  await page.getByLabel("パスワード").fill(requiredEnv("E2E_PASSWORD"));
+  await page.getByRole("button", { name: "ログイン" }).click();
+}
+function requiredEnv(name: string): string { const value = process.env[name] ?? ""; expect(value, `${name} must be set by npm run e2e`).not.toBe(""); return value; }
+async function openByMenu(page: Page, label: string): Promise<void> {
+  const menu = page.getByRole("button", { name: "メニューを開く" });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("button", { name: label, exact: true }).click();
+}
+
+test("an owner reaches the season plan from the sidebar and imports a CSV with the three outcomes", async ({ page }) => {
+  await signIn(page);
+  await openByMenu(page, "シーズン券・前売り券の販売計画");
+  await expect(page.getByRole("heading", { name: "シーズン券・前売り券の販売計画", exact: true })).toBeVisible();
+  const facilitySelect = page.locator("#facility-select");
+  if (await facilitySelect.count() > 0 && await facilitySelect.inputValue() === "") await facilitySelect.selectOption({ index: 1 });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "season-plan.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("券の種類,シーズン,段階,販売日,価格,特典,販売枚数,販売数の上限\nシーズン券,2025-26,早割,2025-10-01,100,,2,8\nシーズン券,2025-26,早割,2025-10-03,100,,3,8\nシーズン券,2025-26,通常,2025-10-04,80,,4,8"),
+  });
+  await expect(page.getByText("記録のまま", { exact: true })).toBeVisible();
+  await expect(page.getByText("計算 1", { exact: true })).toBeVisible();
+  await expect(page.getByText("計算 2", { exact: true })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("8");
+  await expect(page.getByRole("main")).toContainText("740");
+});
+
+test("a non-permitted account has no season-plan menu item or direct-url content", async ({ page }, testInfo) => {
+  await signIn(page, E2E_UNASSIGNED_LOGIN_IDS[testInfo.project.name as keyof typeof E2E_UNASSIGNED_LOGIN_IDS]);
+  await expect(page.getByRole("button", { name: "シーズン券・前売り券の販売計画", exact: true })).toHaveCount(0);
+  await page.goto(`${APP_BASE_PATH}/season-pass-sales-plan`);
+  await expect(page.getByText("シーズン券・前売り券の販売計画", { exact: true })).toHaveCount(0);
+});
