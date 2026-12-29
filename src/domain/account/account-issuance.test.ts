@@ -1,5 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { InMemoryFacilityRepository } from "../facility/InMemoryFacilityRepository";
+
+// Issuance is not about hashing cost, so the initial password is hashed with the low-iteration fixture.
+// verifyPassword stays the real implementation, so the assertions still check the stored hash.
+vi.mock("../auth/password", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../auth/password")>();
+  const { createLowIterationPasswordHash } = await import("../../test-support/password-hash-fixture");
+  return { ...actual, hashPassword: (plainPassword: string) => createLowIterationPasswordHash(plainPassword) };
+});
 import { verifyPassword } from "../auth/password";
 import { issueAccount, validateAccountIssuanceInput, type AccountRepository, type IssuedAccount } from "./account-issuance";
 

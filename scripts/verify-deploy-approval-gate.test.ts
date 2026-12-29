@@ -100,28 +100,36 @@ const acceptedGateCases = [
 ];
 
 describe("verify-deploy-approval-gate", () => {
-  describe("invalid environment", () => {
-    const results = new Map<string, CachedRun>();
-    beforeAll(async () => {
-      // The script exits before any request, so one shared server records every request for all cases.
-      const api = await startApiServer({ status: 200, body: {} });
-      await Promise.all(
-        invalidEnvironmentCases.map(async (testCase) => {
-          const result = await runCli(testCase.environment);
-          results.set(testCase.name, { api, result });
-        }),
-      );
+  // Each nested describe starts at most two child processes in its beforeAll, so each hook stays within its own time limit.
+  const describeInvalidEnvironment = (title: string, cases: typeof invalidEnvironmentCases) =>
+    describe(title, () => {
+      const results = new Map<string, CachedRun>();
+      beforeAll(async () => {
+        // The script exits before any request, so one server records every request for the cases of this group.
+        const api = await startApiServer({ status: 200, body: {} });
+        await Promise.all(
+          cases.map(async (testCase) => {
+            const result = await runCli(testCase.environment);
+            results.set(testCase.name, { api, result });
+          }),
+        );
+      });
+
+      it.each(cases)("rejects invalid environment: $name", async ({ name, expectedError }) => {
+        const cached = results.get(name);
+        if (!cached) throw new Error("Missing cached invalid-environment result");
+        const { api, result } = cached;
+        expect(result.status).toBe(1);
+        expect(result.stderr.trim()).toBe(expectedError);
+        expect(api.requests).toHaveLength(0);
+        expect(`${result.stdout}${result.stderr}`).not.toContain(token);
+      });
     });
 
-    it.each(invalidEnvironmentCases)("rejects invalid environment: $name", async ({ name, expectedError }) => {
-      const cached = results.get(name);
-      if (!cached) throw new Error("Missing cached invalid-environment result");
-      const { api, result } = cached;
-      expect(result.status).toBe(1);
-      expect(result.stderr.trim()).toBe(expectedError);
-      expect(api.requests).toHaveLength(0);
-      expect(`${result.stdout}${result.stderr}`).not.toContain(token);
-    });
+  describe("invalid environment", () => {
+    for (let index = 0; index < invalidEnvironmentCases.length; index += 2) {
+      describeInvalidEnvironment(`group ${index / 2 + 1}`, invalidEnvironmentCases.slice(index, index + 2));
+    }
   });
 
   // Each case gets its own describe, so every beforeAll starts exactly one child process that reads the API.
