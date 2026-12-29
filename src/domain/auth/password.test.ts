@@ -34,8 +34,9 @@ describe("password hashing", () => {
   });
 
   it("produces different hashes for different salts", async () => {
-    const first = await hashPassword("same-password");
-    const second = await hashPassword("same-password");
+    const otherSalt = Uint8Array.from({ length: 16 }, (_, index) => index + 2);
+    const first = await realStoredHash;
+    const second = await hashPassword("correct-horse", otherSalt);
     expect(first).not.toBe(second);
   });
 });
