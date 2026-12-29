@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createLowIterationPasswordHash } from "../test-support/password-hash-fixture";
 
-// Accounts issued by the API are hashed with the low-iteration fixture; the real hash function is kept for verification.
 vi.mock("../domain/auth/password", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../domain/auth/password")>();
   const { createLowIterationPasswordHash: lowIterationHash } = await import("../test-support/password-hash-fixture");
