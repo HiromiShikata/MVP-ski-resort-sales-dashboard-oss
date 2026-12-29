@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import jmaDailyHakubaFixture from "./fixtures/jma-daily-hakuba-2025-12.html?raw";
+import { jmaDailyHakubaFixture } from "./fixtures/jma-daily-hakuba-2025-12";
 import jmaDailyNaganoFixture from "./fixtures/jma-daily-nagano-2026-12.html?raw";
 import { parseJmaDailyObservation } from "./parse-jma-daily-observation";
 

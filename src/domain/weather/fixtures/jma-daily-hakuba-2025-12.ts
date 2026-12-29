@@ -1,4 +1,4 @@
-<table id="tablefix1" class="data2_s">
+export const jmaDailyHakubaFixture = `<table id="tablefix1" class="data2_s">
 <tr class="mtx">
 <th rowspan="3" scope="col">日</th>
 <th colspan="3" scope="colgroup">降水量</th>
@@ -51,3 +51,4 @@
 <tr class="mtx" style="text-align:right;"><td style="white-space:nowrap"><div class="a_print"><a href="hourly_a1.php?prec_no=48&block_no=0396&year=2025&month=12&day=30&view=p1">30</a></div></td><td class=data_0_0>7.0</td><td class=data_0_0>1.5</td><td class=data_0_0>0.5</td><td class=data_0_0>1.3</td><td class=data_0_0>3.8</td><td class=data_0_0>0.1</td><td class=data_0_0>92</td><td class=data_0_0>77</td><td class=data_0_0>1.0</td><td class=data_0_0>3.4</td><td class=data_0_0 style="text-align:center">北北東</td><td class=data_0_0>8.3</td><td class=data_0_0 style="text-align:center">北</td><td class=data_0_0 style="text-align:center">西北西</td><td class=data_0_0>0.1</td><td class=data_0_0>2</td><td class=data_0_0>5</td></tr>
 <tr class="mtx" style="text-align:right;"><td style="white-space:nowrap"><div class="a_print"><a href="hourly_a1.php?prec_no=48&block_no=0396&year=2025&month=12&day=31&view=p1">31</a></div></td><td class=data_0_0>1.5</td><td class=data_0_0>0.5</td><td class=data_0_0>0.5</td><td class=data_0_0>-0.1</td><td class=data_0_0>2.1</td><td class=data_0_0>-2.0</td><td class=data_0_0>84</td><td class=data_0_0>52</td><td class=data_0_0>1.4</td><td class=data_0_0>3.7</td><td class=data_0_0 style="text-align:center">北北東</td><td class=data_0_0>7.0</td><td class=data_0_0 style="text-align:center">北</td><td class=data_0_0 style="text-align:center">北北東</td><td class=data_0_0>0.5 )</td><td class=data_0_0>4</td><td class=data_0_0>6</td></tr>
 </table>
+`;

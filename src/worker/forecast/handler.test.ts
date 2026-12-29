@@ -5,6 +5,7 @@ import type { Facility } from "../../domain/facility/facility";
 import type { SalesRecord } from "../../domain/sales-record/sales-record";
 import type { AdvanceTicketRecord } from "../../domain/advance-ticket/advance-ticket";
 import { jmaForecastNaganoFixture } from "../../domain/weather/fixtures/jma-forecast-nagano";
+import { jmaDailyHakubaFixture } from "../../domain/weather/fixtures/jma-daily-hakuba-2025-12";
 import type { Env } from "../index";
 import type { Role } from "../../domain/auth/permission";
 import { handleGetForecast } from "./handler";
@@ -409,7 +410,7 @@ describe("handleGetForecast", () => {
 
   it("reads the Hakuba station for a facility registered under the Hakuba area and keeps the forecast area", async () => {
     state.facilities = [{ ...facility, jmaAreaCode: "hakuba" }];
-    const observation = readFileSync(fileURLToPath(new URL("../../domain/weather/fixtures/jma-daily-hakuba-2025-12.html", import.meta.url).toString()), "utf8");
+    const observation = jmaDailyHakubaFixture;
     const fetchMock = vi.fn((input: RequestInfo | URL) => {
       return String(input).includes("forecast")
         ? Promise.resolve(Response.json(jmaForecastNaganoFixture))
