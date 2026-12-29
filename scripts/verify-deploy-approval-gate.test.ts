@@ -148,7 +148,7 @@ describe("verify-deploy-approval-gate", () => {
   it("reports a network error without printing the token", async () => {
     const cached = networkResult.value;
     if (!cached) throw new Error("Missing cached network result");
-    const { api, result } = cached;
+    const { result } = cached;
     expect(result.status).toBe(1);
     expect(result.stderr.trim()).toBe("Failed to read the production environment: network error");
     expect(`${result.stdout}${result.stderr}`).not.toContain(token);
