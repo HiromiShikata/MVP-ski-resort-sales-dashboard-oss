@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hashPassword } from "../domain/auth/password";
+import { createLowIterationPasswordHash } from "../test-support/password-hash-fixture";
 import type { AuthSessionStore, AuthUser, StoredAuthUser } from "../domain/auth/login";
 import type { Role } from "../domain/auth/permission";
 import { handleApiRequest, SESSION_COOKIE_NAME } from "./api";
@@ -27,7 +27,7 @@ class MemoryStore implements AuthSessionStore {
 const NOW_MS = Date.UTC(2026, 11, 18, 6, 0, 0);
 const DEMO_ROLE: Role = { id: "super_admin", name: "SuperAdmin", kind: "super_admin", facilityScope: "all", permissions: [] };
 const DEMO_USER: AuthUser = { id: "u1", loginId: "demo", displayName: "デモ", tenantId: "tenant-operator", tenantName: "Example Operator", role: DEMO_ROLE };
-const demoPasswordHashOnce = hashPassword("pw-1");
+const demoPasswordHashOnce = createLowIterationPasswordHash("pw-1");
 
 async function buildStore(): Promise<MemoryStore> {
   return new MemoryStore([{ ...DEMO_USER, passwordHash: await demoPasswordHashOnce }]);

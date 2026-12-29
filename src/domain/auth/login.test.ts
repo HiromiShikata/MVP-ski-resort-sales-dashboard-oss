@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { hashPassword } from "./password";
+import { createLowIterationPasswordHash } from "../../test-support/password-hash-fixture";
 import { hashSessionToken } from "./session-token";
 import { AuthSessionStore, AuthUser, SESSION_LIFETIME_MS, StoredAuthUser, loginWithPassword } from "./login";
 import type { Role } from "./permission";
 
-const pw1HashOnce = hashPassword("pw-1");
+const pw1HashOnce = createLowIterationPasswordHash("pw-1");
 
 class InMemoryAuthSessionStore implements AuthSessionStore {
   readonly sessions = new Map<string, { userId: string; expiresAtIso: string }>();

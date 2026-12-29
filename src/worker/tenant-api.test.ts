@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { hashPassword } from "../domain/auth/password";
+import { createLowIterationPasswordHash } from "../test-support/password-hash-fixture";
 import { APP_BASE_PATH } from "../shared/app-path";
 import worker, { type Env } from "./index";
 import {
@@ -39,8 +39,8 @@ class EmptyAssets {
   }
 }
 
-const ownerPasswordHashOnce = hashPassword("owner-password");
-const userPasswordHashOnce = hashPassword("user-password");
+const ownerPasswordHashOnce = createLowIterationPasswordHash("owner-password");
+const userPasswordHashOnce = createLowIterationPasswordHash("user-password");
 
 async function seed(database: TestDatabase["database"]): Promise<void> {
   const passwordHash = await ownerPasswordHashOnce;
