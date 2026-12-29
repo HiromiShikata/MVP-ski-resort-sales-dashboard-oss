@@ -201,6 +201,88 @@ describe("useSalesForecast", () => {
     expect(state?.factors.filter((factor) => ["前売り券販売", "天気予報", "積雪"].includes(factor.name)).some((factor) => factor.detail.includes("効果は未算出"))).toBe(false);
   });
 
+  it("keeps only server-predicted days and spans the server target period", async () => {
+    const forecastResponse = {
+      forecastDate: "2026-12-22",
+      days: [
+        { date: "2026-12-23", expectedYen: 321000, lowYen: 300000, highYen: 340000, weatherShiftYen: null },
+        { date: "2026-12-24", expectedYen: null, lowYen: null, highYen: null, weatherShiftYen: null },
+        { date: "2026-12-25", expectedYen: null, lowYen: null, highYen: null, weatherShiftYen: null },
+        { date: "2026-12-26", expectedYen: null, lowYen: null, highYen: null, weatherShiftYen: null },
+        { date: "2026-12-27", expectedYen: null, lowYen: null, highYen: null, weatherShiftYen: null },
+        { date: "2026-12-28", expectedYen: null, lowYen: null, highYen: null, weatherShiftYen: null },
+        { date: "2026-12-29", expectedYen: null, lowYen: null, highYen: null, weatherShiftYen: null },
+      ],
+      factors: [],
+    };
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => String(input).includes("forecast")
+      ? Promise.resolve(Response.json(forecastResponse))
+      : Promise.resolve(Response.json({ records: [{ date: "2026-12-18", facilityId: "facility/a", category: "shop", salesYen: 120000 }] }))));
+
+    expect(useForecastUnderTest()).toMatchObject({ status: "loading" });
+    await flushMicrotasks();
+    const state = useForecastUnderTest();
+
+    expect(state?.forecast.days.map((day) => day.date)).toEqual(["2026-12-23"]);
+    expect(state?.summary).toEqual({ totalYen: 321000, lowerYen: 300000, upperYen: 340000 });
+    expect(state?.rangeLabel).toBe("12/23〜12/29");
+    expect(state?.chartData).toHaveLength(9);
+    expect(state?.chartData.slice(-7)).toEqual([
+      { label: "12/23", actual: null, forecast: 32, range: [30, 34] },
+      { label: "12/24", actual: null, forecast: null, range: null },
+      { label: "12/25", actual: null, forecast: null, range: null },
+      { label: "12/26", actual: null, forecast: null, range: null },
+      { label: "12/27", actual: null, forecast: null, range: null },
+      { label: "12/28", actual: null, forecast: null, range: null },
+      { label: "12/29", actual: null, forecast: null, range: null },
+    ]);
+  });
+
+  it.each([
+    { reason: "insufficient_history", expected: { kind: "insufficient_history", message: "登録が足りないため、説明はありません" } },
+    { reason: "ai_unavailable", expected: { kind: "error", message: "AIから説明を取得できませんでした" } },
+  ])("maps $reason explanation without fabricating a body", async ({ reason, expected }) => {
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => String(input).includes("forecast")
+      ? Promise.resolve(Response.json({ days: [{ date: "2026-12-23", expectedYen: null, lowYen: null, highYen: null }], factors: [], explanation: { modelId: "model", body: null, unavailableReason: reason } }))
+      : Promise.resolve(Response.json({ records: [{ date: "2026-12-18", facilityId: "facility/a", category: "shop", salesYen: 120000 }] }))));
+
+    expect(useForecastUnderTest()).toMatchObject({ status: "loading" });
+    await flushMicrotasks();
+
+    expect(useForecastUnderTest()?.explanation).toEqual(expected);
+  });
+
+  it("does not locally forecast or report weekday effect when every server day is null", async () => {
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => String(input).includes("forecast")
+      ? Promise.resolve(Response.json({
+        days: Array.from({ length: 7 }, (_, index) => ({ date: `2026-12-${String(index + 23).padStart(2, "0")}`, expectedYen: null, lowYen: null, highYen: null })),
+        factors: [],
+        explanation: { modelId: "model", body: null, unavailableReason: "insufficient_history" },
+      }))
+      : Promise.resolve(Response.json({ records: [{ date: "2026-12-18", facilityId: "facility/a", category: "shop", salesYen: 120000 }] }))));
+
+    expect(useForecastUnderTest()).toMatchObject({ status: "loading" });
+    await flushMicrotasks();
+    const state = useForecastUnderTest();
+
+    expect(state?.forecast.days).toEqual([]);
+    expect(state?.summary).toBeNull();
+    expect(state?.chartData).toEqual([{ label: "12/18", actual: 12, forecast: null, range: null }]);
+    expect(state?.crowdedDays).toEqual([]);
+    expect(state?.factors.find((factor) => factor.name === "曜日")?.effectPercent).toBeNull();
+  });
+
+  it("fails instead of falling back locally when the forecast response arrays are malformed", async () => {
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => String(input).includes("forecast")
+      ? Promise.resolve(Response.json({ days: {}, factors: [] }))
+      : Promise.resolve(Response.json({ records: [{ date: "2026-12-18", facilityId: "facility/a", category: "shop", salesYen: 120000 }] }))));
+
+    expect(useForecastUnderTest()).toMatchObject({ status: "loading" });
+    await flushMicrotasks();
+
+    expect(useForecastUnderTest()).toMatchObject({ status: "failed" });
+  });
+
   it("returns failed when /api/forecast fails even if sales history succeeds", async () => {
     vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => String(input).includes("forecast")
       ? Promise.resolve(new Response(null, { status: 503 }))

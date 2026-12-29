@@ -22,6 +22,7 @@ const state = vi.hoisted(() => ({
   advanceTickets: [] as AdvanceTicketRecord[],
   cache: new Map<string, { modelId: string; body: string }>(),
   facilities: [] as Facility[],
+  usageLimits: [] as number[],
 }));
 
 vi.mock("../session/find-authenticated-user", () => ({
@@ -139,7 +140,10 @@ function env(ai?: Env["AI"], options: { workersAiDailyQuotaAvailable: boolean } 
     prepare: (sql: string) => ({
       bind: (...args: unknown[]) => ({
         first: async () => {
-          if (sql.includes("ai_question_usage")) return options.workersAiDailyQuotaAvailable ? { count: 1 } : null;
+          if (sql.includes("ai_question_usage")) {
+            state.usageLimits.push(Number(args[2]));
+            return options.workersAiDailyQuotaAvailable ? { count: 1 } : null;
+          }
           const facilityId = String(args[0]);
           return state.facilities.some((facility) => facility.id === facilityId) ? { tenant_id: "tenant-1" } : null;
         },
@@ -165,6 +169,7 @@ describe("handleGetForecast", () => {
     state.sales = fourWeeksOfSales();
     state.advanceTickets = [];
     state.cache = new Map();
+    state.usageLimits = [];
     state.facilities = [facility];
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.stubGlobal(
@@ -224,17 +229,35 @@ describe("handleGetForecast", () => {
     expect(run).toHaveBeenCalledTimes(1);
   });
 
-  it("shows no explanation and caches the unavailability when the AI binding is absent", async () => {
-    const response = await handleGetForecast(request(), env(undefined));
+  it("returns insufficient history without calling AI or caching an explanation when every target day is unpredicted", async () => {
+    state.sales = state.sales.slice(0, 10);
+    const run = vi.fn(async () => ({ response: "説明" }));
+    const response = await handleGetForecast(request(), env({ run }));
     const body = (await response.json()) as {
-      explanation: { body: string | null };
+      days: { expectedYen: number | null; lowYen: number | null; highYen: number | null }[];
+      explanation: { body: string | null; unavailableReason?: string };
     };
 
-    expect(body.explanation.body).toBeNull();
-    expect(state.cache.get("facility-a|2026-12-22")).toEqual({
-      modelId: "@cf/meta/llama-3.1-8b-instruct",
-      body: "",
-    });
+    expect(body.days).toHaveLength(7);
+    expect(body.days.every((day) => day.expectedYen === null && day.lowYen === null && day.highYen === null)).toBe(true);
+    expect(body.explanation).toEqual({ modelId: "@cf/meta/llama-3.1-8b-instruct", body: null, unavailableReason: "insufficient_history" });
+    expect(run).not.toHaveBeenCalled();
+    expect(state.cache).toEqual(new Map());
+  });
+
+  it("leaves only weekdays with at least three records predicted", async () => {
+    state.sales = [
+      ...["2026-12-02", "2026-12-09", "2026-12-16"].map((date, index) => ({ ...state.sales[index]!, date })),
+      ...["2026-12-03", "2026-12-10"].map((date, index) => ({ ...state.sales[index]!, date })),
+    ];
+    const body = (await (await handleGetForecast(request(), env(undefined))).json()) as {
+      days: { date: string; expectedYen: number | null }[];
+    };
+
+    expect(body.days.filter((day) => day.expectedYen !== null).map((day) => day.date)).toEqual(["2026-12-23"]);
+    expect(body.days.filter((day) => day.expectedYen === null).map((day) => day.date)).toEqual([
+      "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29",
+    ]);
   });
 
   it("does not call the model once the Workers AI daily limit shared by all tenants is spent", async () => {
@@ -271,24 +294,44 @@ describe("handleGetForecast", () => {
 
     expect(run).not.toHaveBeenCalled();
     expect(body.explanation.body).toBeNull();
-    expect(state.cache.get("facility-a|2026-12-22")).toEqual({
-      modelId: "@cf/meta/llama-3.1-8b-instruct",
-      body: "",
-    });
+    expect(state.cache.get("facility-a|2026-12-22")).toBeUndefined();
   });
 
-  it("shows no explanation when the model call fails, without failing the forecast", async () => {
+  it("does not cache a failed model explanation and reports why it is unavailable", async () => {
     const run = vi.fn(async () => {
       throw new Error("model unavailable");
     });
     const response = await handleGetForecast(request(), env({ run }));
 
     expect(response.status).toBe(200);
-    expect(
-      ((await response.json()) as { explanation: { body: string | null } })
-        .explanation.body,
-    ).toBeNull();
+    expect((await response.json()) as { explanation: { body: string | null; unavailableReason?: string } }).toMatchObject({
+      explanation: { body: null, unavailableReason: "ai_unavailable" },
+    });
     expect(run).toHaveBeenCalledTimes(1);
+    expect(state.cache.get("facility-a|2026-12-22")).toBeUndefined();
+  });
+
+  it("stores a non-empty explanation after a later view has enough history", async () => {
+    state.sales = [];
+    const first = await handleGetForecast(request(), env(undefined));
+    expect(((await first.json()) as { explanation: { body: string | null } }).explanation.body).toBeNull();
+    expect(state.cache).toEqual(new Map());
+
+    state.sales = fourWeeksOfSales();
+    const run = vi.fn(async () => ({ response: "十分な履歴に基づく説明" }));
+    await handleGetForecast(request(), env({ run }));
+
+    expect(state.cache.get("facility-a|2026-12-22")).toEqual({
+      modelId: "@cf/meta/llama-3.1-8b-instruct",
+      body: "十分な履歴に基づく説明",
+    });
+  });
+
+  it("enforces the unchanged daily limit of 20 calls", async () => {
+    const run = vi.fn(async () => ({ response: "説明" }));
+    await handleGetForecast(request(), env({ run }));
+
+    expect(state.usageLimits).toEqual([20]);
   });
 
   it("returns the three named forecast factors with typed effects for advance tickets", async () => {
@@ -420,11 +463,11 @@ describe("handleGetForecast", () => {
     const run = vi.fn(async () => ({ response: "説明" }));
     const response = await handleGetForecast(request(), env({ run }));
 
-    expect(
-      ((await response.json()) as { explanation: { body: string | null } })
-        .explanation.body,
-    ).toBeNull();
+    expect((await response.json()) as { explanation: { body: string | null; unavailableReason?: string } }).toMatchObject({
+      explanation: { body: null, unavailableReason: "insufficient_history" },
+    });
     expect(run).not.toHaveBeenCalled();
+    expect(state.cache.get("facility-a|2026-12-22")).toBeUndefined();
   });
 
   it("rejects an unregistered facility", async () => {
