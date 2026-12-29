@@ -14,6 +14,8 @@ import { TicketTierSalesRecordCsvForm } from "./TicketTierSalesRecordCsvForm";
 import { TicketTierSalesRecordForm } from "./TicketTierSalesRecordForm";
 import { TicketTierSalesRecordTable } from "./TicketTierSalesRecordTable";
 import { TierStartDateInputs } from "./TierStartDateInputs";
+import { VisitorPeakMonthsTable } from "./VisitorPeakMonthsTable";
+import type { MonthlyVisitorAverage } from "../../../../domain/area-visitor-forecast/monthly-visitor-average";
 
 const panel = "rounded-lg border bg-white p-4 shadow-sm";
 type CsvError = { line: number; reason: string };
@@ -37,6 +39,8 @@ export type SeasonPassSalesPlanViewProps = {
   projectionError: string | null;
   facilityId: string;
   onTierStartsChange: (starts: Record<string, string>) => void;
+  visitorAverages: readonly MonthlyVisitorAverage[];
+  visitorPeriod: string | null;
 };
 
 export function SeasonPassSalesPlanView(props: SeasonPassSalesPlanViewProps) {
@@ -69,11 +73,17 @@ export function SeasonPassSalesPlanView(props: SeasonPassSalesPlanViewProps) {
           <>
             <MarketSummary
               product={product}
+              ticketLabel={props.ticketType === "season_pass" ? "シーズン券" : "前売り券"}
               season={props.market.season}
               checkedAt={props.market.checkedAt}
+              visitorAverages={props.visitorAverages}
             />
             <MarketTicketPriceMonthlyChart product={product} />
             <MarketTicketPriceMonthlyTable months={product.months} />
+            <VisitorPeakMonthsTable
+              averages={props.visitorAverages}
+              period={props.visitorPeriod}
+            />
           </>
         )}
       </section>

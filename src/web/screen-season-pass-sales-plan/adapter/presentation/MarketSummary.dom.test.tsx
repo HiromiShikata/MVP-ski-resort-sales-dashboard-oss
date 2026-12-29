@@ -17,8 +17,10 @@ describe("MarketSummary", () => {
         months: [month("2026-03", 10), month("2026-04", 25), month("2026-05", null)],
         firstSaleMonth: [], priceLevelCount: [], withLimitCount: 0, withPerksCount: 5,
       }}
+      ticketLabel="シーズン券"
       season="2026-27"
       checkedAt="2026-12-28T17:13:14Z"
+      visitorAverages={[{ month: 2, averageThousand: 262.4 }, { month: 1, averageThousand: 261 }]}
     />);
 
     expect(screen.getByText(/販売中の料金表は 12 件/)).toBeInTheDocument();
@@ -27,6 +29,8 @@ describe("MarketSummary", () => {
     expect(screen.getByText("特典付きは 5 件")).toBeInTheDocument();
     expect(screen.getByText(/公開データでは分からないこと/)).toBeInTheDocument();
     expect(screen.getByText(/確認日 2026-12-28/)).toBeInTheDocument();
+    expect(screen.getByText("白馬エリアの来場者数が多い月は 2月（平均 262.4 千人）と 1月（平均 261.0 千人）")).toBeInTheDocument();
+    expect(screen.getByText(/シーズン券の販売中の料金表（販売者の公式サイト）12 件（4 社）/)).toBeInTheDocument();
   });
 
   it("states that no discount is listed when no month has a median", () => {
@@ -35,10 +39,13 @@ describe("MarketSummary", () => {
         listCount: 0, datedListCount: 0, undatedListCount: 0, sellerCount: 0,
         months: [month("2026-03", null)], firstSaleMonth: [], priceLevelCount: [], withLimitCount: 0, withPerksCount: 0,
       }}
+      ticketLabel="前売り券"
       season="2026-27"
       checkedAt="2026-12-28T00:00:00Z"
+      visitorAverages={[]}
     />);
 
     expect(screen.getByText("割引の掲載はありません")).toBeInTheDocument();
+    expect(screen.getByText("白馬エリアの来場者数の月別の平均は出せません")).toBeInTheDocument();
   });
 });

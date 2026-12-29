@@ -6,6 +6,8 @@ import {
   verifyProjection,
 } from "../../domain/ticket-tier-sales-record/ticket-tier-sales-plan";
 import { useSeasonPassSalesPlan } from "./adapter/repository/useSeasonPassSalesPlan";
+import { useAreaVisitorForecast } from "../screen-area-visitor-forecast/adapter/repository/useAreaVisitorForecast";
+import { averageVisitorsByMonth } from "../../domain/area-visitor-forecast/monthly-visitor-average";
 import { SeasonPassSalesPlanView } from "./adapter/presentation/SeasonPassSalesPlanView";
 
 type SeasonPassSalesPlanScreenProps = {
@@ -19,6 +21,12 @@ export default function SeasonPassSalesPlanScreen({
 }: SeasonPassSalesPlanScreenProps) {
   void periodDays;
   const data = useSeasonPassSalesPlan(facilityId);
+  const area = useAreaVisitorForecast(facilityId);
+  const visitorAverages = area === null ? [] : averageVisitorsByMonth(area.history);
+  const visitorPeriod =
+    area === null || area.history.length === 0
+      ? null
+      : `${area.history[0]?.season}〜${area.history[area.history.length - 1]?.season} シーズン`;
   const [ticketType, setTicketType] = useState<
     "season_pass" | "advance_ticket"
   >("season_pass");
@@ -81,6 +89,8 @@ export default function SeasonPassSalesPlanScreen({
       projectionError={projection.error}
       facilityId={facilityId}
       onTierStartsChange={setStarts}
+      visitorAverages={visitorAverages}
+      visitorPeriod={visitorPeriod}
     />
   );
 }

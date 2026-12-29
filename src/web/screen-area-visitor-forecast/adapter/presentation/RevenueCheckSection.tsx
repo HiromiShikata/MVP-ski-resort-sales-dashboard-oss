@@ -36,7 +36,7 @@ export function RevenueCheckSection({ data }: { data: AreaVisitorForecast }) {
       <div className="min-w-0">
         <table className="w-full table-fixed border-collapse text-sm">
           <caption className="mb-2 text-left text-xs text-[#565960]">
-            売上の前年比
+            3社の売上を合計した前年比（％）
           </caption>
           <thead>
             <tr className="border-b border-slate-200 text-left">
@@ -64,6 +64,16 @@ export function RevenueCheckSection({ data }: { data: AreaVisitorForecast }) {
           </tbody>
         </table>
       </div>
+      <p className="mt-3 text-sm">
+        {summary.preseasonMissedYears.length === 0
+          ? "事前の予測が「前年と同じ伸び」より外れた年はありません"
+          : `事前の予測が「前年と同じ伸び」より外れたのは、${summary.preseasonMissedYears
+              .map(
+                (year) =>
+                  `${fiscalYearLabel(year.fiscalYear)}（事前の予測との差 ${year.preseasonErrorPoint.toFixed(1)} ポイント、前年と同じ伸びとの差 ${year.sameAsLastYearErrorPoint.toFixed(1)} ポイント）`,
+              )
+              .join("と")}の ${summary.preseasonMissedYears.length} 年です`}
+      </p>
       {summary.comparison === null ? null : (
         <div className="mt-4">
           <table className="w-full border-collapse text-sm">

@@ -5,6 +5,9 @@ import type {
   SalesOutcome,
 } from "../../../../domain/ticket-tier-sales-record/ticket-tier-sales-plan";
 import type { TicketTierSalesRecord } from "../../../../domain/ticket-tier-sales-record/ticket-tier-sales-record";
+import publicArea from "../../../../worker/public-data/area-visitor-forecast.json";
+import type { AreaVisitorForecast } from "../../../../domain/area-visitor-forecast/area-visitor-forecast";
+import { averageVisitorsByMonth } from "../../../../domain/area-visitor-forecast/monthly-visitor-average";
 import {
   SeasonPassSalesPlanView,
   type SeasonPassSalesPlanViewProps,
@@ -117,6 +120,10 @@ const args: SeasonPassSalesPlanViewProps = {
   projectionError: null,
   facilityId: "施設コード-001",
   onTierStartsChange: () => undefined,
+  visitorAverages: averageVisitorsByMonth(
+    (publicArea as unknown as AreaVisitorForecast).history,
+  ),
+  visitorPeriod: "2016-17〜2025-26 シーズン",
 };
 
 const meta = {

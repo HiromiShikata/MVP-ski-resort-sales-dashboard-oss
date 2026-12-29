@@ -12,12 +12,16 @@ import {
 import type { AreaVisitorForecast } from "../../../../domain/area-visitor-forecast/area-visitor-forecast";
 
 const colors = [
-  "#2F5E9E",
-  "#6B7280",
-  "#0F766E",
-  "#B45309",
+  "#9CA3AF",
+  "#D97706",
+  "#059669",
+  "#DC2626",
   "#7C3AED",
-  "#BE123C",
+  "#0891B2",
+  "#65A30D",
+  "#DB2777",
+  "#92400E",
+  "#4B5563",
 ];
 const months = [12, 1, 2, 3];
 const numberText = (value: number | null): string =>

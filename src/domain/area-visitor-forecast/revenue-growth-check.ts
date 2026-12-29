@@ -14,8 +14,15 @@ export type MeanAbsoluteDifferencePoint = {
   sameAsLastYear: number;
 };
 
+export type PreseasonMissedYear = {
+  fiscalYear: string;
+  preseasonErrorPoint: number;
+  sameAsLastYearErrorPoint: number;
+};
+
 export type RevenueGrowthCheckView = {
   rows: RevenueGrowthCheckRow[];
+  preseasonMissedYears: PreseasonMissedYear[];
   comparison: {
     fromFiscalYear: string;
     toFiscalYear: string;
@@ -56,8 +63,25 @@ export function summarizeRevenueGrowthCheck(
   );
   const first = comparable[0];
   const last = comparable.at(-1);
+  const preseasonMissedYears = comparable.flatMap(
+    ({ row, naiveRatio }): PreseasonMissedYear[] => {
+      const preseasonError = Math.abs(
+        row.predictedGrowthPreseasonRatio - row.actualGrowthRatio,
+      );
+      const sameAsLastYearError = Math.abs(naiveRatio - row.actualGrowthRatio);
+      return preseasonError > sameAsLastYearError
+        ? [
+            {
+              fiscalYear: row.fiscalYear,
+              preseasonErrorPoint: roundPoint(preseasonError),
+              sameAsLastYearErrorPoint: roundPoint(sameAsLastYearError),
+            },
+          ]
+        : [];
+    },
+  );
   if (first === undefined || last === undefined) {
-    return { rows: viewRows, comparison: null };
+    return { rows: viewRows, preseasonMissedYears, comparison: null };
   }
   const differences = (
     select: (item: (typeof comparable)[number]) => number,
@@ -67,6 +91,7 @@ export function summarizeRevenueGrowthCheck(
     );
   return {
     rows: viewRows,
+    preseasonMissedYears,
     comparison: {
       fromFiscalYear: first.row.fiscalYear,
       toFiscalYear: last.row.fiscalYear,

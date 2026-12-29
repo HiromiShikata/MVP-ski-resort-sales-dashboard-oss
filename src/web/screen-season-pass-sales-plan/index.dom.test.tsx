@@ -8,11 +8,13 @@ const emptyMarket = {
   products: { season_pass: { listCount: 0, datedListCount: 0, undatedListCount: 0, sellerCount: 0, months: [], firstSaleMonth: [], priceLevelCount: [], withLimitCount: 0, withPerksCount: 0 }, advance_ticket: { listCount: 0, datedListCount: 0, undatedListCount: 0, sellerCount: 0, months: [], firstSaleMonth: [], priceLevelCount: [], withLimitCount: 0, withPerksCount: 0 } },
 };
 
+const areaEmpty = { history: [] };
+
 describe("SeasonPassSalesPlanScreen", () => {
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
   beforeEach(() => vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} }));
   it("shows an empty state without made-up numeric values or daysMedian", async () => {
-    const fetchMock = vi.fn((input: RequestInfo | URL) => Promise.resolve(Response.json(String(input).includes("market-ticket-price") ? emptyMarket : { records: [] })));
+    const fetchMock = vi.fn((input: RequestInfo | URL) => Promise.resolve(Response.json(String(input).includes("area-visitor-forecast") ? areaEmpty : String(input).includes("market-ticket-price") ? emptyMarket : { records: [] })));
     vi.stubGlobal("fetch", fetchMock);
     render(<SeasonPassSalesPlanScreen facilityId="facility-a" periodDays={7} />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
@@ -23,7 +25,7 @@ describe("SeasonPassSalesPlanScreen", () => {
   });
 
   it("clears tier dates when changing the ticket type", async () => {
-    const fetchMock = vi.fn((input: RequestInfo | URL) => Promise.resolve(Response.json(String(input).includes("market-ticket-price") ? emptyMarket : { records: [
+    const fetchMock = vi.fn((input: RequestInfo | URL) => Promise.resolve(Response.json(String(input).includes("area-visitor-forecast") ? areaEmpty : String(input).includes("market-ticket-price") ? emptyMarket : { records: [
       { id: "season-a", facilityId: "facility-a", ticketType: "season_pass", season: "2026-27", tierName: "A", saleDate: "2026-10-01", priceYen: 100, perks: "", ticketCount: 2, quantityLimit: 10, createdAt: "2026-10-01T00:00:00Z" },
       { id: "season-b", facilityId: "facility-a", ticketType: "season_pass", season: "2026-27", tierName: "B", saleDate: "2026-10-03", priceYen: 90, perks: "", ticketCount: 2, quantityLimit: 10, createdAt: "2026-10-01T00:00:00Z" },
       { id: "advance-a", facilityId: "facility-a", ticketType: "advance_ticket", season: "2026-27", tierName: "A", saleDate: "2026-11-01", priceYen: 80, perks: "", ticketCount: 2, quantityLimit: 10, createdAt: "2026-10-01T00:00:00Z" },
@@ -40,7 +42,7 @@ describe("SeasonPassSalesPlanScreen", () => {
   });
 
   it("renders the recorded, day, and tier calculation columns from entered records", async () => {
-    const fetchMock = vi.fn((input: RequestInfo | URL) => Promise.resolve(Response.json(String(input).includes("market-ticket-price") ? emptyMarket : { records: [{ id: "record-1", facilityId: "facility-a", ticketType: "season_pass", season: "2025-26", tierName: "早割", saleDate: "2025-10-01", priceYen: 10000, perks: "", ticketCount: 2, quantityLimit: 10, createdAt: "2025-10-01T00:00:00Z" }] })));
+    const fetchMock = vi.fn((input: RequestInfo | URL) => Promise.resolve(Response.json(String(input).includes("area-visitor-forecast") ? areaEmpty : String(input).includes("market-ticket-price") ? emptyMarket : { records: [{ id: "record-1", facilityId: "facility-a", ticketType: "season_pass", season: "2025-26", tierName: "早割", saleDate: "2025-10-01", priceYen: 10000, perks: "", ticketCount: 2, quantityLimit: 10, createdAt: "2025-10-01T00:00:00Z" }] })));
     vi.stubGlobal("fetch", fetchMock);
     render(<SeasonPassSalesPlanScreen facilityId="facility-a" periodDays={7} />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());

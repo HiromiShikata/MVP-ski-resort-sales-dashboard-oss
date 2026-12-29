@@ -49,3 +49,41 @@ describe("summarizeRevenueGrowthCheck", () => {
     expect(summary.rows).toHaveLength(1);
   });
 });
+
+describe("summarizeRevenueGrowthCheck preseasonMissedYears", () => {
+  it("lists the years whose preseason error is larger than the same-growth error, with both errors in points", () => {
+    const summary = summarizeRevenueGrowthCheck(fourYearRows);
+    expect(summary.preseasonMissedYears).toEqual([
+      { fiscalYear: "2024-07", preseasonErrorPoint: 16, sameAsLastYearErrorPoint: 14.8 },
+      { fiscalYear: "2025-07", preseasonErrorPoint: 23.9, sameAsLastYearErrorPoint: 4 },
+    ]);
+  });
+
+  it("returns no missed year when the preseason error is never larger", () => {
+    const cases: { name: string; rows: RevenueGrowthRatioRow[]; missed: string[] }[] = [
+      {
+        name: "preseason equals actual",
+        rows: [{ fiscalYear: "2025-07", predictedGrowthPreseasonRatio: 1.2, predictedGrowthVisitorsRatio: 1.1, predictedGrowthNaiveRatio: 1.1, actualGrowthRatio: 1.2 }],
+        missed: [],
+      },
+      {
+        name: "same-growth row has no value so no comparison",
+        rows: [{ fiscalYear: "2023-07", predictedGrowthPreseasonRatio: 1.5, predictedGrowthVisitorsRatio: 1.1, predictedGrowthNaiveRatio: null, actualGrowthRatio: 1.2 }],
+        missed: [],
+      },
+      {
+        name: "preseason is closer than same-growth",
+        rows: [{ fiscalYear: "2025-07", predictedGrowthPreseasonRatio: 1.21, predictedGrowthVisitorsRatio: 1.1, predictedGrowthNaiveRatio: 1.5, actualGrowthRatio: 1.2 }],
+        missed: [],
+      },
+      {
+        name: "preseason is farther than same-growth",
+        rows: [{ fiscalYear: "2025-07", predictedGrowthPreseasonRatio: 1.5, predictedGrowthVisitorsRatio: 1.1, predictedGrowthNaiveRatio: 1.21, actualGrowthRatio: 1.2 }],
+        missed: ["2025-07"],
+      },
+    ];
+    for (const { rows, missed } of cases) {
+      expect(summarizeRevenueGrowthCheck(rows).preseasonMissedYears.map((year) => year.fiscalYear)).toEqual(missed);
+    }
+  });
+});
