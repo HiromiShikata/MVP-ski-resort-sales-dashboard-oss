@@ -64,7 +64,7 @@ export async function handleGetForecast(request: Request, env: Env): Promise<Res
         { name: "積雪", detail: snowEffectPercent === null ? "過去の積雪日と無積雪日の比較に必要な観測がありません（予測日には適用していません）" : "過去の積雪日と無積雪日の売上差です（予測日には適用していません）", effectPercent: snowEffectPercent },
       ],
       weatherAdjustment: adjustment,
-      explanation: { modelId: explanation.modelId, body: explanation.body === "" ? null : explanation.body },
+      explanation: { modelId: explanation.modelId, body: explanation.body, ...(explanation.unavailableReason === undefined ? {} : { unavailableReason: explanation.unavailableReason }) },
     },
     200,
   );
@@ -157,35 +157,39 @@ type ExplanationInput = {
   adjustment: WeatherAdjustment;
 };
 
-type ExplanationResult = { modelId: string; body: string; dailyLimitReached?: boolean };
+type ExplanationResult = { modelId: string; body: string | null; unavailableReason?: "insufficient_history" | "ai_unavailable"; dailyLimitReached?: boolean };
 
 async function explanationFor(env: Env, input: ExplanationInput): Promise<ExplanationResult> {
   const cache = new D1AiExplanationCacheRepository(env.DB);
   const cached = await cache.find(input.facilityId, input.today);
   if (cached !== null) return cached;
   const explanation = await generateExplanation(env, input);
-  if (explanation.dailyLimitReached === true) return explanation;
-  await cache.insert(input.facilityId, input.today, explanation, new Date(input.nowMs).toISOString());
+  if (explanation.dailyLimitReached === true || explanation.body === null) return explanation;
+  await cache.insert(input.facilityId, input.today, { modelId: explanation.modelId, body: explanation.body }, new Date(input.nowMs).toISOString());
   return explanation;
 }
 
 async function generateExplanation(env: Env, input: ExplanationInput): Promise<ExplanationResult> {
   const hasStatisticalForecast = input.days.some((day) => day.expectedYen !== null);
-  if (env.AI === undefined || !hasStatisticalForecast) return { modelId: explanationModelId, body: "" };
+  if (!hasStatisticalForecast) return { modelId: explanationModelId, body: null, unavailableReason: "insufficient_history" };
+  if (env.AI === undefined) return { modelId: explanationModelId, body: null, unavailableReason: "ai_unavailable" };
   try {
     const messages = buildExplanationMessages({ facilityName: input.facilityName, sampleDays: input.sampleDays, days: input.days, jma: input.jma, adjustment: input.adjustment });
     if (!isWithinWorkersAiInputBudget(messages)) {
       console.error("AI explanation skipped because its input is over the Workers AI budget", { facilityId: input.facilityId });
-      return { modelId: explanationModelId, body: "" };
+      return { modelId: explanationModelId, body: null, unavailableReason: "ai_unavailable" };
     }
     if (!(await new D1AiQuestionUsageStore(env.DB).tryConsumeDailyCall(utcDay(input.nowMs), WORKERS_AI_DAILY_CALL_LIMIT))) {
       return { modelId: explanationModelId, body: AI_DAILY_LIMIT_MESSAGE, dailyLimitReached: true };
     }
     const result = await env.AI.run(explanationModelId, { messages, max_tokens: WORKERS_AI_MAX_OUTPUT_TOKENS });
     const text = typeof result === "object" && result !== null && "response" in result ? (result as { response: unknown }).response : null;
-    return { modelId: explanationModelId, body: typeof text === "string" ? text.trim() : "" };
+    const body = typeof text === "string" ? text.trim() : "";
+    return body === ""
+      ? { modelId: explanationModelId, body: null, unavailableReason: "ai_unavailable" }
+      : { modelId: explanationModelId, body };
   } catch (error) {
     console.error("AI explanation request failed", { facilityId: input.facilityId, error: error instanceof Error ? error.message : String(error) });
-    return { modelId: explanationModelId, body: "" };
+    return { modelId: explanationModelId, body: null, unavailableReason: "ai_unavailable" };
   }
 }

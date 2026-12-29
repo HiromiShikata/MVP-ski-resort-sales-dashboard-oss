@@ -168,13 +168,19 @@ export function SalesForecastView({ view }: { view: SalesForecastView }) {
             </CardHeader>
             <CardContent>
               <p className="text-3xl font-bold">
-                {formatManYen(view.summary.totalYen)}{" "}
-                <span className="text-base">万円</span>
+                {view.summary === null ? "—" : formatManYen(view.summary.totalYen)}{" "}
+                {view.summary !== null && <span className="text-base">万円</span>}
               </p>
               <p className="mt-2 text-sm">
-                予測範囲 {formatManYen(view.summary.lowerYen)}〜
-                {formatManYen(view.summary.upperYen)} 万円（80%）
+                {view.summary === null
+                  ? "予測範囲 —"
+                  : `予測範囲 ${formatManYen(view.summary.lowerYen)}〜${formatManYen(view.summary.upperYen)} 万円（80%）`}
               </p>
+              {view.summary === null ? (
+                <p className="mt-2 text-sm">同じ曜日の売上が3回分以上で予測を表示します</p>
+              ) : view.forecast.days.length < 7 ? (
+                <p className="mt-2 text-sm">予測できた{view.forecast.days.length}日分の合計</p>
+              ) : null}
             </CardContent>
           </Card>
           <Card className="border-[#BDBFC3] bg-white">
@@ -196,7 +202,7 @@ export function SalesForecastView({ view }: { view: SalesForecastView }) {
             </CardHeader>
             <CardContent>
               {view.crowdedDays.length === 0 ? (
-                <p className="text-sm">平均の1.2倍を超える日はありません</p>
+                <p className="text-sm">{view.forecast.days.length === 0 ? "—" : "平均の1.2倍を超える日はありません"}</p>
               ) : (
                 <ul className="flex flex-wrap gap-2">
                   {view.crowdedDays.map((day) => (

@@ -29,3 +29,38 @@ export const Default: Story = {};
 export const Loading: Story = { args: { view: { status: "loading" } } };
 export const Empty: Story = { args: { view: { status: "empty" } } };
 export const Failed: Story = { args: { view: { status: "failed" } } };
+
+const noPredictionView: SalesForecastViewData & { areaName: string | null } = {
+  ...view,
+  forecast: { ...forecast, days: [] },
+  summary: null,
+  chartData: [{ label: "12/18", actual: 12, forecast: null, range: null }],
+  crowdedDays: [],
+  factors: view.factors.map((factor) => factor.name === "曜日" ? { ...factor, effectPercent: null } : factor),
+  rangeLabel: "12/23〜12/29",
+  explanation: { kind: "insufficient_history", message: "登録が足りないため、説明はありません" },
+};
+
+export const NoPrediction: Story = { args: { view: noPredictionView } };
+
+export const PartialPrediction: Story = {
+  args: {
+    view: {
+      ...view,
+      forecast: { ...forecast, days: forecast.days.slice(0, 3) },
+      summary: { totalYen: 418000, lowerYen: 372000, upperYen: 464000 },
+      rangeLabel: "12/19〜12/25",
+    },
+  },
+};
+
+export const AiUnavailable: Story = {
+  args: {
+    view: {
+      ...noPredictionView,
+      summary: { totalYen: 418000, lowerYen: 372000, upperYen: 464000 },
+      forecast: { ...forecast, days: forecast.days.slice(0, 3) },
+      explanation: { kind: "error", message: "AIから説明を取得できませんでした" },
+    },
+  },
+};

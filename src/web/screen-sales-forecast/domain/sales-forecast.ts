@@ -9,12 +9,12 @@ export type ChartPoint = {
 };
 
 export type FactorEffect = { name: string; detail: string; effectPercent: number | null };
-export type ExplanationView = string | { kind: "daily_limit_reached" | "error"; message: string };
+export type ExplanationView = string | { kind: "daily_limit_reached" | "error" | "insufficient_history"; message: string };
 
 export type SalesForecastViewData = {
   history: SalesHistory;
   forecast: SalesForecast;
-  summary: { totalYen: number; lowerYen: number; upperYen: number };
+  summary: { totalYen: number; lowerYen: number; upperYen: number } | null;
   chartData: ChartPoint[];
   crowdedDays: ForecastDay[];
   factors: FactorEffect[];
