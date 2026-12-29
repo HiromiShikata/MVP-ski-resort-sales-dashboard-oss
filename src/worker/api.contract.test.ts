@@ -60,7 +60,7 @@ describe("auth api contract", () => {
     const cases = [
       { name: "missing password", body: { loginId: "demo" }, status: 400, json: { error: "invalid_request" } },
       { name: "wrong password", body: { loginId: "demo", password: "bad" }, status: 401, json: { error: "invalid_credentials" } },
-      { name: "correct credentials", body: { loginId: "demo", password: "pw-1" }, status: 200, json: { user: DEMO_USER } },
+      { name: "correct credentials", body: { loginId: "demo", password: "pw-1" }, status: 200, json: { user: { ...DEMO_USER, releasedScreens: [] } } },
     ];
     for (const testCase of cases) {
       const response = await handleApiRequest(jsonRequest("POST", "/api/auth/login", testCase.body), "/api/auth/login", store, NOW_MS);
@@ -87,7 +87,7 @@ describe("auth api contract", () => {
     const login = await handleApiRequest(jsonRequest("POST", "/api/auth/login", { loginId: "demo", password: "pw-1" }), "/api/auth/login", store, NOW_MS);
     const session = await handleApiRequest(jsonRequest("GET", "/api/auth/session", undefined, tokenFrom(login)), "/api/auth/session", store, NOW_MS);
     expect(session.status).toBe(200);
-    expect(await session.json()).toEqual({ user: DEMO_USER });
+    expect(await session.json()).toEqual({ user: { ...DEMO_USER, releasedScreens: [] } });
   });
 
   it("GET /api/auth/session returns 401 for a token whose session has expired", async () => {
