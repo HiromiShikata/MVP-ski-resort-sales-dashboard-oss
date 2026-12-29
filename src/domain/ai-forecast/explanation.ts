@@ -1,7 +1,7 @@
 import type { AdjustedForecastDay, WeatherAdjustment } from "./weather-adjustment";
 
 /** Meta Llama instruct model on Cloudflare Workers AI (a US company's model). */
-export const explanationModelId = "@cf/meta/llama-3.1-8b-instruct";
+export const explanationModelId = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
 export type ExplanationMessage = { role: "system" | "user"; content: string };
 
