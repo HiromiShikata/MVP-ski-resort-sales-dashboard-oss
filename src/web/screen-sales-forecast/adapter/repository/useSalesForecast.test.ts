@@ -242,7 +242,8 @@ describe("useSalesForecast", () => {
     expect(state?.forecast.days.map((day) => day.date)).toEqual(["2026-12-23"]);
     expect(state?.summary).toEqual({ totalYen: 321000, lowerYen: 300000, upperYen: 340000 });
     expect(state?.rangeLabel).toBe("12/23〜12/29");
-    expect(state?.chartData).toHaveLength(9);
+    expect(state?.chartData).toHaveLength(8);
+    expect(state?.chartData[0]).toEqual({ label: "12/18", actual: 12, forecast: 12, range: [12, 12] });
     expect(state?.chartData.slice(-7)).toEqual([
       { label: "12/23", actual: null, forecast: 32, range: [30, 34] },
       { label: "12/24", actual: null, forecast: null, range: null },
