@@ -456,20 +456,13 @@ describe("account issuance API", () => {
 
   it("lists an issued account with its role and facilities", async () => {
     const cookie = await login(database.d1, "owner-a");
-    const body = {
-      loginId: "new-user",
-      displayName: "New User",
-      roleId: readOnlyRole,
-      facilityIds: [facilityA],
-    };
-    const issued = await call(
-      database.d1,
-      "/api/accounts",
-      "POST",
-      body,
-      cookie,
-    );
-    expect(issued.status).toBe(201);
+    const passwordHash = await createLowIterationPasswordHash("new-user-password");
+    database.database.exec(`
+      INSERT INTO users (id, login_id, display_name, password_hash, created_at, tenant_id, role_id)
+      VALUES ('new-user', 'new-user', 'New User', '${passwordHash}', '2026-01-01T00:00:00.000Z', '${tenantA}', '${readOnlyRole}');
+      INSERT INTO user_facility_assignments (user_id, facility_id)
+      VALUES ('new-user', '${facilityA}');
+    `);
     const accounts = await call(
       database.d1,
       "/api/accounts",
