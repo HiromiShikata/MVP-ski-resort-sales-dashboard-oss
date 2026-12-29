@@ -163,7 +163,7 @@ describe("verify-deploy-approval-gate", () => {
     beforeAll(async () => {
       const api = await startApiServer({ status: 200, body: {} });
       await stopServer(api.server);
-      const result = await runCli({ GITHUB_API_URL: api.baseUrl, GITHUB_REPOSITORY: repository, GH_TOKEN: token });
+      const result = await runCli({ GITHUB_API_URL: "http://127.0.0.1:1", GITHUB_REPOSITORY: repository, GH_TOKEN: token });
       networkRun.value = { api, result };
     });
 
