@@ -1,11 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import type { Facility } from "../../domain/facility/facility";
 import type { SalesRecord } from "../../domain/sales-record/sales-record";
 import type { AdvanceTicketRecord } from "../../domain/advance-ticket/advance-ticket";
 import { jmaForecastNaganoFixture } from "../../domain/weather/fixtures/jma-forecast-nagano";
 import { jmaDailyHakubaFixture } from "../../domain/weather/fixtures/jma-daily-hakuba-2025-12";
+import { jmaDailyNaganoFixture } from "../../domain/weather/fixtures/jma-daily-nagano-2026-12";
 import type { Env } from "../index";
 import type { Role } from "../../domain/auth/permission";
 import { handleGetForecast } from "./handler";
@@ -369,7 +368,7 @@ describe("handleGetForecast", () => {
   });
 
   it("reports a numeric weather factor when JMA forecast and observation fixtures apply", async () => {
-    const observation = readFileSync(fileURLToPath(new URL("../../domain/weather/fixtures/jma-daily-nagano-2026-12.html", import.meta.url).toString()), "utf8");
+    const observation = jmaDailyNaganoFixture;
     vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
       return String(input).includes("forecast")
         ? Promise.resolve(Response.json(jmaForecastNaganoFixture))
@@ -395,7 +394,7 @@ describe("handleGetForecast", () => {
         createdAtIso: "2026-12-01T00:00:00.000Z",
       };
     });
-    const observation = readFileSync(fileURLToPath(new URL("../../domain/weather/fixtures/jma-daily-nagano-2026-12.html", import.meta.url).toString()), "utf8");
+    const observation = jmaDailyNaganoFixture;
     vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
       return String(input).includes("forecast")
         ? Promise.resolve(Response.json(jmaForecastNaganoFixture))

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { aggregateWeeklyRows, buildDailyRows, summarizeSales } from "../../domain/sales-weather-rows";
 import { DailySalesWeatherView } from "./DailySalesWeatherView";
-import jmaDailyNaganoFixture from "../../../../domain/weather/fixtures/jma-daily-nagano-2026-12.html?raw";
+import { jmaDailyNaganoFixture } from "../../../../domain/weather/fixtures/jma-daily-nagano-2026-12";
 import { parseJmaDailyObservation } from "../../../../domain/weather/parse-jma-daily-observation";
 
 const weatherDays = parseJmaDailyObservation(jmaDailyNaganoFixture, 2026, 12, "local").map((day) => ({ ...day, kind: "observed" as const }));
