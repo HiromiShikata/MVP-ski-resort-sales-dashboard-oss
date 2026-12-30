@@ -275,6 +275,24 @@ describe("registration guidance through HomePage", () => {
     await waitFor(() => expect(within(mainContent()).getByText("売上を登録すると、日別・週別の売上と天気の関係を表示できます。")).toBeTruthy());
   });
 
+  it("does not show daily guidance while weather is loading with no sales", async () => {
+    const fetchMock = stubApi({ sales: [], pending: ["weather"] });
+    renderHome("daily-sales-weather");
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/sales-records"))).toBe(true));
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/weather"))).toBe(true));
+    await flushAsyncEffects();
+    expect(mainContent().textContent).not.toContain("売上を登録すると、日別・週別の売上と天気の関係を表示できます。");
+  });
+
+  it("does not show daily guidance when weather loading fails with no sales", async () => {
+    const fetchMock = stubApi({ sales: [], failures: ["weather"] });
+    renderHome("daily-sales-weather");
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/sales-records"))).toBe(true));
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/weather"))).toBe(true));
+    await flushAsyncEffects();
+    expect(mainContent().textContent).not.toContain("売上を登録すると、日別・週別の売上と天気の関係を表示できます。");
+  });
+
   it("clears comparison guidance and previous examples while the switched facility sales fetch is pending", async () => {
     const firstFacility = facility;
     const secondFacility = { ...facility, id: "second-facility", name: "第二施設" };
