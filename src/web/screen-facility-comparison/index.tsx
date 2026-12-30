@@ -23,5 +23,5 @@ export default function FacilityComparisonScreen({ facilityId, periodDays, facil
   const action = canReadScreen({ role, releasedScreens: undefined, key: actionTarget })
     ? { label: emptyFacilities ? "施設の登録" : "売上の登録", onClick: () => onOpen?.(emptyFacilities ? "facility-registration" : "sales-registration") }
     : null;
-  return <FacilityComparisonView comparison={displayedComparison} guidance={facilitiesLoaded && comparisonState.loadError === null && (emptyFacilities || noSales) ? { message: emptyFacilities ? "施設と売上を登録すると、施設ごとの売上と来場者数を表示できます。" : "売上を登録すると、施設ごとの売上と来場者数を表示できます。", action } : null} />;
+  return <FacilityComparisonView comparison={displayedComparison} guidance={facilitiesLoaded && comparisonState.loadError === null && (emptyFacilities || (facilityId !== "" && noSales)) ? { message: emptyFacilities ? "施設と売上を登録すると、施設ごとの売上と来場者数を表示できます。" : "売上を登録すると、施設ごとの売上と来場者数を表示できます。", action } : null} />;
 }

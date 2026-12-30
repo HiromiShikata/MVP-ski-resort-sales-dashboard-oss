@@ -16,12 +16,9 @@ import {
   CardTitle,
 } from "../../../components/ui/card";
 import type { SalesForecastViewData } from "../../domain/sales-forecast";
+import { formatSalesForecastManYen } from "../../domain/sales-forecast-examples";
 
 const weekdayLabels = ["日", "月", "火", "水", "木", "金", "土"];
-
-function formatManYen(yen: number): string {
-  return Math.round(yen / 10_000).toLocaleString("ja-JP");
-}
 
 function shortDate(date: string): string {
   const [, month, day] = date.split("-");
@@ -168,13 +165,13 @@ export function SalesForecastView({ view }: { view: SalesForecastView }) {
             </CardHeader>
             <CardContent>
               <p className="text-3xl font-bold">
-                {view.summary === null ? "—" : formatManYen(view.summary.totalYen)}{" "}
+                {view.summary === null ? "—" : formatSalesForecastManYen(view.summary.totalYen)}{" "}
                 {view.summary !== null && <span className="text-base">万円</span>}
               </p>
               <p className="mt-2 text-sm">
                 {view.summary === null
                   ? "予測範囲 —"
-                  : `予測範囲 ${formatManYen(view.summary.lowerYen)}〜${formatManYen(view.summary.upperYen)} 万円（80%）`}
+                  : `予測範囲 ${formatSalesForecastManYen(view.summary.lowerYen)}〜${formatSalesForecastManYen(view.summary.upperYen)} 万円（80%）`}
               </p>
               {view.summary === null ? (
                 <p className="mt-2 text-sm">同じ曜日の売上が3回分以上で予測を表示します</p>
@@ -215,7 +212,7 @@ export function SalesForecastView({ view }: { view: SalesForecastView }) {
                         {weekdayLabels[weekdayOf(day.date)]}）
                       </span>
                       <span className="ml-2 text-sm">
-                        {formatManYen(day.salesYen)} 万円
+                        {formatSalesForecastManYen(day.salesYen)} 万円
                       </span>
                     </li>
                   ))}

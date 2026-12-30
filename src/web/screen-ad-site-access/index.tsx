@@ -146,7 +146,7 @@ export default function AdSiteAccessScreen({
       sessionsLabel={sessionsLabel}
       totalSpend={totalSpend}
       visibleChannels={visibleChannels}
-      guidance={facilitiesLoaded && (facilities.length === 0 || (facilityId !== "" && loadedFacilityId === facilityId && loadStatus === "loaded" && adRecords.length === 0 && advanceTickets.length === 0)) ? { message: facilities.length === 0 ? "施設と広告・サイトアクセスを登録すると、広告費・サイト訪問・前売り購入の推移を表示できます。" : "広告・サイトアクセスを入力すると、広告費・サイト訪問・前売り購入の推移を表示できます。", action: canReadScreen({ role, releasedScreens: undefined, key: facilities.length === 0 ? "facility-registration" : "ad-site-access-input" }) ? { label: facilities.length === 0 ? "施設の登録" : "広告・サイトアクセスの入力", onClick: () => onOpen?.(facilities.length === 0 ? "facility-registration" : "ad-site-access-input") } : null } : null}
+      guidance={facilitiesLoaded && (facilities.length === 0 || (facilityId !== "" && loadedFacilityId === facilityId && loadStatus === "loaded" && salesLoadedFacilityId === facilityId && !salesLoading && salesLoadError === null && adRecords.length === 0 && advanceTickets.length === 0)) ? { message: facilities.length === 0 ? "施設と広告・サイトアクセスを登録すると、広告費・サイト訪問・前売り購入の推移を表示できます。" : "広告・サイトアクセスを入力すると、広告費・サイト訪問・前売り購入の推移を表示できます。", action: canReadScreen({ role, releasedScreens: undefined, key: facilities.length === 0 ? "facility-registration" : "ad-site-access-input" }) ? { label: facilities.length === 0 ? "施設の登録" : "広告・サイトアクセスの入力", onClick: () => onOpen?.(facilities.length === 0 ? "facility-registration" : "ad-site-access-input") } : null } : null}
     />
   );
 }
