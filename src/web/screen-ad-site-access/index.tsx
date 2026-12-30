@@ -14,6 +14,7 @@ import {
   type RegisteredAdSiteAccess,
   type RegisteredAdvanceTicket,
 } from "./domain/ad-site-access-data";
+import { buildAdSiteAccessExamples } from "./domain/ad-site-access-examples";
 import type { WebFacility } from "../domain/facility";
 import type { Role } from "../../domain/auth/permission";
 import { canReadScreen } from "../home/domain/screen-access";
@@ -131,17 +132,7 @@ export default function AdSiteAccessScreen({
   const salesLabel = channelFilter === "all" ? "前売り購入（全体）" : `前売り購入（${selectedName}経由）`;
   const examples = useMemo(() => {
     if (loadStatus !== "loaded" || loadedFacilityId !== facilityId || salesLoadedFacilityId !== facilityId || salesLoading || salesLoadError !== null || (adRecords.length === 0 && advanceTickets.length === 0)) return [];
-    const row = rows.find((item) => item.cost !== null || item.siteVisits !== null || item.advancePurchases !== null);
-    if (!row) return [];
-    const numberFormat = new Intl.NumberFormat("ja-JP");
-    const cost = row.cost === null ? "" : `¥${numberFormat.format(row.cost)}`;
-    const visits = row.siteVisits === null ? "" : numberFormat.format(row.siteVisits);
-    const purchases = row.advancePurchases === null ? "" : numberFormat.format(row.advancePurchases);
-    return [
-      `「費用」の「${cost}」について教えて`,
-      `「サイト訪問」の「${visits}」について教えて`,
-      `「前売り購入」の「${purchases}」について教えて`,
-    ];
+    return buildAdSiteAccessExamples(rows);
   }, [adRecords.length, advanceTickets.length, facilityId, loadedFacilityId, loadStatus, rows, salesLoadError, salesLoadedFacilityId, salesLoading]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   return (

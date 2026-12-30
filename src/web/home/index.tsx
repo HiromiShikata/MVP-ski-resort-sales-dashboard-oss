@@ -180,23 +180,23 @@ export function HomePage({
       content={<div ref={screenContentRef} className="min-w-0">{content}</div>}
       aiQuestionPanel={
         <AiQuestionPanelView
-        areas={aiQuestionAreas}
-        open={aiQuestionOpen}
-        state={aiQuestion.state}
-        onOpen={() => setAiQuestionOpen(true)}
-        onClose={() => setAiQuestionOpen(false)}
-        examples={exampleQuestions}
-        onSubmit={(question, areas) =>
-          void aiQuestion.submit({
-            areas: [...areas],
-            question,
-            screenTitle: activeEntry.label,
-            screenContext:
-              sendsScreenContext(panelScreenKey) && screenContentRef.current
-                ? readScreenContext(screenContentRef.current)
-                : "",
-          })
-        }
+          areas={aiQuestionAreas}
+          open={aiQuestionOpen}
+          state={aiQuestion.state}
+          onOpen={() => setAiQuestionOpen(true)}
+          onClose={() => setAiQuestionOpen(false)}
+          examples={exampleQuestions}
+          onSubmit={(question, areas) =>
+            void aiQuestion.submit({
+              areas: [...areas],
+              question,
+              screenTitle: activeEntry.label,
+              screenContext:
+                sendsScreenContext(panelScreenKey) && screenContentRef.current
+                  ? readScreenContext(screenContentRef.current)
+                  : "",
+            })
+          }
         />
       }
     />

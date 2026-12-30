@@ -5,11 +5,7 @@ import { SalesRegistrationView } from "./adapter/presentation/SalesRegistrationV
 import { useSalesRecordList } from "./adapter/repository/useSalesRecordList";
 import { useSalesRecordSubmit } from "./adapter/repository/useSalesRecordSubmit";
 import { japaneseBusinessDate } from "../../shared/business-date";
-
-
-function buildSalesRegistrationExamples(values: readonly { label: string; value: string }[]): string[] {
-  return values.length === 3 ? values.map(({ label, value }) => `「${label}」の「${value}」について教えて`) : [];
-}
+import { buildSalesRegistrationExamples } from "./domain/sales-registration-examples";
 
 export default function SalesRegistrationScreen({ facilityId, onExampleQuestionsChange }: { facilityId: string; onExampleQuestionsChange?: (questions: readonly string[]) => void }) {
   const [date, setDate] = useState(() => japaneseBusinessDate(new Date()));
@@ -27,11 +23,7 @@ export default function SalesRegistrationScreen({ facilityId, onExampleQuestions
 
   const message = validationMessage ?? submitMessage;
   const sampleCsvUrl = useMemo(() => createSalesRegistrationSampleCsvUrl(), []);
-  const examples = useMemo(() => records.length === 0 ? [] : buildSalesRegistrationExamples([
-    { label: "日付", value: records[0].date },
-    { label: "売上（円）", value: new Intl.NumberFormat("ja-JP").format(records[0].salesYen) },
-    { label: "来場者数（人）", value: records[0].visitorCount === null ? "—" : new Intl.NumberFormat("ja-JP").format(records[0].visitorCount) },
-  ]), [records]);
+  const examples = useMemo(() => buildSalesRegistrationExamples(records[0]), [records]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
 
   const submitSales = async (values: SalesRegistrationFormValues, contentType: string, body = createSalesRegistrationPayload(facilityId, values)) => {

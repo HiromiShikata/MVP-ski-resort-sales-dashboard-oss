@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { APP_BASE_PATH } from "../../shared/app-path";
 import { AdvanceTicketLeadTimeView } from "./adapter/presentation/AdvanceTicketLeadTimeView";
 import { buildAdvanceTicketLeadTimeData } from "./domain/advanceTicketLeadTimeData";
+import { buildAdvanceTicketLeadTimeExamples } from "./domain/advance-ticket-lead-time-examples";
 import type { WebFacility } from "../domain/facility";
 import type { Role } from "../../domain/auth/permission";
 import { canReadScreen } from "../home/domain/screen-access";
@@ -52,17 +53,7 @@ export default function AdvanceTicketLeadTimeScreen({
   );
   const examples = useMemo(() => {
     if (records.length === 0 || loadStatus !== "loaded" || loadedFacilityId !== facilityId) return [];
-    const bucket = data.buckets.find((item) => item.sharePercent !== null);
-    const point = data.cumulative.find((item) => item.thisSeasonTickets !== null || item.lastSeasonTickets !== null);
-    if (!bucket || !point) return [];
-    const share = bucket.sharePercent === null ? "" : `${bucket.sharePercent}%`;
-    const current = point.thisSeasonTickets === null ? "" : String(point.thisSeasonTickets);
-    const previous = point.lastSeasonTickets === null ? "" : String(point.lastSeasonTickets);
-    return [
-      `「${bucket.label}」の「${share}」について教えて`,
-      `「今シーズン」の「${current}」について教えて`,
-      `「昨年」の「${previous}」について教えて`,
-    ];
+    return buildAdvanceTicketLeadTimeExamples(data);
   }, [data, facilityId, loadStatus, loadedFacilityId, records.length]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   const emptyFacilities = facilitiesLoaded && facilities.length === 0;

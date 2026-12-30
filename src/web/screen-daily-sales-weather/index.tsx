@@ -6,7 +6,7 @@ import {
   weatherSourceLabel,
 } from "./domain/sales-weather-rows";
 import { DailySalesWeatherView } from "./adapter/presentation/DailySalesWeatherView";
-import { weatherLabel } from "./adapter/presentation/weather-presentation";
+import { buildDailySalesWeatherExamples } from "./domain/daily-sales-weather-examples";
 import { useDailySalesWeather } from "./adapter/repository/useDailySalesWeather";
 import { japaneseBusinessDate } from "../../shared/business-date";
 import { useSalesRecordList } from "../screen-sales-registration/adapter/repository/useSalesRecordList";
@@ -61,15 +61,7 @@ export default function DailySalesWeatherScreen({
   const facilityName = facilities?.find((facility) => facility.id === facilityId)?.name ?? "";
   const examples = useMemo(() => {
     if (summary.totalTenThousandYen === null || salesLoadedFacilityId !== facilityId || salesLoading || salesLoadError !== null) return [];
-    const numberFormat = new Intl.NumberFormat("ja-JP");
-    const salesRow = summary.bestRow;
-    const weatherRow = dailyRows.at(-1);
-    if (!salesRow || salesRow.salesTenThousandYen === null || !weatherRow || weatherRow.weather === null) return [];
-    return [
-      `「期間の売上合計」の「${numberFormat.format(summary.totalTenThousandYen)} 万円」について教えて`,
-      `「${salesRow.label}」の「${numberFormat.format(salesRow.salesTenThousandYen)} 万円」について教えて`,
-      `「${weatherRow.label}」の「${weatherLabel(weatherRow.weather)}」について教えて`,
-    ];
+    return buildDailySalesWeatherExamples(summary, dailyRows);
   }, [dailyRows, facilityId, salesLoadError, salesLoadedFacilityId, salesLoading, summary]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   const emptyFacilities = facilitiesLoaded && (facilities?.length ?? 0) === 0;
