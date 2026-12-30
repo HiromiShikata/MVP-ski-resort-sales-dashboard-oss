@@ -7,7 +7,7 @@ export function MarketTicketPriceMonthlyTable({
 }: MarketTicketPriceMonthlyTableProps) {
   return (
     <div className="min-w-0 max-w-full overflow-x-auto">
-      <table className="min-w-max border-collapse text-[11px] sm:text-sm">
+      <table className="min-w-max w-full border-collapse text-[11px] sm:text-sm">
         <caption className="mb-2 text-left text-[#565960]">
           月別の料金表（件数は件、割引は%）
         </caption>
