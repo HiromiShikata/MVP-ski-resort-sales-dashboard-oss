@@ -123,6 +123,7 @@ export function HomePage({
     registration,
   });
   const panelScreenKey = effectiveKey ?? defaultScreenKey;
+  const registrationGuidanceReleased = user.registrationGuidanceReleased === true;
   const activeEntry =
     screenEntries.find((entry) => entry.key === panelScreenKey) ??
     screenEntries[0];
@@ -162,7 +163,7 @@ export function HomePage({
       }}
       role={role}
       onExampleQuestionsChange={setExampleQuestions}
-      registrationGuidanceReleased={user.registrationGuidanceReleased === true}
+      registrationGuidanceReleased={registrationGuidanceReleased}
       {...({ releasedScreens: user.releasedScreens })}
     />
   ) : (
@@ -203,7 +204,7 @@ export function HomePage({
         areas={aiQuestionAreas}
         open={aiQuestionOpen}
         state={aiQuestion.state}
-        examples={exampleQuestions}
+        examples={registrationGuidanceReleased ? exampleQuestions : []}
         onOpen={() => setAiQuestionOpen(true)}
         onClose={() => setAiQuestionOpen(false)}
         onSubmit={(question, areas) =>

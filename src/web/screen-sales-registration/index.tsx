@@ -7,7 +7,7 @@ import { useSalesRecordSubmit } from "./adapter/repository/useSalesRecordSubmit"
 import { japaneseBusinessDate } from "../../shared/business-date";
 import { buildSalesRegistrationExamples } from "./domain/sales-registration-examples";
 
-export default function SalesRegistrationScreen({ facilityId, onExampleQuestionsChange }: { facilityId: string; onExampleQuestionsChange?: (questions: readonly string[]) => void }) {
+export default function SalesRegistrationScreen({ facilityId, onExampleQuestionsChange, registrationGuidanceReleased = false }: { facilityId: string; onExampleQuestionsChange?: (questions: readonly string[]) => void; registrationGuidanceReleased?: boolean }) {
   const [date, setDate] = useState(() => japaneseBusinessDate(new Date()));
   const [category, setCategory] = useState<SalesCategory>("lift_ticket");
   const [salesYen, setSalesYen] = useState("");
@@ -59,5 +59,5 @@ export default function SalesRegistrationScreen({ facilityId, onExampleQuestions
     await submitSales({ date, category, salesYen, visitorCount }, "text/csv; charset=utf-8", await file.text());
   };
 
-  return <SalesRegistrationView date={date} category={category} salesYen={salesYen} visitorCount={visitorCount} records={records} message={message} submitting={submitting} loadError={loadError} sampleCsvUrl={sampleCsvUrl} onDateChange={setDate} onCategoryChange={setCategory} onSalesYenChange={setSalesYen} onVisitorCountChange={setVisitorCount} onSubmit={onSubmit} onFileChange={onFileChange} />;
+  return <SalesRegistrationView date={date} category={category} salesYen={salesYen} visitorCount={visitorCount} records={records} message={message} submitting={submitting} loadError={loadError} sampleCsvUrl={sampleCsvUrl} onDateChange={setDate} onCategoryChange={setCategory} onSalesYenChange={setSalesYen} onVisitorCountChange={setVisitorCount} onSubmit={onSubmit} onFileChange={onFileChange} registrationGuidanceReleased={registrationGuidanceReleased} />;
 }
