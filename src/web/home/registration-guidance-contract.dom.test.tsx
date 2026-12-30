@@ -133,7 +133,9 @@ function mainContent(): HTMLElement {
 
 function screenContentWithoutAiPanel(): string {
   const content = mainContent().cloneNode(true) as HTMLElement;
-  content.querySelector('[role="complementary"]')?.remove();
+  const panel = content.querySelector('aside[aria-label="AI に質問"]');
+  if (!panel) throw new Error('AI panel not found');
+  panel.remove();
   return content.textContent ?? "";
 }
 
