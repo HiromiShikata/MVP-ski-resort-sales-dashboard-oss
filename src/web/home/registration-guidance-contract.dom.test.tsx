@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Role } from "../../domain/auth/permission";
 import type { WebFacility } from "../domain/facility";
@@ -159,6 +159,21 @@ const guidanceCases = [
   { screen: "ad-site-access", message: "施設と広告・サイトアクセスを登録すると、広告費・サイト訪問・前売り購入の推移を表示できます。", action: "施設の登録", target: "施設を登録" },
 ] as const;
 
+const recordEmptyMessages = {
+  "facility-comparison": "売上を登録すると、施設ごとの売上と来場者数を表示できます。",
+  "daily-sales-weather": "売上を登録すると、日別・週別の売上と天気の関係を表示できます。",
+  "advance-ticket-lead-time": "前売り券の販売を入力すると、利用日の何日前に売れたかを表示できます。",
+  "ad-site-access": "広告・サイトアクセスを入力すると、広告費・サイト訪問・前売り購入の推移を表示できます。",
+} as const;
+
+async function flushAsyncEffects(): Promise<void> {
+  for (let flushIndex = 0; flushIndex < 3; flushIndex += 1) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  }
+}
+
 describe("registration guidance through HomePage", () => {
   beforeEach(stubDom);
   afterEach(() => {
@@ -206,27 +221,34 @@ describe("registration guidance through HomePage", () => {
   });
 
   it.each([
-    { screen: "facility-comparison", endpoint: "sales-records", message: guidanceCases[0].message },
-    { screen: "daily-sales-weather", endpoint: "sales-records", message: guidanceCases[1].message },
-    { screen: "advance-ticket-lead-time", endpoint: "advance-tickets", message: guidanceCases[2].message },
-    { screen: "ad-site-access", endpoint: "ad-site-access", message: guidanceCases[3].message },
-  ])("does not show guidance while $screen data is loading", async ({ screen: screenKey, endpoint, message }) => {
-    stubApi({ pending: [endpoint] });
+    { screen: "facility-comparison", endpoint: "sales-records", facilityMessage: guidanceCases[0].message, recordMessage: recordEmptyMessages["facility-comparison"] },
+    { screen: "daily-sales-weather", endpoint: "sales-records", facilityMessage: guidanceCases[1].message, recordMessage: recordEmptyMessages["daily-sales-weather"] },
+    { screen: "advance-ticket-lead-time", endpoint: "advance-tickets", facilityMessage: guidanceCases[2].message, recordMessage: recordEmptyMessages["advance-ticket-lead-time"] },
+    { screen: "ad-site-access", endpoint: "ad-site-access", facilityMessage: guidanceCases[3].message, recordMessage: recordEmptyMessages["ad-site-access"] },
+  ])("does not show guidance while $screen data is loading", async ({ screen: screenKey, endpoint, facilityMessage, recordMessage }) => {
+    const fetchMock = stubApi({ pending: [endpoint] });
     renderHome(screenKey);
     await waitFor(() => expect(screen.getByRole("button", { name: screenLabel(screenKey) }).getAttribute("aria-current")).toBe("page"));
-    await waitFor(() => expect(within(mainContent()).queryByText(message)).toBeNull());
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes(`/api/${endpoint}`))).toBe(true));
+    expect(mainContent().textContent).not.toContain(facilityMessage);
+    expect(mainContent().textContent).not.toContain(recordMessage);
   });
 
   it.each([
-    { screen: "facility-comparison", endpoint: "sales-records", message: guidanceCases[0].message },
-    { screen: "daily-sales-weather", endpoint: "sales-records", message: guidanceCases[1].message },
-    { screen: "advance-ticket-lead-time", endpoint: "advance-tickets", message: guidanceCases[2].message },
-    { screen: "ad-site-access", endpoint: "ad-site-access", message: guidanceCases[3].message },
-  ])("does not show guidance after a non-ok response on $screen", async ({ screen: screenKey, endpoint, message }) => {
-    stubApi({ failures: [endpoint] });
+    { screen: "facility-comparison", endpoint: "sales-records", facilityMessage: guidanceCases[0].message, recordMessage: recordEmptyMessages["facility-comparison"] },
+    { screen: "daily-sales-weather", endpoint: "sales-records", facilityMessage: guidanceCases[1].message, recordMessage: recordEmptyMessages["daily-sales-weather"] },
+    { screen: "advance-ticket-lead-time", endpoint: "advance-tickets", facilityMessage: guidanceCases[2].message, recordMessage: recordEmptyMessages["advance-ticket-lead-time"] },
+    { screen: "ad-site-access", endpoint: "ad-site-access", facilityMessage: guidanceCases[3].message, recordMessage: recordEmptyMessages["ad-site-access"] },
+  ])("does not show guidance after a non-ok response on $screen", async ({ screen: screenKey, endpoint, facilityMessage, recordMessage }) => {
+    const fetchMock = stubApi({ failures: [endpoint] });
     renderHome(screenKey);
     await waitFor(() => expect(screen.getByRole("button", { name: screenLabel(screenKey) }).getAttribute("aria-current")).toBe("page"));
-    await waitFor(() => expect(within(mainContent()).queryByText(message)).toBeNull());
+    const panel = await screen.findByRole("complementary", { name: "AI に質問" });
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes(`/api/${endpoint}`))).toBe(true));
+    await flushAsyncEffects();
+    expect(mainContent().textContent).not.toContain(facilityMessage);
+    expect(mainContent().textContent).not.toContain(recordMessage);
+    expect(exampleButtons(panel)).toHaveLength(0);
   });
 
   it("keeps observed weather visible while daily sales are empty", async () => {
@@ -234,6 +256,27 @@ describe("registration guidance through HomePage", () => {
     renderHome("daily-sales-weather");
     await waitFor(() => expect(within(mainContent()).getByText(/天気：気象庁 白馬/)).toBeTruthy());
     await waitFor(() => expect(within(mainContent()).getByText("売上を登録すると、日別・週別の売上と天気の関係を表示できます。")).toBeTruthy());
+  });
+
+  it("clears comparison guidance and previous examples while the switched facility sales fetch is pending", async () => {
+    const firstFacility = facility;
+    const secondFacility = { ...facility, id: "second-facility", name: "第二施設" };
+    stubApi({ facilities: [firstFacility, secondFacility] });
+    const view = renderHome("facility-comparison", owner, firstFacility.id);
+    const panel = await screen.findByRole("complementary", { name: "AI に質問" });
+    await waitFor(() => expect(exampleButtons(panel)).toHaveLength(3));
+    const previousExamples = exampleButtons(panel).map((button) => button.textContent ?? "");
+
+    const switchedFetchMock = stubApi({ facilities: [firstFacility, secondFacility], pending: ["sales-records"] });
+    window.history.replaceState({}, "", `${APP_BASE_PATH}/facility-comparison?facility=${secondFacility.id}`);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    view.rerender(<HomePage user={{ id: "user-1", loginId: "login-1", displayName: "利用者", role: owner }} onLoggedOut={() => undefined} />);
+
+    await waitFor(() => expect(switchedFetchMock.mock.calls.some(([url]) => String(url).includes("/api/sales-records"))).toBe(true));
+    await waitFor(() => expect(exampleButtons(panel)).toHaveLength(0));
+    expect(within(mainContent()).queryByText(guidanceCases[0].message)).toBeNull();
+    expect(within(mainContent()).queryByText(recordEmptyMessages["facility-comparison"])).toBeNull();
+    for (const previousExample of previousExamples) expect(exampleButtons(panel).map((button) => button.textContent)).not.toContain(previousExample);
   });
 });
 
@@ -328,6 +371,32 @@ describe("AI question examples from screen values", () => {
     await waitFor(() => expect(within(screen.getByRole("complementary", { name: "AI に質問" })).getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる")).toHaveLength(3));
     const dailyExamples = within(screen.getByRole("complementary", { name: "AI に質問" })).getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる").map((button) => button.textContent);
     expect(dailyExamples).not.toEqual(comparisonExamples);
+  });
+
+  it("offers daily examples from past sales when the latest day has no weather", async () => {
+    const fetchMock = stubApi({ sales: salesRecords, weather: { ...weatherResponse, days: [] } });
+    renderHome("daily-sales-weather");
+    const panel = await screen.findByRole("complementary", { name: "AI に質問" });
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/sales-records"))).toBe(true));
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/weather"))).toBe(true));
+    await flushAsyncEffects();
+    await waitFor(() => expect(exampleButtons(panel)).toHaveLength(3));
+    for (const button of exampleButtons(panel)) expect(button.textContent).not.toContain("「」");
+  });
+
+  it.each([
+    { screen: "advance-ticket-lead-time", endpoint: "advance-tickets", data: { tickets: advanceTickets } },
+    { screen: "ad-site-access", endpoint: "ad-site-access", data: { ads: adRecords, tickets: [] } },
+  ])("does not publish empty quoted values for partial data on $screen", async ({ screen: screenKey, endpoint, data }) => {
+    const fetchMock = stubApi(data);
+    renderHome(screenKey);
+    const panel = await screen.findByRole("complementary", { name: "AI に質問" });
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes(`/api/${endpoint}`))).toBe(true));
+    await flushAsyncEffects();
+    await waitFor(() => expect([0, 3]).toContain(exampleButtons(panel).length));
+    const examples = exampleButtons(panel).map((button) => button.textContent ?? "");
+    expect(examples.every((example) => !example.includes("「」"))).toBe(true);
+    expect(new Set(examples).size).toBe(examples.length);
   });
 
   it.each(["advance-ticket-lead-time", "ad-site-access"])("does not retain previous facility guidance or examples while %s switches facility", async (screenKey) => {
