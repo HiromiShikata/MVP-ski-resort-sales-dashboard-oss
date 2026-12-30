@@ -56,13 +56,15 @@ describe("useAccountIssuance", () => {
   });
 
   it("keeps every initial password from a three-row CSV import", async () => {
+    const accounts: { loginId: string }[] = [];
     const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       if (url.endsWith("/api/accounts") && init?.method === "POST") {
         const body = JSON.parse(String(init.body)) as { loginId: string };
+        accounts.push({ loginId: body.loginId });
         return Promise.resolve(response({ account: { loginId: body.loginId }, initialPassword: `${body.loginId}-password` }, 201));
       }
-      if (url.includes("/api/accounts")) return Promise.resolve(response({ accounts: [] }));
+      if (url.includes("/api/accounts")) return Promise.resolve(response({ accounts }));
       if (url.includes("/api/roles")) return Promise.resolve(response({ roles: [{ id: "role-1", name: "Owner" }] }));
       if (url.includes("/api/facilities")) return Promise.resolve(response({ facilities: [{ id: "facility-1", name: "North" }] }));
       return Promise.reject(new Error(`Unexpected URL: ${url}`));
@@ -85,6 +87,7 @@ describe("useAccountIssuance", () => {
       { loginId: "bob", initialPassword: "bob-password" },
       { loginId: "carol", initialPassword: "carol-password" },
     ]);
+    expect(result.current.accounts.map(({ loginId }) => loginId)).toEqual(["alice", "bob", "carol"]);
     expect(fetchMock.mock.calls.filter(([input, init]) => String(input).endsWith("/api/accounts") && init?.method === "POST")).toHaveLength(3);
     expect(fetchMock.mock.calls.filter(([input, init]) => String(input).includes("/api/accounts") && !init?.method)).toHaveLength(2);
   });
@@ -136,6 +139,27 @@ describe("useAccountIssuance", () => {
 
     expect(result.current.csvResults).toEqual([{ loginId: "alice", ok: false, message: "既存のIDです、別の理由です" }]);
     expect(result.current.error).toBe("");
+  });
+
+  it("uses the default message when a rejected CSV row has no server messages", async () => {
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith("/api/accounts") && init?.method === "POST") return Promise.resolve(response({}, 422));
+      if (url.includes("/api/accounts")) return Promise.resolve(response({ accounts: [] }));
+      if (url.includes("/api/roles")) return Promise.resolve(response({ roles: [{ id: "role-1", name: "Owner" }] }));
+      if (url.includes("/api/facilities")) return Promise.resolve(response({ facilities: [{ id: "facility-1", name: "North" }] }));
+      return Promise.reject(new Error(`Unexpected URL: ${url}`));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { result } = renderHook(() => useAccountIssuance("tenant-1"));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(async () => {
+      await result.current.importCsv("loginId,displayName,roleName,facilityNames\nalice,Alice,Owner,North");
+    });
+
+    expect(result.current.csvResults).toEqual([{ loginId: "alice", ok: false, message: "登録できませんでした" }]);
+    expect(result.current.error).toBeNull();
   });
 
   it("imports rows, resolves names, and records row failures without stopping", async () => {
