@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { APP_BASE_PATH } from "../../../shared/app-path";
 import { buildScreenUrl, parseScreenRoute } from "./route";
+import { screenEntries } from "./screens";
 import type { ScreenRoute } from "./route";
 
 describe("screen route state", () => {
@@ -19,8 +20,22 @@ describe("screen route state", () => {
     ["settings/accounts", null, 7, "tenant-1"],
     ["settings/roles", null, 7, "tenant-1"],
     ["settings/tenants", null, 7, "tenant-1"],
+    ["season-pass-sales-plan", "facility-1", 7, null],
+    ["area-visitor-forecast", "facility-1", 7, null],
   ] as const)("round-trips %s", (screen, facilityId, periodDays, tenantId) => {
     const route: ScreenRoute = { screen, facilityId, periodDays, tenantId };
+    const url = buildScreenUrl(route);
+    const parsedUrl = new URL(url, "https://example.test");
+    expect(parseScreenRoute(parsedUrl.pathname, parsedUrl.search)).toEqual(route);
+  });
+
+  it.each(screenEntries)("round-trips every registered screen: $key", ({ key }) => {
+    const route: ScreenRoute = {
+      screen: key,
+      facilityId: "facility-1",
+      periodDays: 7,
+      tenantId: null,
+    };
     const url = buildScreenUrl(route);
     const parsedUrl = new URL(url, "https://example.test");
     expect(parseScreenRoute(parsedUrl.pathname, parsedUrl.search)).toEqual(route);
