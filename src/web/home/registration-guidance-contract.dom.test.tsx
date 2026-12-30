@@ -131,6 +131,12 @@ function mainContent(): HTMLElement {
   return document.querySelector("main") as HTMLElement;
 }
 
+function screenContentWithoutAiPanel(): string {
+  const content = mainContent().cloneNode(true) as HTMLElement;
+  content.querySelector('[role="complementary"]')?.remove();
+  return content.textContent ?? "";
+}
+
 function exampleButtons(panel: HTMLElement): HTMLElement[] {
   return within(panel).getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる");
 }
@@ -307,7 +313,7 @@ describe("AI question examples from screen values", () => {
       const example = getExamples()[exampleIndex];
       const question = example.textContent ?? "";
       const quoted = [...question.matchAll(/「([^」]+)」/g)].map((match) => match[1]);
-      await waitFor(() => assertVisibleQuotedValues(question, mainContent().textContent ?? ""));
+      await waitFor(() => assertVisibleQuotedValues(question, screenContentWithoutAiPanel()));
       const requestCountBeforeClick = requests.length;
       fireEvent.click(example);
       await waitFor(() => expect(requests.length).toBeGreaterThan(requestCountBeforeClick));
@@ -348,7 +354,7 @@ describe("AI question examples from screen values", () => {
     const panel = await screen.findByRole("complementary", { name: "AI に質問" });
     await waitFor(() => expect(exampleButtons(panel)).toHaveLength(3));
     await waitFor(() => {
-      const content = mainContent().textContent ?? "";
+      const content = screenContentWithoutAiPanel();
       for (const button of exampleButtons(panel)) assertVisibleQuotedValues(button.textContent ?? "", content);
     });
   });
@@ -494,7 +500,7 @@ describe("AI question examples from screen values", () => {
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/forecast"))).toBe(true));
     const panel = await screen.findByRole("complementary", { name: "AI に質問" });
     await waitFor(() => expect(exampleButtons(panel)).toHaveLength(3));
-    const content = mainContent().textContent ?? "";
+    const content = screenContentWithoutAiPanel();
     for (const button of exampleButtons(panel)) {
       const question = button.textContent ?? "";
       expect(question).toMatch(/^「[^」]+」の「[^」]+」について教えて$/);
