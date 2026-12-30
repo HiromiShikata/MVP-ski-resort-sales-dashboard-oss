@@ -19,7 +19,9 @@ type Account = {
 type Result = { loginId: string; ok: boolean; message: string };
 const message = (fallback: string, body: unknown) => {
   const value = body as { messages?: unknown };
-  return Array.isArray(value?.messages) ? value.messages.join("、") : fallback;
+  return Array.isArray(value?.messages) && value.messages.length > 0
+    ? value.messages.join("、")
+    : fallback;
 };
 export function useAccountIssuance(tenantId: string | null) {
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -87,13 +89,14 @@ export function useAccountIssuance(tenantId: string | null) {
   }, [load]);
   const issueAccount = async (
     input: {
-    loginId: string;
-    displayName: string;
-    roleId: string;
-    facilityIds: string[];
+      loginId: string;
+      displayName: string;
+      roleId: string;
+      facilityIds: string[];
     },
     reloadAccounts: boolean,
     setScreenError: boolean,
+    failureMessage = "アカウントを発行できませんでした",
   ) => {
     try {
       const response = await fetch(`${APP_BASE_PATH}/api/accounts`, {
@@ -110,9 +113,9 @@ export function useAccountIssuance(tenantId: string | null) {
         messages?: unknown;
       } | null;
       if (!response.ok) {
-        const failureMessage = message("アカウントを発行できませんでした", body);
-        if (setScreenError) setError(failureMessage);
-        return { ok: false, message: failureMessage };
+        const resultMessage = message(failureMessage, body);
+        if (setScreenError) setError(resultMessage);
+        return { ok: false, message: resultMessage };
       }
       setIssued((current) => [...current, {
         loginId: input.loginId,
@@ -133,7 +136,7 @@ export function useAccountIssuance(tenantId: string | null) {
     facilityIds: string[];
   }) => (await issueAccount(input, true, true)).ok;
   const importCsv = async (text: string) => {
-    setError("");
+    setError(null);
     const parsed = parseAccountCsv(text);
     if (parsed.errors.length) {
       setCsvResults([
@@ -142,7 +145,7 @@ export function useAccountIssuance(tenantId: string | null) {
       return;
     }
     const results: Result[] = [];
-    let accountsReloaded = false;
+    let accountIssued = false;
     for (const row of parsed.rows) {
       const role = roles.find((item) => item.name === row.roleName);
       const selected = row.facilityNames.map((name) =>
@@ -169,18 +172,15 @@ export function useAccountIssuance(tenantId: string | null) {
         displayName: row.displayName,
         roleId: role.id,
         facilityIds: selected.map((facility) => facility!.id),
-      }, false, false);
-      if (result.ok && !accountsReloaded) {
-        await load();
-        setError("");
-        accountsReloaded = true;
-      }
+      }, false, false, "登録できませんでした");
+      accountIssued ||= result.ok;
       results.push({
         loginId: row.loginId,
         ok: result.ok,
         message: result.message,
       });
     }
+    if (accountIssued) await load();
     setCsvResults(results);
   };
   return {

@@ -265,13 +265,13 @@ export function AccountIssuanceView({
                   >
                     すべてコピー
                   </button>
-                <button
-                  type="button"
-                  onClick={clearIssued}
-                  className="rounded-md border px-3 py-2 text-sm"
-                >
-                  閉じる
-                </button>
+                  <button
+                    type="button"
+                    onClick={clearIssued}
+                    className="rounded-md border px-3 py-2 text-sm"
+                  >
+                    閉じる
+                  </button>
                 </div>
               </div>
             ) : (
