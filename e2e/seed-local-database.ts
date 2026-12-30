@@ -46,11 +46,11 @@ export async function seedLocalDatabase(stateDirectory: string, password: string
   runWranglerMigrations(stateDirectory, "apply");
   runWranglerSql(
     stateDirectory,
-    `UPDATE users SET tenant_id = 'tenant-operator', role_id = 'role-owner-tenant-operator' WHERE login_id = '${E2E_LOGIN_ID}';`,
+    `UPDATE users SET tenant_id = 'tenant-umino', role_id = 'role-owner-tenant-umino' WHERE login_id = '${E2E_LOGIN_ID}';`,
   );
   runWranglerSql(
     stateDirectory,
-    `INSERT INTO users (id, login_id, display_name, password_hash, created_at, tenant_id, role_id) VALUES ('3f0c6a1e-5b2d-4c8e-9a7f-2d1b0e4c6a92', '${E2E_SUPER_ADMIN_LOGIN_ID}', '${E2E_SUPER_ADMIN_DISPLAY_NAME}', '${passwordHash}', '2026-01-01T00:00:00.000Z', 'tenant-operator', 'role-super-admin');`,
+    `INSERT INTO users (id, login_id, display_name, password_hash, created_at, tenant_id, role_id) VALUES ('3f0c6a1e-5b2d-4c8e-9a7f-2d1b0e4c6a92', '${E2E_SUPER_ADMIN_LOGIN_ID}', '${E2E_SUPER_ADMIN_DISPLAY_NAME}', '${passwordHash}', '2026-01-01T00:00:00.000Z', 'tenant-umino', 'role-super-admin');`,
   );
   runWranglerSql(
     stateDirectory,

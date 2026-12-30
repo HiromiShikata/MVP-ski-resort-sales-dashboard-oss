@@ -11,11 +11,11 @@ afterEach(() => {
 });
 
 const account: IssuedAccount = {
-  tenantId: "tenant-operator",
+  tenantId: "tenant-umino",
   id: "user-2",
   loginId: "staff-02",
   displayName: "担当 花子",
-  roleId: "role-owner-tenant-operator",
+  roleId: "role-owner-tenant-umino",
   facilityIds: ["facility-1", "facility-2"],
   createdAtIso: "2026-12-22T00:00:00.000Z",
 };
@@ -23,8 +23,8 @@ const account: IssuedAccount = {
 function openWithFacilities() {
   const opened = openMigratedDatabase(["0001_init_auth.sql", "0003_create_facilities.sql", "0006_add_user_role.sql", "0007_create_user_facility_assignments.sql"]);
   openDatabases.push(opened.database);
-  opened.database.exec("INSERT INTO facilities (id, tenant_id, name, facility_type, jma_area_code, created_at) VALUES ('facility-1', 'tenant-operator', '北の森', 'ski_resort', '200000', '2026-12-01T00:00:00.000Z')");
-  opened.database.exec("INSERT INTO facilities (id, tenant_id, name, facility_type, jma_area_code, created_at) VALUES ('facility-2', 'tenant-operator', '南の丘', 'golf_course', '150000', '2026-12-01T00:00:00.000Z')");
+  opened.database.exec("INSERT INTO facilities (id, tenant_id, name, facility_type, jma_area_code, created_at) VALUES ('facility-1', 'tenant-umino', '北の森', 'ski_resort', '200000', '2026-12-01T00:00:00.000Z')");
+  opened.database.exec("INSERT INTO facilities (id, tenant_id, name, facility_type, jma_area_code, created_at) VALUES ('facility-2', 'tenant-umino', '南の丘', 'golf_course', '150000', '2026-12-01T00:00:00.000Z')");
   return opened;
 }
 
@@ -36,7 +36,7 @@ describe("D1AccountRepository", () => {
     await repository.insert(account, "hash-value");
 
     expect(await repository.findByLoginId("staff-02")).toEqual({ id: "user-2" });
-    expect(database.prepare("SELECT role_id, password_hash FROM users WHERE id = 'user-2'").get()).toEqual({ role_id: "role-owner-tenant-operator", password_hash: "hash-value" });
+    expect(database.prepare("SELECT role_id, password_hash FROM users WHERE id = 'user-2'").get()).toEqual({ role_id: "role-owner-tenant-umino", password_hash: "hash-value" });
     expect(database.prepare("SELECT facility_id FROM user_facility_assignments WHERE user_id = 'user-2' ORDER BY facility_id").all()).toEqual([
       { facility_id: "facility-1" },
       { facility_id: "facility-2" },

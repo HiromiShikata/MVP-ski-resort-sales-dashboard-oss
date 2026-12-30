@@ -30,7 +30,7 @@ const NOW_MS = Date.UTC(2026, 11, 18, 6, 0, 0);
 const SUPER_ADMIN_ROLE: Role = { id: "super_admin", name: "SuperAdmin", kind: "super_admin", facilityScope: "all", permissions: [] };
 
 function demoUser(passwordHash: string): StoredAuthUser {
-  return { id: "u1", loginId: "demo", displayName: "Demo", tenantId: "tenant-operator", tenantName: "Example Operator", role: SUPER_ADMIN_ROLE, passwordHash };
+  return { id: "u1", loginId: "demo", displayName: "Demo", tenantId: "tenant-umino", tenantName: "Example Operator", role: SUPER_ADMIN_ROLE, passwordHash };
 }
 
 describe("loginWithPassword", () => {
@@ -65,7 +65,7 @@ describe("loginWithPassword", () => {
 
     expect(outcome.kind).toBe("succeeded");
     if (outcome.kind === "succeeded") {
-      expect(outcome.user).toEqual({ id: "u1", loginId: "demo", displayName: "Demo", tenantId: "tenant-operator", tenantName: "Example Operator", role: SUPER_ADMIN_ROLE });
+      expect(outcome.user).toEqual({ id: "u1", loginId: "demo", displayName: "Demo", tenantId: "tenant-umino", tenantName: "Example Operator", role: SUPER_ADMIN_ROLE });
     }
   });
 });

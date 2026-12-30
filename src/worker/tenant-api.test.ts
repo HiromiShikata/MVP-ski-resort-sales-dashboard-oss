@@ -15,12 +15,12 @@ import {
 
 type TestDatabase = ReturnType<typeof openMigratedDatabase>;
 
-const tenantA = "tenant-operator";
+const tenantA = "tenant-umino";
 const tenantB = "tenant-b";
 const facilityA = "facility-a";
 const facilityB = "facility-b";
 const facilityOtherTenant = "facility-b-tenant";
-const ownerRoleA = "role-owner-tenant-operator";
+const ownerRoleA = "role-owner-tenant-umino";
 const ownerRoleB = "role-owner-b";
 const readOnlyRole = "role-read-only";
 const leadTimeRole = "role-lead-time-read";
@@ -179,7 +179,7 @@ describe("tenant management API", () => {
     expect(list.status).toBe(200);
     expect(await list.json()).toEqual({
       tenants: [
-        { id: tenantA, name: "Example Operator" },
+        { id: tenantA, name: "海野制作株式会社" },
         { id: tenantB, name: "Tenant B" },
       ],
     });

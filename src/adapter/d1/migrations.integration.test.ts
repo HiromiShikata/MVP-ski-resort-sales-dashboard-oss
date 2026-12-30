@@ -66,11 +66,11 @@ describe("post-auth migrations", () => {
     );
     for (const migrationName of postAuthMigrationNames()) opened.database.exec(readMigrationSql(migrationName));
     expect(opened.database.prepare("SELECT id, name FROM tenants ORDER BY id").all()).toEqual([
-      { id: "tenant-operator", name: "Example Operator" },
+      { id: "tenant-umino", name: "海野制作株式会社" },
     ]);
     expect(opened.database.prepare("SELECT id, tenant_id, name, kind, facility_scope FROM roles ORDER BY id").all()).toEqual([
-      { id: "role-owner-tenant-operator", tenant_id: "tenant-operator", name: "Owner", kind: "owner", facility_scope: "all" },
-      { id: "role-super-admin", tenant_id: "tenant-operator", name: "SuperAdmin", kind: "super_admin", facility_scope: "all" },
+      { id: "role-owner-tenant-umino", tenant_id: "tenant-umino", name: "Owner", kind: "owner", facility_scope: "all" },
+      { id: "role-super-admin", tenant_id: "tenant-umino", name: "SuperAdmin", kind: "super_admin", facility_scope: "all" },
     ]);
     expect(opened.database.prepare("SELECT tenant_id, role_id FROM users WHERE login_id = 'demo-super-admin'").all()).toEqual([
       { tenant_id: null, role_id: null },
@@ -122,7 +122,7 @@ describe("post-auth migrations", () => {
     );
     expect(() =>
       database.exec(
-        "INSERT INTO role_permissions (role_id, area, operation) VALUES ('role-owner-tenant-operator', 'sales-registration', 'delete')",
+        "INSERT INTO role_permissions (role_id, area, operation) VALUES ('role-owner-tenant-umino', 'sales-registration', 'delete')",
       ),
     ).toThrow(/CHECK constraint failed|FOREIGN KEY constraint failed/);
   });

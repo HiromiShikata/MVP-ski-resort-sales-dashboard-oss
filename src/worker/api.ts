@@ -16,6 +16,9 @@ import {
 
 export const SESSION_COOKIE_NAME = "sid";
 
+export const TENANT_LIST_SQL =
+  "SELECT id, name FROM tenants ORDER BY CASE WHEN id = 'tenant-umino' THEN 0 ELSE 1 END, created_at ASC, id ASC";
+
 export async function handleApiRequest(
   request: Request,
   apiPath: string,
@@ -84,7 +87,7 @@ async function handleManagementRequest(
     if (request.method === "GET")
       return rowsResponse(
         database,
-        "SELECT id, name FROM tenants ORDER BY CASE WHEN id = 'tenant-operator' THEN 0 ELSE 1 END, created_at ASC, id ASC",
+        TENANT_LIST_SQL,
         "tenants",
       );
     if (request.method === "POST") {

@@ -19,7 +19,7 @@ describe("D1AdvanceTicketRecordRepository", () => {
     ]);
     openDatabases.push(database);
     database.exec(
-      "INSERT INTO facilities (id, tenant_id, name, facility_type, jma_area_code, created_at) VALUES ('facility-1', 'tenant-operator', '北の森', 'ski_resort', '200000', '2026-12-01T00:00:00.000Z')",
+      "INSERT INTO facilities (id, tenant_id, name, facility_type, jma_area_code, created_at) VALUES ('facility-1', 'tenant-umino', '北の森', 'ski_resort', '200000', '2026-12-01T00:00:00.000Z')",
     );
     const repository = new D1AdvanceTicketRecordRepository(
       d1 as unknown as D1Database,

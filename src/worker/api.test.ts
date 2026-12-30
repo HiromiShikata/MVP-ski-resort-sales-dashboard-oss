@@ -71,7 +71,7 @@ async function buildStore(): Promise<MemoryStore> {
       id: "u1",
       loginId: "demo",
       displayName: "デモ",
-      tenantId: "tenant-operator",
+      tenantId: "tenant-umino",
       tenantName: "Example Operator",
       role,
       passwordHash: await demoPasswordHashOnce,
@@ -153,7 +153,7 @@ describe("auth api", () => {
         id: "u1",
         loginId: "demo",
         displayName: "デモ",
-        tenantId: "tenant-operator",
+        tenantId: "tenant-umino",
         tenantName: "Example Operator",
         role: {
           id: "super_admin",
