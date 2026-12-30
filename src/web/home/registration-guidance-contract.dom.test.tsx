@@ -45,6 +45,7 @@ const salesRecords = [
 const advanceTickets = [
   { id: "ticket-1", facilityId: facility.id, purchaseDate: "2026-12-20", usageDate: "2026-12-30", ticketType: "full_day" as const, ticketCount: 4000, amountYen: 12345678, createdAtIso: "2026-12-20T00:00:00.000Z" },
   { id: "ticket-2", facilityId: facility.id, purchaseDate: "2026-12-18", usageDate: "2026-12-31", ticketType: "half_day" as const, ticketCount: 2345, amountYen: 9876543, createdAtIso: "2026-12-18T00:00:00.000Z" },
+  { id: "ticket-3", facilityId: facility.id, purchaseDate: "2025-12-20", usageDate: "2025-12-30", ticketType: "full_day" as const, ticketCount: 1111, amountYen: 5555555, createdAtIso: "2025-12-20T00:00:00.000Z" },
 ];
 
 const adRecords = [
@@ -148,6 +149,51 @@ function assertOrdinaryQuestion(question: string): void {
   expect(question).not.toContain("」");
   expect(question).not.toMatch(/教えて$/);
 }
+
+type QuestionContract = { question: string; answeringValues: readonly string[] };
+
+const questionContracts: Record<string, readonly QuestionContract[]> = {
+  "facility-comparison": [
+    { question: "直近30日の売上の合計はいくらですか", answeringValues: ["2,222 万円"] },
+    { question: "直近30日の来場者数の合計は何人ですか", answeringValues: ["5,801 人"] },
+    { question: "売上がいちばん多い施設はどれですか", answeringValues: ["白馬エリア"] },
+  ],
+  "daily-sales-weather": [
+    { question: "この期間の売上の合計はいくらですか", answeringValues: ["2,222.3 万円"] },
+    { question: "売上がいちばん多いのはいつですか", answeringValues: ["12/29", "1,234.6 万円"] },
+    { question: "12/31の天気は何ですか", answeringValues: ["曇"] },
+  ],
+  "advance-ticket-lead-time": [
+    { question: "前売り券がいちばん多く買われているのは利用日の何日前ですか", answeringValues: ["8日以上前", "100%"] },
+    { question: "今シーズンの前売り券は利用日の時点で何枚ですか", answeringValues: ["利用日", "6,345"] },
+    { question: "昨年の前売り券は利用日の時点で何枚でしたか", answeringValues: ["利用日", "1,111"] },
+  ],
+  "ad-site-access": [
+    { question: "広告費がいちばん大きい経路はどれですか", answeringValues: ["Google 広告", "¥2,222,221"] },
+    { question: "クリックがいちばん多い経路はどれですか", answeringValues: ["Google 広告", "5,801"] },
+    { question: "表示回数がいちばん多い経路はどれですか", answeringValues: ["Google 広告", "12,221"] },
+  ],
+  "sales-registration": [
+    { question: "いちばん新しい登録の日付はいつですか", answeringValues: ["2026-12-29"] },
+    { question: "2026-12-29のリフト券の売上はいくらですか", answeringValues: ["12,345,678"] },
+    { question: "2026-12-29のリフト券の来場者数は何人ですか", answeringValues: ["3,456"] },
+  ],
+  "facility-registration": [
+    { question: "白馬エリアの施設種別は何ですか", answeringValues: ["スキー場"] },
+    { question: "白馬エリアの予報区はどこですか", answeringValues: ["白馬エリア（長野県）"] },
+    { question: "登録している施設はどれですか", answeringValues: ["白馬エリア"] },
+  ],
+  "advance-ticket-input": [
+    { question: "いちばん新しい購入日はいつですか", answeringValues: ["2026-12-20"] },
+    { question: "いちばん先の利用日はいつですか", answeringValues: ["2026-12-30"] },
+    { question: "2026-12-20に購入した2026-12-30利用の券は何枚ですか", answeringValues: ["4,000"] },
+  ],
+  "ad-site-access-input": [
+    { question: "いちばん新しい登録の日付はいつですか", answeringValues: ["2026-12-29"] },
+    { question: "2026-12-29の広告費はいくらですか", answeringValues: ["1,234,567"] },
+    { question: "2026-12-29のサイトのアクセス数はいくつですか", answeringValues: ["2,345"] },
+  ],
+};
 
 function screenLabel(screenKey: string): string {
   if (screenKey === "facility-comparison") return "施設の比較";
@@ -318,22 +364,24 @@ describe("AI question examples from screen values", () => {
     vi.unstubAllGlobals();
   });
 
-  it.each(["facility-comparison", "daily-sales-weather", "advance-ticket-lead-time", "ad-site-access"])("publishes exactly three examples for %s and sends their visible values in screenContext", async (screenKey) => {
+  it.each(Object.entries(questionContracts))("publishes the exact value-backed examples for %s", async (screenKey, contract) => {
     const requests: RequestInit[] = [];
     stubApi({ onAiQuestion: (request) => { if (request) requests.push(request); } });
     renderHome(screenKey);
     const panel = screen.getByRole("complementary", { name: "AI に質問" });
     const getExamples = () => exampleButtons(panel);
-    await waitFor(() => expect(getExamples()).toHaveLength(3));
-    for (let exampleIndex = 0; exampleIndex < 3; exampleIndex += 1) {
+    await waitFor(() => expect(getExamples().map((button) => button.textContent)).toEqual(contract.map(({ question }) => question)));
+    const visibleContent = screenContentWithoutAiPanel();
+    for (const [exampleIndex, { answeringValues }] of contract.entries()) {
       const example = getExamples()[exampleIndex];
-      const question = example.textContent ?? "";
-      await waitFor(() => assertOrdinaryQuestion(question));
+      expect(example.textContent).toBe(contract[exampleIndex]?.question);
+      assertOrdinaryQuestion(example.textContent ?? "");
+      for (const value of answeringValues) expect(visibleContent).toContain(value);
       const requestCountBeforeClick = requests.length;
       fireEvent.click(example);
       await waitFor(() => expect(requests.length).toBeGreaterThan(requestCountBeforeClick));
       const payload = JSON.parse(String(requests.at(-1)?.body)) as { screenContext: string };
-      expect(payload.screenContext).toContain(screenContentWithoutAiPanel().trim().slice(0, 20));
+      for (const value of answeringValues) expect(payload.screenContext).toContain(value);
     }
   });
 
@@ -351,30 +399,6 @@ describe("AI question examples from screen values", () => {
       vi.unstubAllGlobals();
       stubDom();
     }
-  });
-
-  it.each([
-    "facility-comparison",
-    "daily-sales-weather",
-    "advance-ticket-lead-time",
-    "ad-site-access",
-    "ai-sales-forecast",
-    "sales-registration",
-    "facility-registration",
-    "advance-ticket-input",
-    "ad-site-access-input",
-  ])("publishes exactly three ordinary examples on %s", async (screenKey) => {
-    stubApi({});
-    renderHome(screenKey);
-    const panel = await screen.findByRole("complementary", { name: "AI に質問" });
-    await waitFor(() => expect(exampleButtons(panel)).toHaveLength(3));
-      await waitFor(() => {
-      const content = screenContentWithoutAiPanel();
-        for (const button of exampleButtons(panel)) {
-          assertOrdinaryQuestion(button.textContent ?? "");
-          expect(content.length).toBeGreaterThan(0);
-        }
-    });
   });
 
   it.each([
@@ -500,7 +524,8 @@ describe("AI question examples from screen values", () => {
       { ...salesRecords[1], id: "sales-3", date: "2026-12-27", salesYen: 1456789 },
       { ...salesRecords[1], id: "sales-4", date: "2026-12-26", salesYen: 1496298 },
     ];
-    const fetchMock = stubApi({ sales: forecastSales });
+    const requests: RequestInit[] = [];
+    const fetchMock = stubApi({ sales: forecastSales, onAiQuestion: (request) => { if (request) requests.push(request); } });
     const defaultFetch = fetchMock.getMockImplementation();
     if (!defaultFetch) throw new Error("stubApi did not provide a fetch implementation");
     fetchMock.mockImplementation((url, request) => url.includes("/api/forecast")
@@ -517,12 +542,23 @@ describe("AI question examples from screen values", () => {
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/sales-records"))).toBe(true));
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/forecast"))).toBe(true));
     const panel = await screen.findByRole("complementary", { name: "AI に質問" });
-    await waitFor(() => expect(exampleButtons(panel)).toHaveLength(3));
+    const contract: readonly QuestionContract[] = [
+      { question: "来週の予測売上はいくらですか", answeringValues: ["419 万円"] },
+      { question: "来週の予測の範囲はいくらからいくらですか", answeringValues: ["390〜446 万円（80%）"] },
+      { question: "来週の予測はいつからいつまでですか", answeringValues: ["12/31〜12/31"] },
+    ];
+    await waitFor(() => expect(exampleButtons(panel).map((button) => button.textContent)).toEqual(contract.map(({ question }) => question)));
     const content = screenContentWithoutAiPanel();
-    for (const button of exampleButtons(panel)) {
-      const question = button.textContent ?? "";
-      assertOrdinaryQuestion(question);
-      expect(content.length).toBeGreaterThan(0);
+    for (const [index, { question, answeringValues }] of contract.entries()) {
+      const button = exampleButtons(panel)[index];
+      expect(button.textContent).toBe(question);
+      assertOrdinaryQuestion(button.textContent ?? "");
+      for (const value of answeringValues) expect(content).toContain(value);
+      const requestCountBeforeClick = requests.length;
+      fireEvent.click(button);
+      await waitFor(() => expect(requests.length).toBeGreaterThan(requestCountBeforeClick));
+      const payload = JSON.parse(String(requests.at(-1)?.body)) as { screenContext: string };
+      for (const value of answeringValues) expect(payload.screenContext).toContain(value);
     }
   });
 });
