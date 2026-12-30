@@ -43,7 +43,12 @@ export async function handlePostAiQuestion(request: Request, env: Env, nowMs: nu
       console.error("AI question returned an unusable response", describeAiQuestionResult(result));
       return unavailable();
     }
-    return jsonResponse({ answer: result.response.trim() }, 200);
+    const answer = result.response.trim();
+    if (answer === "") {
+      console.error("AI question returned an empty response");
+      return emptyUnavailable();
+    }
+    return jsonResponse({ answer }, 200);
   } catch (error) {
     console.error("AI question failed", error);
     return unavailable();
@@ -68,4 +73,8 @@ function invalid(messages: string[]): Response {
 
 function unavailable(): Response {
   return jsonResponse({ error: "ai_unavailable", messages: ["AI から回答を取得できませんでした"] }, 502);
+}
+
+function emptyUnavailable(): Response {
+  return jsonResponse({ error: "ai_unavailable", messages: ["答えを作れませんでした。画面にある項目について、言い方を変えて質問してください。"] }, 502);
 }
