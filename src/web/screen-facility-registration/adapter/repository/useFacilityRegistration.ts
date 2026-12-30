@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { APP_BASE_PATH } from "../../../../shared/app-path";
-import { facilityTypeOptions } from "../../../domain/facility";
+import { parseFacilityCsv } from "../../domain/facility-csv";
 import type { WebFacility, WebFacilityType } from "../../../domain/facility";
 
 export function useFacilityRegistration(
@@ -53,54 +53,38 @@ export function useFacilityRegistration(
   };
 
   const importCsv = async (text: string) => {
-    const lines = text
-      .replace(/^\uFEFF/, "")
-      .replace(/\r\n?/g, "\n")
-      .split("\n")
-      .filter(Boolean);
-    const header =
-      lines
-        .shift()
-        ?.split(",")
-        .map((value) => value.trim()) ?? [];
-    if (header[0] !== "name" || header[1] !== "type") {
+    const csv = parseFacilityCsv(text);
+    if (csv.kind === "invalid_header") {
       setCsvResults([
         { name: "CSV", ok: false, message: "1行目の見出しが正しくありません" },
       ]);
       return;
     }
     const results: { name: string; ok: boolean; message: string }[] = [];
-    for (const line of lines) {
-      const [rowName = "", rowType = "", regionCode = ""] = line
-        .split(",")
-        .map((value) => value.trim());
-      if (
-        !rowName ||
-        !facilityTypeOptions.some((option) => option.id === rowType) ||
-        !regionCode
-      ) {
+    for (const row of csv.rows) {
+      if (row.kind === "invalid") {
         results.push({
-          name: rowName || "CSV",
+          name: row.name || "CSV",
           ok: false,
           message: "施設名、施設種別、予報区を確認してください",
         });
         continue;
       }
-      setName(rowName);
-      setFacilityType(rowType as WebFacilityType);
-      setJmaAreaCode(regionCode);
+      setName(row.name);
+      setFacilityType(row.facilityType);
+      setJmaAreaCode(row.jmaAreaCode);
       const response = await fetch(`${APP_BASE_PATH}/api/facilities`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
         body: JSON.stringify({
-          name: rowName,
-          facilityType: rowType,
-          jmaAreaCode: regionCode,
+          name: row.name,
+          facilityType: row.facilityType,
+          jmaAreaCode: row.jmaAreaCode,
         }),
       });
       results.push({
-        name: rowName,
+        name: row.name,
         ok: response.ok,
         message: response.ok ? "登録しました" : "登録できませんでした",
       });

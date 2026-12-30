@@ -1,3 +1,4 @@
+import { japaneseDateOfInstant } from "../../../../shared/business-date";
 import type {
   AdvanceTicketRecord,
   AdvanceTicketType,
@@ -195,7 +196,7 @@ export function AdvanceTicketInputView({
                   </td>
                   <td>{record.ticketCount}</td>
                   <td>{yen.format(record.amountYen)}</td>
-                  <td>{record.createdAtIso.slice(0, 10)}</td>
+                  <td>{japaneseDateOfInstant(record.createdAtIso)}</td>
                 </tr>
               ))
             )}

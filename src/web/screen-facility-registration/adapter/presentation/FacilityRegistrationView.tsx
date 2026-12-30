@@ -1,4 +1,15 @@
 import type { WebFacility, WebFacilityType } from "../../../domain/facility";
+import { maxFacilityNameLength } from "../../../../domain/facility/facility";
+import { japaneseDateOfInstant } from "../../../../shared/business-date";
+import { createCsvSampleUrl } from "../../../../shared/csv-sample-url";
+import { CsvImportGuide, type CsvColumn } from "../../../components/csv-import/CsvImportGuide";
+import { facilityCsvHeader } from "../../domain/facility-csv";
+
+const facilityCsvColumns: readonly CsvColumn[] = [
+  { name: "name", meaning: "施設名", format: `1〜${maxFacilityNameLength}文字` },
+  { name: "type", meaning: "施設種別", format: facilityTypeOptions.map((option) => `${option.id}（${option.name}）`).join("・") },
+  { name: "regionCode", meaning: "予報区", format: jmaAreaCodeOptions.map((code) => `${code}：${jmaAreaCodeLabels[code]}`).join("、") },
+];
 import {
   facilityTypeLabels,
   facilityTypeOptions,
@@ -112,16 +123,17 @@ export function FacilityRegistrationView({
       </form>
       <div className="rounded-lg border border-[#BDBFC3] bg-white p-5">
         <h3 className="font-bold">CSVで登録</h3>
-        <p className="mt-1 text-xs text-[#565960]">name,type,regionCode</p>
-        <input
-          className="mt-3"
-          type="file"
-          accept=".csv,text/csv"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file && onCsvUpload) void file.text().then(onCsvUpload);
-          }}
-        />
+        <div className="mt-3">
+          <CsvImportGuide
+            description="1行目は見出しで、次の順に書きます。1行が1施設です。値にカンマは使えません。"
+            columns={facilityCsvColumns}
+            header={facilityCsvHeader}
+            sampleCsvUrl={createCsvSampleUrl(facilityCsvHeader)}
+            sampleFileName="facility-sample.csv"
+            sampleLabel="見本のCSVをダウンロード"
+            onFileChange={(file) => (file && onCsvUpload ? file.text().then(onCsvUpload) : undefined)}
+          />
+        </div>
         {csvResults.length > 0 && (
           <ul className="mt-3 grid gap-1 text-sm">
             {csvResults.map((result, index) => (
@@ -158,8 +170,8 @@ export function FacilityRegistrationView({
                 <tr key={facility.id} className="border-b">
                   <td className="py-2">{facility.name}</td>
                   <td>{facilityTypeLabels[facility.facilityType]}</td>
-                  <td>{facility.jmaAreaCode}</td>
-                  <td>{facility.createdAtIso.slice(0, 10)}</td>
+                  <td>{jmaAreaCodeLabels[facility.jmaAreaCode as keyof typeof jmaAreaCodeLabels]}</td>
+                  <td>{japaneseDateOfInstant(facility.createdAtIso)}</td>
                 </tr>
               ))
             )}

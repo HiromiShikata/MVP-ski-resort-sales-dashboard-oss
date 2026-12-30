@@ -10,10 +10,10 @@ describe("account CSV sample file", () => {
   });
 
   it("accepts rows written into it with the documented values", () => {
-    expect(parseAccountCsv(`${offeredSample()}user-1,確認用アカウント,Owner,\nuser-2,確認用アカウント,Owner,白馬エリア;長野エリア\n`)).toEqual({
+    expect(parseAccountCsv(`${offeredSample()}user-1,確認用アカウント,Owner,\nuser-2,確認用アカウント,Owner,白馬エリア;第二施設\n`)).toEqual({
       rows: [
         { loginId: "user-1", displayName: "確認用アカウント", roleName: "Owner", facilityNames: [] },
-        { loginId: "user-2", displayName: "確認用アカウント", roleName: "Owner", facilityNames: ["白馬エリア", "長野エリア"] },
+        { loginId: "user-2", displayName: "確認用アカウント", roleName: "Owner", facilityNames: ["白馬エリア", "第二施設"] },
       ],
       errors: [],
     });

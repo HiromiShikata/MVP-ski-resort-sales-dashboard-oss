@@ -14,7 +14,7 @@ describe("registered date on the input screens", () => {
         <AdSiteAccessInputView
           {...({} as Parameters<typeof AdSiteAccessInputView>[0])}
           facilities={facilities}
-          records={[{ id: "ad-1", facilityId: "facility-1", recordDate: "2026-12-01", adCostYen: 1, impressionCount: 1, clickCount: 1, siteSessionCount: 1, createdAtIso }]}
+          records={[{ id: "ad-1", facilityId: "facility-1", recordDate: "2026-12-01", adCostYen: 1, impressionCount: 1, clickCount: 1, siteSessionCount: 1, createdAtIso, updatedAtIso: createdAtIso }]}
         />
       ),
     },
@@ -24,7 +24,7 @@ describe("registered date on the input screens", () => {
         <AdvanceTicketInputView
           {...({} as Parameters<typeof AdvanceTicketInputView>[0])}
           facilities={facilities}
-          records={[{ id: "ticket-1", facilityId: "facility-1", purchaseDate: "2026-12-01", usageDate: "2026-12-02", ticketType: "A", ticketCount: 1, amountYen: 1, createdAtIso }]}
+          records={[{ id: "ticket-1", facilityId: "facility-1", purchaseDate: "2026-12-01", usageDate: "2026-12-02", ticketType: "full_day", ticketCount: 1, amountYen: 1, createdAtIso }]}
         />
       ),
     },

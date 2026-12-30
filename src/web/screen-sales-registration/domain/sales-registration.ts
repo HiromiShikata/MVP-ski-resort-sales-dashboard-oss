@@ -1,4 +1,5 @@
 import { salesCsvHeader } from "../../../domain/sales-record/parse-sales-csv";
+import { createCsvSampleUrl } from "../../../shared/csv-sample-url";
 import type { SalesCategory } from "../../../domain/sales-record/sales-record";
 
 export type RegisteredRecord = {
@@ -49,5 +50,5 @@ export function createSalesRegistrationPayload(
 }
 
 export function createSalesRegistrationSampleCsvUrl(): string {
-  return `data:text/csv;charset=utf-8,${encodeURIComponent(`\uFEFF${sampleCsv()}\n`)}`;
+  return createCsvSampleUrl(sampleCsv());
 }

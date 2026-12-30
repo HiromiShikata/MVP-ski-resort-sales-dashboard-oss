@@ -1,7 +1,8 @@
 export type AccountCsvRow = { loginId: string; displayName: string; roleName: string; facilityNames: string[] };
+export const accountCsvHeader = "loginId,displayName,roleName,facilityNames";
 export function parseAccountCsv(text: string): { rows: AccountCsvRow[]; errors: string[] } {
   const lines = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n").filter((line, index, all) => line !== "" || index < all.length - 1);
-  if (lines.length === 0 || lines[0].split(",").map((value) => value.trim()).join(",") !== "loginId,displayName,roleName,facilityNames") return { rows: [], errors: ["1行目の見出しが正しくありません"] };
+  if (lines.length === 0 || lines[0].split(",").map((value) => value.trim()).join(",") !== accountCsvHeader) return { rows: [], errors: ["1行目の見出しが正しくありません"] };
   const rows: AccountCsvRow[] = [];
   const errors: string[] = [];
   for (let index = 1; index < lines.length; index += 1) {

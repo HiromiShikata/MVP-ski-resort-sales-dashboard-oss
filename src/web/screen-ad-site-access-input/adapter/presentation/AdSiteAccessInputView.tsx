@@ -1,3 +1,4 @@
+import { japaneseDateOfInstant } from "../../../../shared/business-date";
 import type { AdSiteAccessRecord } from "../../../../domain/ad-site-access/ad-site-access";
 import type { WebFacility } from "../../../domain/facility";
 import { findFacilityName } from "../../../domain/facility";
@@ -162,7 +163,7 @@ export function AdSiteAccessInputView({
                   <td>{numberFormat.format(record.impressionCount)}</td>
                   <td>{numberFormat.format(record.clickCount)}</td>
                   <td>{numberFormat.format(record.siteSessionCount)}</td>
-                  <td>{record.createdAtIso.slice(0, 10)}</td>
+                  <td>{japaneseDateOfInstant(record.createdAtIso)}</td>
                 </tr>
               ))
             )}

@@ -1,3 +1,8 @@
+import { maxDisplayNameLength } from "../../../../domain/account/account-issuance";
+import { createCsvSampleUrl } from "../../../../shared/csv-sample-url";
+import { CsvImportGuide, type CsvColumn } from "../../../components/csv-import/CsvImportGuide";
+import { accountCsvHeader } from "../../domain/account-csv";
+import { japaneseDateOfInstant } from "../../../../shared/business-date";
 import { useState } from "react";
 export type AccountIssuanceRole = {
   id: string;
@@ -49,6 +54,19 @@ export type AccountIssuanceViewProps = Partial<AccountIssuanceViewModel> & {
   view?: unknown;
   unassignedSection?: React.ReactNode;
 };
+const registeredNames = (items: readonly { name: string }[]) =>
+  items.length === 0 ? "" : `（${items.map((item) => item.name).join("・")}）`;
+
+const accountCsvColumns = (
+  roles: readonly AccountIssuanceRole[],
+  facilities: readonly AccountIssuanceFacility[],
+): readonly CsvColumn[] => [
+  { name: "loginId", meaning: "ログインID", format: "英数字・_・- の3〜32文字。登録済みのログインIDは使えません" },
+  { name: "displayName", meaning: "氏名", format: `1〜${maxDisplayNameLength}文字` },
+  { name: "roleName", meaning: "ロール", format: `登録されているロール名${registeredNames(roles)}` },
+  { name: "facilityNames", meaning: "担当施設", format: `登録されている施設名${registeredNames(facilities)}。複数は ; で区切る。空欄可` },
+];
+
 export function AccountIssuanceView({
   accounts = [],
   roles = [],
@@ -226,31 +244,31 @@ export function AccountIssuanceView({
               <p className="text-sm text-gray-500">1回だけ表示されます</p>
             )}
           </div>
-          <div className="rounded-lg border bg-white p-5 shadow-sm">
-            <h3 className="mb-3 text-lg font-semibold">CSVで発行</h3>
-            <input
-              type="file"
-              accept=".csv,text/csv"
-              className="w-full min-w-0 max-w-full"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) void file.text().then(importCsv);
-              }}
-            />
-            {csvResults.length > 0 && (
-              <ul className="mt-3 grid gap-1 text-sm">
-                {csvResults.map((result, index) => (
-                  <li
-                    key={`${result.loginId}-${index}`}
-                    className={result.ok ? "text-green-700" : "text-red-700"}
-                  >
-                    {result.loginId || "CSV"}: {result.message}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
         </div>
+      </div>
+      <div className="min-w-0 rounded-lg border bg-white p-5 shadow-sm">
+        <h3 className="mb-3 text-lg font-semibold">CSVで発行</h3>
+        <CsvImportGuide
+          description="1行目は見出しで、次の順に書きます。1行が1アカウントです。値にカンマは使えません。"
+          columns={accountCsvColumns(roles, facilities)}
+          header={accountCsvHeader}
+          sampleCsvUrl={createCsvSampleUrl(accountCsvHeader)}
+          sampleFileName="account-sample.csv"
+          sampleLabel="見本のCSVをダウンロード"
+          onFileChange={(file) => (file ? file.text().then(importCsv) : undefined)}
+        />
+        {csvResults.length > 0 && (
+          <ul className="mt-3 grid gap-1 text-sm">
+            {csvResults.map((result, index) => (
+              <li
+                key={`${result.loginId}-${index}`}
+                className={result.ok ? "text-green-700" : "text-red-700"}
+              >
+                {result.loginId || "CSV"}: {result.message}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <div className="overflow-x-auto rounded-lg border bg-white p-5 shadow-sm">
         <h3 className="mb-3 text-lg font-semibold">発行したアカウント</h3>
@@ -293,7 +311,7 @@ export function AccountIssuanceView({
                       .filter(Boolean)
                       .join("、") || "—"}
                   </td>
-                  <td>{account.createdAt.slice(0, 10)}</td>
+                  <td>{japaneseDateOfInstant(account.createdAt)}</td>
                 </tr>
               ))
             )}
