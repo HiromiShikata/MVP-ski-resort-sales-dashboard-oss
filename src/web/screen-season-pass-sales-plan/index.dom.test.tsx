@@ -24,6 +24,18 @@ describe("SeasonPassSalesPlanScreen", () => {
     expect(screen.queryByText(/株式会社/)).not.toBeInTheDocument();
   });
 
+  it("shows only the empty message in the sales record section when there are no records", async () => {
+    const fetchMock = vi.fn((input: RequestInfo | URL) => Promise.resolve(Response.json(String(input).includes("area-visitor-forecast") ? areaEmpty : String(input).includes("market-ticket-price") ? emptyMarket : { records: [] })));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<SeasonPassSalesPlanScreen facilityId="facility-a" periodDays={7} />);
+
+    await waitFor(() => expect(screen.getByRole("heading", { name: "販売記録" })).toBeInTheDocument());
+
+    const salesRecordSection = screen.getByRole("heading", { name: "販売記録" }).parentElement;
+    expect(salesRecordSection).toHaveTextContent("販売記録はまだありません。下のフォームかCSVで登録すると、ここに表示されます");
+    expect(salesRecordSection?.querySelector("table")).not.toBeInTheDocument();
+  });
+
   it("clears tier dates when changing the ticket type", async () => {
     const fetchMock = vi.fn((input: RequestInfo | URL) => Promise.resolve(Response.json(String(input).includes("area-visitor-forecast") ? areaEmpty : String(input).includes("market-ticket-price") ? emptyMarket : { records: [
       { id: "season-a", facilityId: "facility-a", ticketType: "season_pass", season: "2026-27", tierName: "A", saleDate: "2026-10-01", priceYen: 100, perks: "", ticketCount: 2, quantityLimit: 10, createdAt: "2026-10-01T00:00:00Z" },

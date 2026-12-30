@@ -28,7 +28,18 @@ const createForecast = (
 describe("SavedForecastsSection", () => {
   afterEach(cleanup);
 
-  it("separates Hakuba and Gunma saved forecasts under their area headings", () => {
+  it.each([
+    {
+      name: "canonical area keys",
+      hakubaArea: "hakuba_four_facilities",
+      gunmaArea: "gunma_four_districts",
+    },
+    {
+      name: "public-data area labels",
+      hakubaArea: "白馬エリア 4施設合計",
+      gunmaArea: "群馬県 4地区合計",
+    },
+  ])("separates Hakuba and Gunma saved forecasts under their area headings ($name)", ({ hakubaArea, gunmaArea }) => {
     const hakubaForecast = 1234;
     const hakubaActual = 1200;
     const gunmaForecast = 5678;
@@ -39,7 +50,7 @@ describe("SavedForecastsSection", () => {
           createForecast([
             {
               key: "hakuba-four-facilities-2026-27",
-              area: "hakuba_four_facilities",
+              area: hakubaArea,
               period: "2026-27",
               unit: "visitors_per_day",
               forecast: hakubaForecast,
@@ -48,7 +59,7 @@ describe("SavedForecastsSection", () => {
             },
             {
               key: "gunma-four-districts-2026-27",
-              area: "gunma_four_districts",
+              area: gunmaArea,
               period: "2026-27",
               unit: "thousand_visitors_per_month",
               forecast: gunmaForecast,
