@@ -10,11 +10,11 @@ import { canReadScreen } from "../home/domain/screen-access";
 export default function AdvanceTicketLeadTimeScreen({
   facilityId,
   periodDays,
-  facilities = [], facilitiesLoaded = false, onOpen, onExampleQuestionsChange, role,
+  facilities = [], facilitiesLoaded = false, onOpen, onExampleQuestionsChange, role, registrationGuidanceReleased = false,
 }: {
   facilityId: string;
   periodDays: number;
-  facilities?: WebFacility[]; facilitiesLoaded?: boolean; onOpen?: (screen: import("../home/domain/screens").ScreenKey) => void; onExampleQuestionsChange?: (questions: readonly string[]) => void; role?: Role;
+  facilities?: WebFacility[]; facilitiesLoaded?: boolean; onOpen?: (screen: import("../home/domain/screens").ScreenKey) => void; onExampleQuestionsChange?: (questions: readonly string[]) => void; role?: Role; registrationGuidanceReleased?: boolean;
 }) {
   const [records, setRecords] = useState<
     NonNullable<Parameters<typeof buildAdvanceTicketLeadTimeData>[2]>
@@ -52,13 +52,13 @@ export default function AdvanceTicketLeadTimeScreen({
     [facilityId, periodDays, records],
   );
   const examples = useMemo(() => {
-    if (records.length === 0 || loadStatus !== "loaded" || loadedFacilityId !== facilityId) return [];
+    if (!registrationGuidanceReleased || records.length === 0 || loadStatus !== "loaded" || loadedFacilityId !== facilityId) return [];
     return buildAdvanceTicketLeadTimeExamples(data);
-  }, [data, facilityId, loadStatus, loadedFacilityId, records.length]);
+  }, [data, facilityId, loadStatus, loadedFacilityId, records.length, registrationGuidanceReleased]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   const emptyFacilities = facilitiesLoaded && facilities.length === 0;
   const actionTarget = emptyFacilities ? "facility-registration" : "advance-ticket-input";
   const action = canReadScreen({ role, releasedScreens: undefined, key: actionTarget }) ? { label: emptyFacilities ? "施設の登録" : "前売り券の入力", onClick: () => onOpen?.(actionTarget) } : null;
-  const guidance = facilitiesLoaded && (emptyFacilities || (facilityId !== "" && loadedFacilityId === facilityId && loadStatus === "loaded" && records.length === 0)) ? { message: emptyFacilities ? "施設と前売り券の販売を登録すると、利用日の何日前に売れたかを表示できます。" : "前売り券の販売を入力すると、利用日の何日前に売れたかを表示できます。", action } : null;
+  const guidance = registrationGuidanceReleased && facilitiesLoaded && (emptyFacilities || (facilityId !== "" && loadedFacilityId === facilityId && loadStatus === "loaded" && records.length === 0)) ? { message: emptyFacilities ? "施設と前売り券の販売を登録すると、利用日の何日前に売れたかを表示できます。" : "前売り券の販売を入力すると、利用日の何日前に売れたかを表示できます。", action } : null;
   return <AdvanceTicketLeadTimeView data={data} guidance={guidance} />;
 }

@@ -8,6 +8,34 @@ afterEach(() => {
 });
 
 describe("useFacilityRegistration CSV import", () => {
+  it("notifies the facility list for every successful imported facility only", async () => {
+    const onRegistered = vi.fn();
+    const fetchMock = vi.fn(async (_input: string, init: { body: string }) => {
+      const body = JSON.parse(init.body) as { name: string };
+      if (body.name === "Broken") return new Response(JSON.stringify({ messages: ["登録できません"] }), { status: 422 });
+      return new Response(JSON.stringify({ facility: { id: body.name.toLowerCase(), name: body.name } }), { status: 201 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { result } = renderHook(() => useFacilityRegistration(onRegistered));
+    await act(() => result.current.importCsv([
+      "name,type,regionCode",
+      "North,ski_resort,hakuba",
+      "Broken,other,200000",
+      "South,other,200001",
+    ].join("\n")));
+
+    expect(onRegistered.mock.calls).toEqual([
+      [{ id: "north", name: "North" }],
+      [{ id: "south", name: "South" }],
+    ]);
+    expect(result.current.csvResults).toEqual([
+      { name: "North", ok: true, message: "登録しました" },
+      { name: "Broken", ok: false, message: expect.any(String) },
+      { name: "South", ok: true, message: "登録しました" },
+    ]);
+  });
+
   it.each([
     {
       name: "a header that does not start with name,type",

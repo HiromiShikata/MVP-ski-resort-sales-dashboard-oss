@@ -57,13 +57,14 @@ describe("auth api contract", () => {
 
   it("POST /api/auth/login returns the documented status and body for each outcome", async () => {
     const store = await buildStore();
+    const screenReleases = { registrationGuidanceReleased: true } as Parameters<typeof handleApiRequest>[6];
     const cases = [
       { name: "missing password", body: { loginId: "demo" }, status: 400, json: { error: "invalid_request" } },
       { name: "wrong password", body: { loginId: "demo", password: "bad" }, status: 401, json: { error: "invalid_credentials" } },
-      { name: "correct credentials", body: { loginId: "demo", password: "pw-1" }, status: 200, json: { user: { ...DEMO_USER, releasedScreens: [] } } },
+      { name: "correct credentials", body: { loginId: "demo", password: "pw-1" }, status: 200, json: { user: { ...DEMO_USER, releasedScreens: [], registrationGuidanceReleased: true } } },
     ];
     for (const testCase of cases) {
-      const response = await handleApiRequest(jsonRequest("POST", "/api/auth/login", testCase.body), "/api/auth/login", store, NOW_MS);
+      const response = await handleApiRequest(jsonRequest("POST", "/api/auth/login", testCase.body), "/api/auth/login", store, NOW_MS, undefined, "", screenReleases);
       expect(response.status, testCase.name).toBe(testCase.status);
       expect(response.headers.get("Content-Type"), testCase.name).toBe("application/json; charset=utf-8");
       expect(await response.json(), testCase.name).toEqual(testCase.json);
@@ -78,16 +79,27 @@ describe("auth api contract", () => {
     );
   });
 
+  it.each([
+    { name: "off by default", screenReleases: {} as Parameters<typeof handleApiRequest>[6], expected: false },
+    { name: "on", screenReleases: { registrationGuidanceReleased: true } as Parameters<typeof handleApiRequest>[6], expected: true },
+  ])("POST /api/auth/login delivers registrationGuidanceReleased=$expected ($name)", async ({ screenReleases, expected }) => {
+    const response = await handleApiRequest(jsonRequest("POST", "/api/auth/login", { loginId: "demo", password: "pw-1" }), "/api/auth/login", await buildStore(), NOW_MS, undefined, "", screenReleases);
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as { user: { registrationGuidanceReleased: boolean } };
+    expect(body.user.registrationGuidanceReleased).toBe(expected);
+  });
+
   it("GET /api/auth/session returns 401 without a cookie and 200 with the user for a valid session", async () => {
     const store = await buildStore();
+    const screenReleases = { registrationGuidanceReleased: true } as Parameters<typeof handleApiRequest>[6];
     const anonymous = await handleApiRequest(jsonRequest("GET", "/api/auth/session", undefined), "/api/auth/session", store, NOW_MS);
     expect(anonymous.status).toBe(401);
     expect(await anonymous.json()).toEqual({ error: "unauthenticated" });
 
-    const login = await handleApiRequest(jsonRequest("POST", "/api/auth/login", { loginId: "demo", password: "pw-1" }), "/api/auth/login", store, NOW_MS);
-    const session = await handleApiRequest(jsonRequest("GET", "/api/auth/session", undefined, tokenFrom(login)), "/api/auth/session", store, NOW_MS);
+    const login = await handleApiRequest(jsonRequest("POST", "/api/auth/login", { loginId: "demo", password: "pw-1" }), "/api/auth/login", store, NOW_MS, undefined, "", screenReleases);
+    const session = await handleApiRequest(jsonRequest("GET", "/api/auth/session", undefined, tokenFrom(login)), "/api/auth/session", store, NOW_MS, undefined, "", screenReleases);
     expect(session.status).toBe(200);
-    expect(await session.json()).toEqual({ user: { ...DEMO_USER, releasedScreens: [] } });
+    expect(await session.json()).toEqual({ user: { ...DEMO_USER, releasedScreens: [], registrationGuidanceReleased: true } });
   });
 
   it("GET /api/auth/session returns 401 for a token whose session has expired", async () => {

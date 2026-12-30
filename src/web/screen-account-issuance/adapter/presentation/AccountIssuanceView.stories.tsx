@@ -12,11 +12,21 @@ export const Empty: StoryObj<typeof meta> = {
     facilities: [],
     loading: false,
     error: null,
-    issued: null,
+    issued: [],
     csvResults: [],
     issue: async () => false,
     importCsv: async () => undefined,
     clearIssued: () => undefined,
+  },
+};
+export const IssuedAccounts: StoryObj<typeof meta> = {
+  args: {
+    ...Empty.args,
+    issued: [
+      { loginId: "alpine-user-01", initialPassword: "Pine!4172" },
+      { loginId: "alpine-user-02", initialPassword: "Snow!5836" },
+      { loginId: "alpine-user-03", initialPassword: "Peak!6294" },
+    ],
   },
 };
 export const Loaded: StoryObj<typeof meta> = {

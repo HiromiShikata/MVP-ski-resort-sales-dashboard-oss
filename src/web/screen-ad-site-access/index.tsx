@@ -22,11 +22,11 @@ import { canReadScreen } from "../home/domain/screen-access";
 export default function AdSiteAccessScreen({
   facilityId,
   periodDays,
-  facilities = [], facilitiesLoaded = false, onOpen, onExampleQuestionsChange, role,
+  facilities = [], facilitiesLoaded = false, onOpen, onExampleQuestionsChange, role, registrationGuidanceReleased = false,
 }: {
   facilityId: string;
   periodDays: number;
-  facilities?: WebFacility[]; facilitiesLoaded?: boolean; onOpen?: (screen: import("../home/domain/screens").ScreenKey) => void; onExampleQuestionsChange?: (questions: readonly string[]) => void; role?: Role;
+  facilities?: WebFacility[]; facilitiesLoaded?: boolean; onOpen?: (screen: import("../home/domain/screens").ScreenKey) => void; onExampleQuestionsChange?: (questions: readonly string[]) => void; role?: Role; registrationGuidanceReleased?: boolean;
 }) {
   const [channelFilter, setChannelFilter] = useState<ChannelFilter>("all");
   const { records: salesRecords, loadedFacilityId: salesLoadedFacilityId, isLoading: salesLoading, loadError: salesLoadError } = useSalesRecordList(facilityId);
@@ -131,9 +131,9 @@ export default function AdSiteAccessScreen({
   const sessionsLabel = channelFilter === "all" ? "サイト訪問（全体）" : `サイト訪問（${selectedName}経由）`;
   const salesLabel = channelFilter === "all" ? "前売り購入（全体）" : `前売り購入（${selectedName}経由）`;
   const examples = useMemo(() => {
-    if (loadStatus !== "loaded" || loadedFacilityId !== facilityId || salesLoadedFacilityId !== facilityId || salesLoading || salesLoadError !== null || (adRecords.length === 0 && advanceTickets.length === 0)) return [];
+    if (!registrationGuidanceReleased || loadStatus !== "loaded" || loadedFacilityId !== facilityId || salesLoadedFacilityId !== facilityId || salesLoading || salesLoadError !== null || (adRecords.length === 0 && advanceTickets.length === 0)) return [];
     return buildAdSiteAccessExamples(rows);
-  }, [adRecords.length, advanceTickets.length, facilityId, loadedFacilityId, loadStatus, rows, salesLoadError, salesLoadedFacilityId, salesLoading]);
+  }, [adRecords.length, advanceTickets.length, facilityId, loadedFacilityId, loadStatus, registrationGuidanceReleased, rows, salesLoadError, salesLoadedFacilityId, salesLoading]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   return (
     <AdSiteAccessView
@@ -146,7 +146,7 @@ export default function AdSiteAccessScreen({
       sessionsLabel={sessionsLabel}
       totalSpend={totalSpend}
       visibleChannels={visibleChannels}
-      guidance={facilitiesLoaded && (facilities.length === 0 || (facilityId !== "" && loadedFacilityId === facilityId && loadStatus === "loaded" && salesLoadedFacilityId === facilityId && !salesLoading && salesLoadError === null && adRecords.length === 0 && advanceTickets.length === 0)) ? { message: facilities.length === 0 ? "施設と広告・サイトアクセスを登録すると、広告費・サイト訪問・前売り購入の推移を表示できます。" : "広告・サイトアクセスを入力すると、広告費・サイト訪問・前売り購入の推移を表示できます。", action: canReadScreen({ role, releasedScreens: undefined, key: facilities.length === 0 ? "facility-registration" : "ad-site-access-input" }) ? { label: facilities.length === 0 ? "施設の登録" : "広告・サイトアクセスの入力", onClick: () => onOpen?.(facilities.length === 0 ? "facility-registration" : "ad-site-access-input") } : null } : null}
+      guidance={registrationGuidanceReleased && facilitiesLoaded && (facilities.length === 0 || (facilityId !== "" && loadedFacilityId === facilityId && loadStatus === "loaded" && salesLoadedFacilityId === facilityId && !salesLoading && salesLoadError === null && adRecords.length === 0 && advanceTickets.length === 0)) ? { message: facilities.length === 0 ? "施設と広告・サイトアクセスを登録すると、広告費・サイト訪問・前売り購入の推移を表示できます。" : "広告・サイトアクセスを入力すると、広告費・サイト訪問・前売り購入の推移を表示できます。", action: canReadScreen({ role, releasedScreens: undefined, key: facilities.length === 0 ? "facility-registration" : "ad-site-access-input" }) ? { label: facilities.length === 0 ? "施設の登録" : "広告・サイトアクセスの入力", onClick: () => onOpen?.(facilities.length === 0 ? "facility-registration" : "ad-site-access-input") } : null } : null}
     />
   );
 }

@@ -8,6 +8,7 @@ PROTOTYPE_ENABLED = "true"
 # Per-screen release switches. "false" keeps the menu item, the screen and its API values off.
 SEASON_PASS_SALES_PLAN_RELEASED = "true"
 AREA_VISITOR_FORECAST_RELEASED = "true"
+REGISTRATION_GUIDANCE_RELEASED = "false"
 
 [ai]
 binding = "AI"

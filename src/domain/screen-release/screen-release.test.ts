@@ -18,6 +18,7 @@ describe("screen release switches", () => {
     const cases: { variables: Parameters<typeof readScreenReleaseSettings>[0]; settings: ScreenReleaseSettings }[] = [
       { variables: {}, settings: screensNotReleased },
       { variables: { SEASON_PASS_SALES_PLAN_RELEASED: "false", AREA_VISITOR_FORECAST_RELEASED: "false" }, settings: screensNotReleased },
+      { variables: { AREA_VISITOR_FORECAST_RELEASED: "false", REGISTRATION_GUIDANCE_RELEASED: "true" } as Parameters<typeof readScreenReleaseSettings>[0], settings: { ...screensNotReleased, registrationGuidanceReleased: true } },
       { variables: { SEASON_PASS_SALES_PLAN_RELEASED: "TRUE" }, settings: screensNotReleased },
       { variables: { SEASON_PASS_SALES_PLAN_RELEASED: "true" }, settings: { "season-pass-sales-plan": true, "area-visitor-forecast": false } },
       { variables: { AREA_VISITOR_FORECAST_RELEASED: "true" }, settings: { "season-pass-sales-plan": false, "area-visitor-forecast": true } },

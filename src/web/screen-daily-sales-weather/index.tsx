@@ -20,12 +20,12 @@ export default function DailySalesWeatherScreen({
   facilityId,
   periodDays,
   facilities,
-  facilitiesLoaded = false, onOpen, onExampleQuestionsChange, role,
+  facilitiesLoaded = false, onOpen, onExampleQuestionsChange, role, registrationGuidanceReleased = false,
 }: {
   facilityId: string;
   periodDays: number;
   facilities?: readonly WebFacility[];
-  facilitiesLoaded?: boolean; onOpen?: (screen: import("../home/domain/screens").ScreenKey) => void; onExampleQuestionsChange?: (questions: readonly string[]) => void; role?: Role;
+  facilitiesLoaded?: boolean; onOpen?: (screen: import("../home/domain/screens").ScreenKey) => void; onExampleQuestionsChange?: (questions: readonly string[]) => void; role?: Role; registrationGuidanceReleased?: boolean;
 }) {
   const [granularity, setGranularity] = useState<Granularity>("daily");
   const { records, isLoading: salesLoading, loadError: salesLoadError, loadedFacilityId: salesLoadedFacilityId } = useSalesRecordList(facilityId);
@@ -60,9 +60,9 @@ export default function DailySalesWeatherScreen({
   const summary = useMemo(() => summarizeSales(dailyRows), [dailyRows]);
   const facilityName = facilities?.find((facility) => facility.id === facilityId)?.name ?? "";
   const examples = useMemo(() => {
-    if (summary.totalTenThousandYen === null || salesLoadedFacilityId !== facilityId || salesLoading || salesLoadError !== null) return [];
+    if (!registrationGuidanceReleased || summary.totalTenThousandYen === null || salesLoadedFacilityId !== facilityId || salesLoading || salesLoadError !== null) return [];
     return buildDailySalesWeatherExamples(summary, dailyRows);
-  }, [dailyRows, facilityId, salesLoadError, salesLoadedFacilityId, salesLoading, summary]);
+  }, [dailyRows, facilityId, registrationGuidanceReleased, salesLoadError, salesLoadedFacilityId, salesLoading, summary]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   const emptyFacilities = facilitiesLoaded && (facilities?.length ?? 0) === 0;
   const actionTarget = emptyFacilities ? "facility-registration" : "sales-registration";
@@ -90,7 +90,7 @@ export default function DailySalesWeatherScreen({
       dailyRows={dailyRows}
       chartRows={chartRows}
       summary={summary}
-      guidance={facilitiesLoaded && !salesLoading && salesLoadError === null && (!facilityId || currentWeather?.status === "loaded") && (emptyFacilities || (salesLoadedFacilityId === facilityId && records.length === 0)) ? { message: emptyFacilities ? "施設と売上を登録すると、日別・週別の売上と天気の関係を表示できます。" : "売上を登録すると、日別・週別の売上と天気の関係を表示できます。", action } : null}
+      guidance={registrationGuidanceReleased && facilitiesLoaded && !salesLoading && salesLoadError === null && (!facilityId || currentWeather?.status === "loaded") && (emptyFacilities || (salesLoadedFacilityId === facilityId && records.length === 0)) ? { message: emptyFacilities ? "施設と売上を登録すると、日別・週別の売上と天気の関係を表示できます。" : "売上を登録すると、日別・週別の売上と天気の関係を表示できます。", action } : null}
     />
   );
 }

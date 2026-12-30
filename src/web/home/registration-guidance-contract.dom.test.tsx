@@ -80,10 +80,12 @@ const weatherResponse = {
   ],
 };
 
-function renderHome(screenKey: string, role: Role | undefined = owner, facilityId: string | null = facility.id) {
+type RegistrationGuidanceUser = { id: string; loginId: string; displayName: string; role?: Role; registrationGuidanceReleased: boolean };
+
+function renderHome(screenKey: string, role: Role | undefined = owner, facilityId: string | null = facility.id, registrationGuidanceReleased = true) {
   const query = facilityId === null ? "" : `?facility=${encodeURIComponent(facilityId)}`;
   window.history.replaceState({}, "", `${APP_BASE_PATH}/${screenKey}${query}`);
-  return render(<HomePage user={{ id: "user-1", loginId: "login-1", displayName: "利用者", role }} onLoggedOut={() => undefined} />);
+  return render(<HomePage user={{ id: "user-1", loginId: "login-1", displayName: "利用者", role, registrationGuidanceReleased } as RegistrationGuidanceUser} onLoggedOut={() => undefined} />);
 }
 
 function stubApi(options: {
@@ -240,6 +242,15 @@ describe("registration guidance through HomePage", () => {
     await waitFor(() => expect(screen.getAllByRole("heading", { name: target }).length).toBeGreaterThan(0));
   });
 
+  it.each(guidanceCases)("hides registration guidance when the release switch is off on $screen", async ({ screen: screenKey, message }) => {
+    stubApi({ facilities: [], sales: [], tickets: [], ads: [] });
+    renderHome(screenKey, owner, null, false);
+    await waitFor(() => expect(screen.getByRole("button", { name: screenLabel(screenKey) }).getAttribute("aria-current")).toBe("page"));
+    await flushAsyncEffects();
+    expect(within(mainContent()).queryByText(message)).toBeNull();
+    expect(within(mainContent()).queryByRole("button", { name: "施設の登録" })).toBeNull();
+  });
+
   it.each(guidanceCases)("keeps first-visit empty guidance after settling for $screen", async ({ screen: screenKey, message, action }) => {
     const fetchMock = stubApi({ facilities: [], sales: [] });
     renderHome(screenKey, owner, null);
@@ -347,7 +358,7 @@ describe("registration guidance through HomePage", () => {
     const switchedFetchMock = stubApi({ facilities: [firstFacility, secondFacility], pending: ["sales-records"] });
     window.history.replaceState({}, "", `${APP_BASE_PATH}/facility-comparison?facility=${secondFacility.id}`);
     window.dispatchEvent(new PopStateEvent("popstate"));
-    view.rerender(<HomePage user={{ id: "user-1", loginId: "login-1", displayName: "利用者", role: owner }} onLoggedOut={() => undefined} />);
+    view.rerender(<HomePage user={{ id: "user-1", loginId: "login-1", displayName: "利用者", role: owner, registrationGuidanceReleased: true } as RegistrationGuidanceUser} onLoggedOut={() => undefined} />);
 
     await waitFor(() => expect(switchedFetchMock.mock.calls.some(([url]) => String(url).includes("/api/sales-records"))).toBe(true));
     await waitFor(() => expect(exampleButtons(panel)).toHaveLength(0));
@@ -383,6 +394,13 @@ describe("AI question examples from screen values", () => {
       const payload = JSON.parse(String(requests.at(-1)?.body)) as { screenContext: string };
       for (const value of answeringValues) expect(payload.screenContext).toContain(value);
     }
+  });
+
+  it.each(["facility-comparison", "daily-sales-weather", "advance-ticket-lead-time", "ad-site-access"])("matches the base branch by offering no examples when registration guidance is off on %s", async (screenKey) => {
+    stubApi({});
+    renderHome(screenKey, owner, facility.id, false);
+    const panel = screen.getByRole("complementary", { name: "AI に質問" });
+    await waitFor(() => expect(exampleButtons(panel)).toHaveLength(0));
   });
 
   it("publishes no examples for the four empty screens", async () => {
@@ -466,7 +484,7 @@ describe("AI question examples from screen values", () => {
 
     stubApi({ facilities: [firstFacility, secondFacility], pending: [screenKey === "advance-ticket-lead-time" ? "advance-tickets" : "ad-site-access"] });
     window.history.replaceState({}, "", `${APP_BASE_PATH}/${screenKey}?facility=${secondFacility.id}`);
-    view.rerender(<HomePage user={{ id: "user-1", loginId: "login-1", displayName: "利用者", role: owner }} onLoggedOut={() => undefined} />);
+    view.rerender(<HomePage user={{ id: "user-1", loginId: "login-1", displayName: "利用者", role: owner, registrationGuidanceReleased: true } as RegistrationGuidanceUser} onLoggedOut={() => undefined} />);
 
     await waitFor(() => expect(within(mainContent()).queryByText(guidanceCases.find((testCase) => testCase.screen === screenKey)?.message ?? "")).toBeNull());
   });

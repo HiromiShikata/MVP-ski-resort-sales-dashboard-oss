@@ -83,10 +83,15 @@ export function useFacilityRegistration(
           jmaAreaCode: row.jmaAreaCode,
         }),
       });
+      const body = (await response.json().catch(() => null)) as {
+        facility?: WebFacility;
+      } | null;
+      const ok = response.ok;
+      if (ok && body?.facility !== undefined) onRegistered(body.facility);
       results.push({
         name: row.name,
-        ok: response.ok,
-        message: response.ok ? "登録しました" : "登録できませんでした",
+        ok,
+        message: ok ? "登録しました" : "登録できませんでした",
       });
     }
     setCsvResults(results);
