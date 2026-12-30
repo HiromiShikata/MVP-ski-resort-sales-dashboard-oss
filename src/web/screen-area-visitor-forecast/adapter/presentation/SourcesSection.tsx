@@ -9,7 +9,6 @@ type Source = {
 };
 
 const checkedOn = "2026-12-29";
-const unknownCheckedAt = "不明（データに記録なし）";
 const withheldName = "資料の名前は出していません";
 
 export function SourcesSection({ data }: { data: AreaVisitorForecast }) {
@@ -21,7 +20,7 @@ export function SourcesSection({ data }: { data: AreaVisitorForecast }) {
       figures: "来場者数の実績、過去シーズンの当てはめ",
       kind: `運営会社が 2016 年 12 月から公表している月次の来場者数報告（${withheldName}）`,
       period: historyPeriod,
-      checkedAt: unknownCheckedAt,
+      checkedAt: "2026-12-30（原本と照合）",
       links: [],
     },
     {
@@ -59,7 +58,7 @@ export function SourcesSection({ data }: { data: AreaVisitorForecast }) {
       figures: "売上確認の前年比",
       kind: `有価証券報告書に載る 3 社の売上の合計（${withheldName}）`,
       period: "2022 年 7 月期〜2026 年 7 月期（決算年度）",
-      checkedAt: unknownCheckedAt,
+      checkedAt: "2026-12-20（原本と照合）",
       links: [],
     },
   ];

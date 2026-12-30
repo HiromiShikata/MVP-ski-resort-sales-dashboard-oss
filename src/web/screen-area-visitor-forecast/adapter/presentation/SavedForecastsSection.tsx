@@ -1,4 +1,5 @@
 import type { AreaVisitorForecast } from "../../../../domain/area-visitor-forecast/area-visitor-forecast";
+import { formatSavedAtJapanTime } from "./format-saved-at-japan-time";
 
 const areaLabels: Record<string, string> = {
   hakuba_four_facilities: "白馬エリア 4施設合計",
@@ -39,7 +40,7 @@ export function SavedForecastsSection({ data }: { data: AreaVisitorForecast }) {
                 <td className="p-2">{row.period}</td>
                 <td className="p-2">{unitText[row.unit] ?? ""}</td>
                 <td className="p-2">{row.forecast.toLocaleString("ja-JP")}</td>
-                <td className="p-2">{row.savedAt}</td>
+                <td className="p-2">{formatSavedAtJapanTime(row.savedAt)}</td>
                 <td className="p-2">
                   {row.actual === null
                     ? ""
