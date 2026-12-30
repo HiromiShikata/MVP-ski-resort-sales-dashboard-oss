@@ -27,6 +27,7 @@ import {
   WeatherIcon,
   weatherLabel,
 } from "./weather-presentation";
+import { RegistrationGuidance } from "../../../components/registration-guidance/RegistrationGuidance";
 
 type Granularity = "daily" | "weekly";
 
@@ -100,6 +101,9 @@ type DailySalesWeatherViewProps = {
   dailyRows: SalesWeatherRow[];
   chartRows: SalesWeatherRow[];
   summary: SalesSummary;
+  registrationAction?: { label: string; onClick: () => void } | null;
+  isLoading?: boolean;
+  hasLoadError?: boolean;
 };
 
 export function DailySalesWeatherView({
@@ -111,6 +115,9 @@ export function DailySalesWeatherView({
   dailyRows,
   chartRows,
   summary,
+  registrationAction = null,
+  isLoading = false,
+  hasLoadError = false,
 }: DailySalesWeatherViewProps) {
   const rowsByKey = new Map(chartRows.map((row) => [row.key, row]));
   const bestChartKey =
@@ -171,6 +178,12 @@ export function DailySalesWeatherView({
         </div>
       </CardHeader>
       <CardContent>
+        {summary.totalTenThousandYen === null && !isLoading && !hasLoadError ? (
+          <RegistrationGuidance
+            message="売上を登録すると、日別・週別の売上と天気を表示できます。"
+            action={registrationAction}
+          />
+        ) : null}
         <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <KpiCard
             label="期間の売上合計"

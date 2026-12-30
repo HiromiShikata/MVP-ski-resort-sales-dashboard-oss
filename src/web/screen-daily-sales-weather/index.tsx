@@ -17,14 +17,16 @@ export default function DailySalesWeatherScreen({
   facilityId,
   periodDays,
   facilities,
+  registrationAction = null,
 }: {
   facilityId: string;
   periodDays: number;
   facilities?: readonly WebFacility[];
+  registrationAction?: { label: string; onClick: () => void } | null;
 }) {
   const [granularity, setGranularity] = useState<Granularity>("daily");
   const weatherState = useDailySalesWeather(facilityId, periodDays);
-  const { records } = useSalesRecordList(facilityId);
+  const { records, isLoading: salesLoading, loadError: salesLoadError } = useSalesRecordList(facilityId);
   const currentWeather =
     weatherState?.facilityId === facilityId &&
     weatherState.periodDays === periodDays
@@ -77,6 +79,9 @@ export default function DailySalesWeatherScreen({
       dailyRows={dailyRows}
       chartRows={chartRows}
       summary={summary}
+      registrationAction={registrationAction}
+      isLoading={salesLoading || currentWeather === null}
+      hasLoadError={salesLoadError !== null || currentWeather?.status === "failed"}
     />
   );
 }

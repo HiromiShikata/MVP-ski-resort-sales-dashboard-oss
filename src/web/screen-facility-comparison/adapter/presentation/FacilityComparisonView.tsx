@@ -2,6 +2,7 @@ import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, ReferenceLine, R
 import type { ReactNode } from "react";
 import { Card } from "../../../components/ui/card";
 import { cn } from "../../../lib/utils";
+import { RegistrationGuidance } from "../../../components/registration-guidance/RegistrationGuidance";
 import {
   salesCategories,
   type FacilityComparison,
@@ -180,10 +181,17 @@ function FacilityComparisonSalesCategoryChart({ comparison }: { comparison: Faci
   );
 }
 
-export function FacilityComparisonView({ comparison }: { comparison: FacilityComparison }) {
+export function FacilityComparisonView({ comparison, registrationAction = null }: { comparison: FacilityComparison; registrationAction?: { label: string; onClick: () => void } | null }) {
   const { summary } = comparison;
   return (
     <section className="flex flex-col gap-5 text-[#1B2A41]" aria-label="施設の比較">
+      <h1 className="font-serif text-xl font-semibold">施設の比較</h1>
+      {comparison.rows.length === 0 ? (
+        <RegistrationGuidance
+          message="施設を登録すると、施設別の売上や前年比を比較できます。"
+          action={registrationAction}
+        />
+      ) : null}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <FacilityComparisonKpiCard label={`直近${comparison.periodDays}日 売上 合計`}>
           {summary.salesManYen === null ? "—" : <>{integerFormatter.format(summary.salesManYen)} <span className="text-sm">万円</span></>}

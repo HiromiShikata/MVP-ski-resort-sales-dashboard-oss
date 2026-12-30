@@ -18,9 +18,11 @@ import {
 export default function AdSiteAccessScreen({
   facilityId,
   periodDays,
+  registrationAction = null,
 }: {
   facilityId: string;
   periodDays: number;
+  registrationAction?: { label: string; onClick: () => void } | null;
 }) {
   const [channelFilter, setChannelFilter] = useState<ChannelFilter>("all");
   const { records: salesRecords } = useSalesRecordList(facilityId);
@@ -28,12 +30,15 @@ export default function AdSiteAccessScreen({
   const [advanceTickets, setAdvanceTickets] = useState<
     RegisteredAdvanceTicket[]
   >([]);
+  const [loadStatus, setLoadStatus] = useState<"loading" | "loaded" | "failed">("loading");
   useEffect(() => {
     if (!facilityId) {
       setAdRecords([]);
       setAdvanceTickets([]);
+      setLoadStatus("loaded");
       return;
     }
+    setLoadStatus("loading");
     const load = async () => {
       const [adResponse, ticketResponse] = await Promise.all([
         fetch(
@@ -53,10 +58,12 @@ export default function AdSiteAccessScreen({
       };
       setAdRecords(adBody.records ?? []);
       setAdvanceTickets(ticketBody.records ?? []);
+      setLoadStatus("loaded");
     };
     void load().catch(() => {
       setAdRecords([]);
       setAdvanceTickets([]);
+      setLoadStatus("failed");
     });
   }, [facilityId]);
   const weeks = useMemo(
@@ -126,6 +133,10 @@ export default function AdSiteAccessScreen({
       }
       totalSpend={totalSpend}
       visibleChannels={visibleChannels}
+      registrationAction={registrationAction}
+      isLoading={loadStatus === "loading"}
+      hasLoadError={loadStatus === "failed"}
+      hasRegisteredData={adRecords.length > 0 || advanceTickets.length > 0 || salesRecords.length > 0}
     />
   );
 }

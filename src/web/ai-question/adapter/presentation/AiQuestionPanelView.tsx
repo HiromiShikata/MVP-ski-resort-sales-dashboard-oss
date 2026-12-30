@@ -18,6 +18,7 @@ export function AiQuestionPanelView({
   onClose,
   onSubmit,
   areas = [],
+  examples,
 }: {
   open: boolean;
   state: AiQuestionPanelState;
@@ -25,7 +26,9 @@ export function AiQuestionPanelView({
   onClose: () => void;
   onSubmit: (question: string, areas: readonly Area[]) => void;
   areas?: readonly Area[];
+  examples?: readonly string[];
 }) {
+  const visibleExamples = examples ?? aiQuestionExamples;
   if (!open) {
     return (
       <button
@@ -58,7 +61,7 @@ export function AiQuestionPanelView({
         </button>
       </div>
       <ul className="flex flex-wrap gap-2 px-5 pt-4">
-        {aiQuestionExamples.map((example) => (
+        {visibleExamples.map((example) => (
           <li key={example}>
             <button
               type="button"

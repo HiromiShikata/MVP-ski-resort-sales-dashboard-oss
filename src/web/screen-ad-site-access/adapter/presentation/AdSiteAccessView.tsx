@@ -22,6 +22,7 @@ import {
   type ChannelFilter,
   type ChannelRow,
 } from "../../domain/ad-site-access-data";
+import { RegistrationGuidance } from "../../../components/registration-guidance/RegistrationGuidance";
 
 const channelColors: Record<AdChannelId, string> = {
   google: "#2F5E9E",
@@ -80,6 +81,10 @@ type AdSiteAccessViewProps = {
   sessionsLabel: string;
   totalSpend: number | null;
   visibleChannels: readonly { id: AdChannelId; name: string }[];
+  registrationAction?: { label: string; onClick: () => void } | null;
+  isLoading?: boolean;
+  hasLoadError?: boolean;
+  hasRegisteredData?: boolean;
 };
 
 export function AdSiteAccessView({
@@ -92,6 +97,10 @@ export function AdSiteAccessView({
   sessionsLabel,
   totalSpend,
   visibleChannels,
+  registrationAction = null,
+  isLoading = false,
+  hasLoadError = false,
+  hasRegisteredData = chartData.length > 0,
 }: AdSiteAccessViewProps) {
   return (
     <div className="flex min-w-0 flex-col gap-5 text-[#1B2A41]">
@@ -124,6 +133,12 @@ export function AdSiteAccessView({
           })}
         </div>
       </div>
+      {!hasRegisteredData && !isLoading && !hasLoadError ? (
+        <RegistrationGuidance
+          message="広告・サイトアクセスを入力すると、広告費・サイト訪問・前売り購入を表示できます。"
+          action={registrationAction}
+        />
+      ) : null}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {principles.map((principle) => (
