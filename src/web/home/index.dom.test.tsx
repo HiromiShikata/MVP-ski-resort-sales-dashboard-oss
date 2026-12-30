@@ -47,10 +47,12 @@ function renderHome(role: Role | undefined, path = `${APP_BASE_PATH}/`) {
 }
 
 beforeEach(() => {
+  window.history.replaceState({}, "", `${APP_BASE_PATH}/`);
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal(
     "fetch",
-    vi.fn((url: string) => {
+    vi.fn((input) => {
+      const url = String(input);
       if (url.includes("/api/facilities")) return Promise.resolve(new Response(JSON.stringify({ facilities: [] })));
       if (url.includes("/api/tenants")) return Promise.resolve(new Response(JSON.stringify({ tenants: [] })));
       if (url.includes("/api/accounts")) return Promise.resolve(new Response(JSON.stringify({ accounts: [] })));
@@ -115,7 +117,8 @@ describe("HomePage landing screen", () => {
     { name: "role has no permission", role: { ...roles.empty, permissions: [{ area: "facility-comparison" as const, operation: "read" as const }] }, releasedScreens },
   ])("does not request sales registration status when $name", ({ role, releasedScreens: userReleasedScreens }) => {
     const fetchMock = vi.mocked(fetch);
-    fetchMock.mockImplementation((url: string) => {
+    fetchMock.mockImplementation((input) => {
+      const url = String(input);
       if (url.includes("/api/facilities")) return Promise.resolve(new Response(JSON.stringify({ facilities: [] })));
       return Promise.resolve(new Response(JSON.stringify({ registered: false })));
     });
@@ -129,7 +132,8 @@ describe("HomePage landing screen", () => {
     const fetchMock = vi.mocked(fetch);
     let resolveStatus!: (response: Response) => void;
     const statusResponse = new Promise<Response>((resolve) => { resolveStatus = resolve; });
-    fetchMock.mockImplementation((url: string) => {
+    fetchMock.mockImplementation((input) => {
+      const url = String(input);
       if (url.includes("/api/facilities")) return Promise.resolve(new Response(JSON.stringify({ facilities: [] })));
       if (url.includes("/api/sales-registration-status")) return statusResponse;
       return Promise.resolve(new Response(JSON.stringify({}), { status: 404 }));
@@ -145,7 +149,8 @@ describe("HomePage landing screen", () => {
 
   it("shows a status read failure and lands on facility comparison", async () => {
     const fetchMock = vi.mocked(fetch);
-    fetchMock.mockImplementation((url: string) => {
+    fetchMock.mockImplementation((input) => {
+      const url = String(input);
       if (url.includes("/api/facilities")) return Promise.resolve(new Response(JSON.stringify({ facilities: [] })));
       if (url.includes("/api/sales-registration-status")) return Promise.resolve(new Response("", { status: 500 }));
       return Promise.resolve(new Response(JSON.stringify({}), { status: 404 }));
@@ -159,22 +164,26 @@ describe("HomePage landing screen", () => {
 
   it("does not remain on loading when the facility list fails", async () => {
     const fetchMock = vi.mocked(fetch);
-    fetchMock.mockImplementation((url: string) => {
+    fetchMock.mockImplementation((input) => {
+      const url = String(input);
       if (url.includes("/api/facilities")) return Promise.reject(new Error("network"));
-      if (url.includes("/api/sales-registration-status")) return Promise.resolve(Response.json({ registered: false }));
+      if (url.includes("/api/sales-registration-status")) return Promise.resolve(Response.json({ registered: true }));
       return Promise.resolve(new Response(JSON.stringify({}), { status: 404 }));
     });
 
     render(<HomePage user={{ ...user(roles.superAdmin), releasedScreens }} onLoggedOut={() => undefined} />);
 
-    await waitFor(() => expect(screen.queryByText("読み込み中")).toBeNull());
-    expect(screen.getByRole("button", { name: "施設の比較" }).getAttribute("aria-current")).toBe("page");
+    await waitFor(() => {
+      expect(screen.queryByText("読み込み中")).toBeNull();
+      expect(screen.getByRole("button", { name: "施設の比較" }).getAttribute("aria-current")).toBe("page");
+    });
   });
 
   it("requests status once for many facilities", async () => {
     const facilities = Array.from({ length: 120 }, (_, index) => ({ id: `facility-${index}`, name: `施設-${index}`, facilityType: "ski_resort", jmaAreaCode: "000000", createdAtIso: "2026-12-01T00:00:00.000Z" }));
     const fetchMock = vi.mocked(fetch);
-    fetchMock.mockImplementation((url: string) => {
+    fetchMock.mockImplementation((input) => {
+      const url = String(input);
       if (url.includes("/api/facilities")) return Promise.resolve(Response.json({ facilities }));
       if (url.includes("/api/sales-registration-status")) return Promise.resolve(Response.json({ registered: true }));
       return Promise.resolve(new Response(JSON.stringify({}), { status: 404 }));

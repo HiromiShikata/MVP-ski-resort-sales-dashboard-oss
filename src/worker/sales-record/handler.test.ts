@@ -220,6 +220,15 @@ describe("sales record facility scope", () => {
 });
 
 describe("sales registration status handler", () => {
+  beforeEach(() => {
+    state.authenticated = true;
+    state.role = { id: "super_admin", name: "SuperAdmin", kind: "super_admin", facilityScope: "all", permissions: [] };
+    state.records = [];
+    state.assignedFacilityIds = ["facility-a"];
+    state.status = false;
+    state.statusFacilityIds = [];
+  });
+
   it("returns whether a visible facility has a sales record", async () => {
     state.role = { id: "staff", name: "担当", kind: "custom", facilityScope: "assigned", permissions: [{ area: "season-pass-sales-plan", operation: "read" }] };
     state.assignedFacilityIds = ["facility-a"];

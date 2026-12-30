@@ -20,7 +20,7 @@ vi.mock("react", () => ({
 
 const flushMicrotasks = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-function readStatus(enabled: boolean) {
+function useReadStatus(enabled: boolean) {
   reactState.cursor = 0;
   return useSalesRegistrationStatus(enabled);
 }
@@ -37,7 +37,7 @@ describe("useSalesRegistrationStatus", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
-    expect(readStatus(false)).toBe("loading");
+    expect(useReadStatus(false)).toBe("loading");
     await flushMicrotasks();
 
     expect(fetchMock).not.toHaveBeenCalled();
@@ -53,7 +53,7 @@ describe("useSalesRegistrationStatus", () => {
     const fetchMock = vi.fn(() => Promise.resolve(response));
     vi.stubGlobal("fetch", fetchMock);
 
-    expect(readStatus(true)).toBe("loading");
+    expect(useReadStatus(true)).toBe("loading");
     await flushMicrotasks();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -64,7 +64,7 @@ describe("useSalesRegistrationStatus", () => {
   it("maps a network failure to unknown", async () => {
     vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("network"))));
 
-    readStatus(true);
+    useReadStatus(true);
     await flushMicrotasks();
 
     expect(reactState.slots[0]?.value).toBe("unknown");
