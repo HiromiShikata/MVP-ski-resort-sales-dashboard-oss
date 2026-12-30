@@ -28,14 +28,14 @@ export default function AreaVisitorForecastScreen({
   const data = storyData === undefined ? loadedData : storyData;
   if (data === null || data === undefined) {
     return (
-      <main className="mx-auto max-w-7xl bg-[#F6F7F9] p-4 text-[#1B2A41]">
+      <div className="mx-auto max-w-7xl bg-[#F6F7F9] p-4 text-[#1B2A41]">
         <h2 className="font-serif text-xl font-bold">白馬エリアの来場者数予測</h2>
-      </main>
+      </div>
     );
   }
   const areaLabel = areaLabels[data.area] ?? "";
   return (
-    <main className="mx-auto grid min-w-0 max-w-7xl grid-cols-[minmax(0,1fr)] gap-4 bg-[#F6F7F9] p-4 text-[#1B2A41]">
+    <div className="mx-auto grid min-w-0 max-w-7xl grid-cols-[minmax(0,1fr)] gap-4 bg-[#F6F7F9] p-4 text-[#1B2A41]">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-serif text-xl font-bold">白馬エリアの来場者数予測</h2>
         <span className="text-sm font-semibold">{areaLabel}</span>
@@ -45,6 +45,6 @@ export default function AreaVisitorForecastScreen({
       <RevenueCheckSection data={data} />
       <SavedForecastsSection data={data} />
       <SourcesSection data={data} />
-    </main>
+    </div>
   );
 }

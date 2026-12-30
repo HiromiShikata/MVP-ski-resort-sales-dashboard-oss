@@ -43,13 +43,13 @@ export function AccuracySection({ data }: { data: AreaVisitorForecast }) {
                   <td className="p-1">
                     {row.month === "total" ? "合計" : `${row.month}月`}
                   </td>
-                  <td className="p-1">
+                  <td className="p-1 text-right">
                     {numberText(row.meanAbsoluteErrorPercentRecent4)}%
                   </td>
-                  <td className="p-1">
+                  <td className="p-1 text-right">
                     {numberText(row.meanAbsoluteErrorPercentAll)}%
                   </td>
-                  <td className="p-1">{numberText(row.seasonCountAll)}</td>
+                  <td className="p-1 text-right">{numberText(row.seasonCountAll)}</td>
                 </tr>
               ))}
             </tbody>
@@ -77,9 +77,9 @@ export function AccuracySection({ data }: { data: AreaVisitorForecast }) {
                 >
                   <th className="p-1 text-left font-medium">{row.season}</th>
                   <td className="p-1">{labels[row.method]}</td>
-                  <td className="p-1">{numberText(row.predictedThousand)}</td>
-                  <td className="p-1">{numberText(row.actualThousand)}</td>
-                  <td className="p-1">{numberText(row.errorPercent)}%</td>
+                  <td className="p-1 text-right">{numberText(row.predictedThousand)}</td>
+                  <td className="p-1 text-right">{numberText(row.actualThousand)}</td>
+                  <td className="p-1 text-right">{numberText(row.errorPercent)}%</td>
                 </tr>
               ))}
             </tbody>

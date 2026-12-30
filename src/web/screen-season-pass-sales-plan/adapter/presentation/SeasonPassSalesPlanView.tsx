@@ -46,7 +46,7 @@ export type SeasonPassSalesPlanViewProps = {
 export function SeasonPassSalesPlanView(props: SeasonPassSalesPlanViewProps) {
   const product = props.market?.products[props.ticketType];
   return (
-    <main className="mx-auto max-w-7xl space-y-4 bg-slate-50 p-4 text-slate-900">
+    <div className="mx-auto max-w-7xl space-y-4 bg-slate-50 p-4 text-slate-900">
       <h2 className="text-xl font-semibold">シーズン券・前売り券の販売計画</h2>
       {props.loading && <span className="text-sm">読み込み中</span>}
       {props.error && (
@@ -129,6 +129,6 @@ export function SeasonPassSalesPlanView(props: SeasonPassSalesPlanViewProps) {
           <ProjectionVerificationTable verification={props.verification} />
         </section>
       )}
-    </main>
+    </div>
   );
 }

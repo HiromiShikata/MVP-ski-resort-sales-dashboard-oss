@@ -123,10 +123,10 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
           <thead>
             <tr className="border-b border-slate-200 text-right">
               <th className="p-1 text-left">月</th>
-              <th className="p-1">予測</th>
-              <th className="p-1">下限</th>
-              <th className="p-1">上限</th>
-              <th className="p-1">実績</th>
+              <th className="p-1 text-right">予測</th>
+              <th className="p-1 text-right">下限</th>
+              <th className="p-1 text-right">上限</th>
+              <th className="p-1 text-right">実績</th>
             </tr>
           </thead>
           <tbody>
@@ -138,10 +138,10 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
                 <th className="p-1 text-left font-medium">
                   {monthText(month.month)}
                 </th>
-                <td className="p-1">{numberText(month.meanThousand)}</td>
-                <td className="p-1">{numberText(month.lowThousand)}</td>
-                <td className="p-1">{numberText(month.highThousand)}</td>
-                <td className="p-1">{numberText(month.actualThousand)}</td>
+                <td className="p-1 text-right">{numberText(month.meanThousand)}</td>
+                <td className="p-1 text-right">{numberText(month.lowThousand)}</td>
+                <td className="p-1 text-right">{numberText(month.highThousand)}</td>
+                <td className="p-1 text-right">{numberText(month.actualThousand)}</td>
               </tr>
             ))}
           </tbody>
