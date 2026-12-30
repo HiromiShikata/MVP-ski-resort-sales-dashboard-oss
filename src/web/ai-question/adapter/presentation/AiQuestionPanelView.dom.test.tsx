@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AiQuestionPanelState } from "../../domain/ai-question-panel-state";
 import { AiQuestionPanelView } from "./AiQuestionPanelView";
+import { readScreenContext } from "./readScreenContext";
 
 afterEach(() => {
   cleanup();
@@ -68,6 +69,21 @@ describe("AiQuestionPanelView open state", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
     expect(handlers.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the values used by an example in the context sent with the question", () => {
+    const screenContent = document.createElement("section");
+    screenContent.innerHTML = `<h1>施設の比較</h1><p>売上 120万円</p><p>来場者数 300人</p>`;
+    Object.defineProperty(screenContent, "innerText", { configurable: true, value: screenContent.textContent ?? "" });
+    document.body.append(screenContent);
+    const context = readScreenContext(screenContent);
+    const handlers = renderPanel({ open: true, state: { kind: "idle" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "来場者数は？" }));
+
+    expect(context).toContain("120万円");
+    expect(context).toContain("300人");
+    expect(handlers.onSubmit).toHaveBeenCalledWith("来場者数は？", []);
   });
 });
 

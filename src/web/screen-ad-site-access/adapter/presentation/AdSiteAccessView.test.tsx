@@ -17,6 +17,27 @@ function noAdMetricsRow(channelId: ChannelRow["channelId"], channelName: string)
 }
 
 describe("AdSiteAccessView", () => {
+  it("shows registration guidance in the empty state and keeps the screen heading", () => {
+    const html = renderToStaticMarkup(
+      <AdSiteAccessView
+        channelFilter="all"
+        chartData={[]}
+        lowestCostPerPurchase={null}
+        onChannelFilterChange={() => undefined}
+        rows={[]}
+        salesLabel="前売り購入（全体）"
+        sessionsLabel="サイト訪問（全体）"
+        totalSpend={null}
+        visibleChannels={adChannels}
+        registrationAction={{ label: "広告・サイトアクセスの入力", onClick: () => undefined }}
+      />,
+    );
+
+    expect(html).toContain("広告・サイトアクセスと売上");
+    expect(html).toContain("広告・サイトアクセスを入力すると、広告費・サイト訪問・前売り購入を表示できます。");
+    expect(html).toContain("広告・サイトアクセスの入力");
+  });
+
   it("renders dashes instead of numbers for missing ad cost, impressions, and clicks", () => {
     const rows = adChannels.map(({ id, name }) => noAdMetricsRow(id, name));
     const html = renderToStaticMarkup(
