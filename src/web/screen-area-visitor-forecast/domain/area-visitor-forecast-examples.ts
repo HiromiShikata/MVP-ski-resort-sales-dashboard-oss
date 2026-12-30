@@ -38,8 +38,7 @@ export function buildAreaVisitorForecastExamples(
   if (
     smallestMonth !== undefined &&
     largestMonth !== undefined &&
-    (monthlyForecasts.length === 1 ||
-      smallestMonth.meanThousand !== largestMonth.meanThousand)
+    smallestMonth.month !== largestMonth.month
   ) {
     examples.push(
       `「予測 ${forecast.season}」の${smallestMonth.month}月の「予測」の「${smallestMonth.meanThousand.toLocaleString("ja-JP")}」について教えて`,
