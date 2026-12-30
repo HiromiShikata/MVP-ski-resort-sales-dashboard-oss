@@ -90,7 +90,7 @@ jobs:
           set -euo pipefail
           PR_TITLE=$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER" --jq .title)
           export PR_TITLE
-          git log --format=%s "origin/$DEFAULT_BRANCH..HEAD" > "$RUNNER_TEMP/commit-subjects.txt"
+          git log --format=%s "$BASE_SHA..HEAD" > "$RUNNER_TEMP/commit-subjects.txt"
           bash "$ROOT/scripts/reject-bare-issue-number-references.sh" "$RUNNER_TEMP/commit-subjects.txt"
 
       - name: Check PR title follows conventional commit format
@@ -119,7 +119,7 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/commitlint-run/node_modules
           EVENT_ACTION: ${{ github.event.action }}
           EVENT_BEFORE: ${{ github.event.before }}
-          DEFAULT_BRANCH_REF: origin/${{ github.event.repository.default_branch }}
+          DEFAULT_BRANCH_REF: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           COMMITLINT_BIN: ${{ runner.temp }}/commitlint-run/node_modules/.bin/commitlint
           COMMITLINT_CONFIG: ${{ runner.temp }}/base-revision/.github/workflows/configs/commitlint.config.mjs
