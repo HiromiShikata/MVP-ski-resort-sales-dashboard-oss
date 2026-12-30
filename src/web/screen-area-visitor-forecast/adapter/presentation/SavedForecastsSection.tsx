@@ -42,8 +42,10 @@ export function SavedForecastsSection({ data }: { data: AreaVisitorForecast }) {
       <div className="overflow-x-auto">
         {sortedGroups.map(([area, rows], groupIndex) => (
           <div key={area} className={groupIndex === 0 ? "" : "mt-4"}>
-            <h4 className="mb-2 text-sm font-semibold">{groupNames[area] ?? areaText(area)}</h4>
-            {area === "gunma_four_districts" && (
+            {groupNames[area] && (
+              <h4 className="mb-2 text-sm font-semibold">{groupNames[area]}</h4>
+            )}
+            {groupNames[area] && area === "gunma_four_districts" && (
               <p className="mb-2 text-sm text-slate-600">
                 別の地域で、予測が実績とどれだけ近いかを確かめるためのものです。
               </p>
