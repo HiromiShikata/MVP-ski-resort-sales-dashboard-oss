@@ -25,6 +25,7 @@ vi.mock("./facility/handler", () => ({ handleGetFacilities: mocks.route, handleP
 
 import worker, { type Env } from "./index";
 import { validSaasEnvironment } from "../shared/saas-environment-double";
+import { APP_BASE_PATH } from "../shared/app-path";
 
 const context = { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as unknown as ExecutionContext;
 const env = { ...validSaasEnvironment, DB: {}, ASSETS: { fetch: vi.fn() }, PROTOTYPE_ENABLED: "true" } as unknown as Env;
@@ -94,7 +95,7 @@ describe("SaaS worker routing", () => {
     const error = new Error("prototype route failed");
     mocks.route.mockRejectedValue(error);
     const disabledEnv = { ...env, SAAS_ENABLED: "false" } as Env;
-    await expect(fetchWorker(new Request("https://example.test/api/facilities"), disabledEnv, context)).rejects.toBe(error);
+    await expect(fetchWorker(new Request(`https://example.test${APP_BASE_PATH}/api/facilities`), disabledEnv, context)).rejects.toBe(error);
     expect(mocks.reportError).not.toHaveBeenCalled();
   });
 
