@@ -441,7 +441,7 @@ describe("AI question examples from screen values", () => {
     });
     observer.observe(document.body, { subtree: true, childList: true, characterData: true });
 
-    renderHome("facility-comparison");
+    renderHome("facility-comparison", owner, null);
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/sales-records"))).toBe(true));
     await flushAsyncEffects();
     expect(document.body.textContent).not.toContain(message);
@@ -486,7 +486,10 @@ describe("AI question examples from screen values", () => {
         factors: [],
       }))
       : defaultFetch(url, request));
-    renderHome("ai-sales-forecast");
+    renderHome("facility-comparison");
+    fireEvent.click(screen.getByRole("button", { name: "AI売上予測" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "AI売上予測" }).getAttribute("aria-current")).toBe("page"));
+    await waitFor(() => expect(mainContent().textContent).toContain("予測範囲"));
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/sales-records"))).toBe(true));
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/forecast"))).toBe(true));
     const panel = await screen.findByRole("complementary", { name: "AI に質問" });
