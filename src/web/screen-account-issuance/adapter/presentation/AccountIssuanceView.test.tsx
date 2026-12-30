@@ -9,4 +9,20 @@ describe("AccountIssuanceView", () => {
       expect(html).toContain(label);
     }
   });
+
+  it("shows every issued account and copy buttons", () => {
+    const html = renderToStaticMarkup(
+      <AccountIssuanceView
+        issued={[
+          { loginId: "alice", initialPassword: "alice-password" },
+          { loginId: "bob", initialPassword: "bob-password" },
+        ]}
+        clearIssued={() => undefined}
+      />,
+    );
+
+    for (const value of ["ログインID", "初期パスワード", "alice", "alice-password", "bob", "bob-password", "aliceの初期パスワードをコピー", "bobの初期パスワードをコピー", "すべてコピー", "閉じる"]) {
+      expect(html).toContain(value);
+    }
+  });
 });
