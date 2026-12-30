@@ -17,14 +17,14 @@ export function SavedForecastsSection({ data }: { data: AreaVisitorForecast }) {
     <section className="rounded-lg border border-[#BDBFC3] bg-white p-4 shadow-sm">
       <h3 className="mb-3 font-serif text-base font-bold">保存した予測</h3>
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-sm">
+        <table className="min-w-max w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-slate-200 text-left">
-              <th className="p-2">予測の名前</th>
-              <th className="p-2">対象期間</th>
+              <th className="whitespace-nowrap p-2">予測の名前</th>
+              <th className="whitespace-nowrap p-2">対象期間</th>
               <th className="p-2">単位</th>
               <th className="p-2">予測値</th>
-              <th className="p-2">保存日時</th>
+              <th className="whitespace-nowrap p-2">保存日時</th>
               <th className="p-2">実績</th>
             </tr>
           </thead>
@@ -34,13 +34,13 @@ export function SavedForecastsSection({ data }: { data: AreaVisitorForecast }) {
                 key={`${row.key}-${row.savedAt}`}
                 className="border-b border-slate-100"
               >
-                <th className="p-2 text-left font-medium">
+                <th className="whitespace-nowrap p-2 text-left font-medium">
                   {areaText(row.area)}
                 </th>
-                <td className="p-2">{row.period}</td>
+                <td className="whitespace-nowrap p-2">{row.period}</td>
                 <td className="p-2">{unitText[row.unit] ?? ""}</td>
                 <td className="p-2">{row.forecast.toLocaleString("ja-JP")}</td>
-                <td className="p-2">{formatSavedAtJapanTime(row.savedAt)}</td>
+                <td className="whitespace-nowrap p-2">{formatSavedAtJapanTime(row.savedAt)}</td>
                 <td className="p-2">
                   {row.actual === null
                     ? ""

@@ -51,7 +51,7 @@ export function RevenueCheckSection({ data }: { data: AreaVisitorForecast }) {
           <tbody>
             {summary.rows.map((row) => (
               <tr key={row.fiscalYear} className="border-b border-slate-100">
-                <th className="p-2 text-left font-medium">
+                <th className="whitespace-nowrap p-2 text-left font-medium">
                   {fiscalYearLabel(row.fiscalYear)}
                 </th>
                 {growthColumns.map((column) => (

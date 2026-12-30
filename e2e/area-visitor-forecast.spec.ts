@@ -11,17 +11,33 @@ async function signIn(page: Page, loginId = E2E_LOGIN_ID): Promise<void> {
 function requiredEnv(name: string): string { const value = process.env[name] ?? ""; expect(value, `${name} must be set by npm run e2e`).not.toBe(""); return value; }
 async function openByMenu(page: Page, label: string): Promise<void> {
   const menu = page.getByRole("button", { name: "メニューを開く" });
-  if (await menu.isVisible()) await menu.click();
+  let menuVisible = false;
+  try {
+    await menu.waitFor({ state: "visible", timeout: 10000 });
+    menuVisible = await menu.isVisible();
+  } catch {
+    menuVisible = false;
+  }
+  if (menuVisible) await menu.click();
   await page.getByRole("button", { name: label, exact: true }).click();
 }
 
-test("an owner reaches the Hakuba forecast from the sidebar and sees the forecast table", async ({ page }) => {
+test("an owner reaches the Hakuba forecast from the sidebar and sees the forecast table", async ({ page }, testInfo) => {
   await signIn(page);
   await openByMenu(page, "白馬エリアの来場者数予測");
   await expect(page.getByRole("heading", { name: "白馬エリアの来場者数予測", exact: true })).toBeVisible();
   await expect(page.getByRole("main")).toContainText("12月");
   await expect(page.getByRole("main")).toContainText("1月");
   await expect(page.getByRole("main")).not.toContainText("one_month_ahead_update");
+  if (testInfo.project.name === "screens-released-phone") {
+    const savedForecastName = page
+      .getByRole("heading", { name: "保存した予測", exact: true })
+      .locator("xpath=..")
+      .locator("tbody th")
+      .first();
+    const box = await savedForecastName.boundingBox();
+    expect(box?.height ?? Infinity).toBeLessThan(36);
+  }
 });
 
 test("a non-permitted account has no area forecast menu item or direct-url content", async ({ page }, testInfo) => {

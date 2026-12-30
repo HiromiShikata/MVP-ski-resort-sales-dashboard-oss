@@ -24,6 +24,11 @@ describe("AreaVisitorForecastScreen", () => {
     expect(screen.queryByText("one_month_ahead_update")).not.toBeInTheDocument();
     expect(screen.queryByText(/株式会社/)).not.toBeInTheDocument();
   }, 15000);
+  it("does not show the forecast title while forecast data is unavailable", () => {
+    render(<AreaVisitorForecastScreen facilityId="facility-a" periodDays={7} data={null} />);
+
+    expect(screen.queryByText("白馬エリアの来場者数予測", { exact: true })).not.toBeInTheDocument();
+  });
   it("uses Japanese saved-row labels and keeps raw chart keys out of rendered text", () => {
     render(<AreaVisitorForecastScreen facilityId="facility-a" periodDays={7} data={forecast} />);
 

@@ -28,9 +28,7 @@ export default function AreaVisitorForecastScreen({
   const data = storyData === undefined ? loadedData : storyData;
   if (data === null || data === undefined) {
     return (
-      <div className="mx-auto max-w-7xl bg-[#F6F7F9] p-4 text-[#1B2A41]">
-        <h2 className="font-serif text-xl font-bold">白馬エリアの来場者数予測</h2>
-      </div>
+      <div className="mx-auto max-w-7xl bg-[#F6F7F9] p-4 text-[#1B2A41]" />
     );
   }
   const areaLabel = areaLabels[data.area] ?? "";

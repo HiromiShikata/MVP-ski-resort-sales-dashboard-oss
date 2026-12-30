@@ -75,7 +75,7 @@ export function AccuracySection({ data }: { data: AreaVisitorForecast }) {
                   key={`${row.method}-${row.season}`}
                   className="border-b border-slate-100"
                 >
-                  <th className="p-1 text-left font-medium">{row.season}</th>
+                  <th className="whitespace-nowrap p-1 text-left font-medium">{row.season}</th>
                   <td className="p-1">{labels[row.method]}</td>
                   <td className="p-1 text-right">{numberText(row.predictedThousand)}</td>
                   <td className="p-1 text-right">{numberText(row.actualThousand)}</td>
