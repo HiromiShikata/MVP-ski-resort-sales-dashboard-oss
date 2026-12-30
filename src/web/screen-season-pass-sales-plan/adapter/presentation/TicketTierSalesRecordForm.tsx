@@ -65,7 +65,11 @@ export function TicketTierSalesRecordForm({
       onSubmit={(event) => void submit(event)}
       className="grid gap-2 sm:grid-cols-2"
     >
-      {submitError !== null && <p role="alert">{submitError}</p>}
+      {submitError !== null && (
+        <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700 sm:col-span-2">
+          {submitError}
+        </p>
+      )}
       {fields.map(([label, key]) => (
         <label key={key} className="grid gap-1 text-sm">
           {label}
