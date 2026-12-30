@@ -4,13 +4,11 @@ import type { WebFacility } from "../../../domain/facility";
 
 export function useFacilities(): {
   facilities: WebFacility[];
-  loaded: boolean;
   error: string | null;
   addFacility: (facility: WebFacility) => void;
 } {
   const [facilities, setFacilities] = useState<WebFacility[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -20,10 +18,7 @@ export function useFacilities(): {
         const body = (await response.json()) as { facilities?: unknown };
         if (!Array.isArray(body.facilities))
           throw new Error("invalid response");
-        if (active) {
-          setFacilities(body.facilities as WebFacility[]);
-          setLoaded(true);
-        }
+        if (active) setFacilities(body.facilities as WebFacility[]);
       })
       .catch(() => {
         if (active) setError("登録済みの施設を読み込めませんでした");
@@ -42,5 +37,5 @@ export function useFacilities(): {
     setError(null);
   };
 
-  return { facilities, loaded, error, addFacility };
+  return { facilities, error, addFacility };
 }
