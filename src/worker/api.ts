@@ -1,6 +1,6 @@
 import { loginWithPassword, type AuthSessionStore } from "../domain/auth/login";
 import { hashSessionToken } from "../domain/auth/session-token";
-import { APP_BASE_PATH } from "../shared/app-path";
+import { APP_BASE_PATH, sessionCookiePath } from "../shared/app-path";
 import {
   areas,
   canGrantRole,
@@ -523,7 +523,7 @@ async function handleLogout(
 }
 
 function sessionCookie(value: string, maxAgeSeconds: number): string {
-  return `${SESSION_COOKIE_NAME}=${value}; Path=${APP_BASE_PATH}; Max-Age=${maxAgeSeconds}; HttpOnly; Secure; SameSite=Strict`;
+  return `${SESSION_COOKIE_NAME}=${value}; Path=${sessionCookiePath(APP_BASE_PATH)}; Max-Age=${maxAgeSeconds}; HttpOnly; Secure; SameSite=Strict`;
 }
 
 function readCookie(request: Request, name: string): string | null {
