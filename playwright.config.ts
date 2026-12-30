@@ -13,8 +13,8 @@ const registrationGuidanceReleasedPort = 18790;
 const desktopViewport = { width: 1280, height: 800 };
 const phoneViewport = { width: 390, height: 844 };
 
-function localWorker(port: number, prototypeEnabled: "true" | "false", screenReleaseVars: string[] = []): string {
-  const releaseArgs = screenReleaseVars.map((name) => `--var ${name}:true`).join(" ");
+function localWorker(port: number, prototypeEnabled: "true" | "false", screenReleaseVars: string[] = [], registrationGuidanceReleased: "true" | "false" = "false"): string {
+  const releaseArgs = [...screenReleaseVars.map((name) => `--var ${name}:true`), `--var REGISTRATION_GUIDANCE_RELEASED:${registrationGuidanceReleased}`].join(" ");
   return `node_modules/.bin/wrangler dev -c ${wranglerConfig} --local --ip 127.0.0.1 --port ${port} --persist-to ${stateDirectory} --var PROTOTYPE_ENABLED:${prototypeEnabled} ${releaseArgs}`.trimEnd();
 }
 
@@ -34,7 +34,7 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: localWorker(registrationGuidanceReleasedPort, "true", ["REGISTRATION_GUIDANCE_RELEASED"]),
+      command: localWorker(registrationGuidanceReleasedPort, "true", [], "true"),
       port: registrationGuidanceReleasedPort,
       reuseExistingServer: false,
     },

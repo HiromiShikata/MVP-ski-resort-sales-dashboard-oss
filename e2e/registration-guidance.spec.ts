@@ -9,6 +9,8 @@ const guidanceByScreen = {
   "広告・サイトアクセスと売上": { message: "広告・サイトアクセスを入力すると、広告費・サイト訪問・前売り購入の推移を表示できます。", action: "広告・サイトアクセスの入力" },
 } as const;
 
+const baseExampleQuestions = ["施設別の売上を比較", "来場者数は？", "前年比は？"] as const;
+
 async function signIn(page: Page, serverBaseURL: string): Promise<void> {
   await page.goto(`${serverBaseURL}${APP_BASE_PATH}/`);
   await page.getByLabel("ID").fill(E2E_LOGIN_ID);
@@ -29,16 +31,27 @@ async function openScreen(page: Page, label: string): Promise<void> {
   await page.getByRole("button", { name: label, exact: true }).click();
 }
 
-async function openRegistrationScreen(page: Page, label: "施設の登録" | "アカウント発行"): Promise<void> {
+async function openRegistrationScreen(page: Page, label: "施設の登録" | "売上の登録" | "前売り券の入力" | "広告・サイトアクセスの入力" | "アカウント発行"): Promise<void> {
   if (label === "施設の登録") {
     await page.locator("#facility-select").selectOption("facility-registration");
     return;
   }
-  await openScreen(page, "設定");
-  await page.getByRole("heading", { name: label, exact: true }).locator("../..").getByRole("button", { name: "開く", exact: true }).click();
+  if (label === "アカウント発行") {
+    await openScreen(page, "設定");
+    await page.getByRole("heading", { name: label, exact: true }).locator("../..").getByRole("button", { name: "開く", exact: true }).click();
+    return;
+  }
+  await openScreen(page, label);
 }
 
-async function createEmptyFacility(page: Page, testInfo: { project: { name: string }; testId: string }): Promise<void> {
+async function expectExampleQuestions(page: Page, questions: readonly string[]): Promise<void> {
+  const panel = page.getByRole("complementary", { name: "AI に質問" });
+  const examples = panel.locator("button").filter({ hasNotText: "送信" }).filter({ hasNotText: "閉じる" });
+  await expect(examples).toHaveCount(questions.length);
+  await expect(await examples.allTextContents()).toEqual(questions);
+}
+
+async function createEmptyFacility(page: Page, testInfo: { project: { name: string }; testId: string }): Promise<string> {
   const facilityName = `rg-${testInfo.project.name.endsWith("-on") ? "on" : "off"}-${testInfo.testId}`;
   await openRegistrationScreen(page, "施設の登録");
   await page.getByLabel("施設名").fill(facilityName);
@@ -46,6 +59,7 @@ async function createEmptyFacility(page: Page, testInfo: { project: { name: stri
   await page.getByRole("button", { name: "登録", exact: true }).click();
   await expect(page.getByRole("cell", { name: facilityName, exact: true })).toBeVisible();
   await page.locator("#facility-select").selectOption({ label: facilityName });
+  return facilityName;
 }
 
 test("the four analysis screens follow the registration guidance release switch", async ({ page }, testInfo) => {
@@ -67,7 +81,8 @@ test("the four analysis screens follow the registration guidance release switch"
     } else {
       await expect(main.getByText(message.message, { exact: true })).toHaveCount(0);
       await expect(main.getByRole("button", { name: message.action, exact: true })).toHaveCount(0);
-      await expect(examples).toHaveCount(0);
+      await expect(examples).toHaveCount(baseExampleQuestions.length);
+      await expect(await examples.allTextContents()).toEqual(baseExampleQuestions);
     }
   }
 });
@@ -77,7 +92,7 @@ test("the facility and account registration screens follow the registration guid
   const guidanceReleased = testInfo.project.name.endsWith("-on");
   const serverBaseURL = guidanceReleased ? "http://127.0.0.1:18790" : "http://127.0.0.1:18789";
   await signIn(page, serverBaseURL);
-  await createEmptyFacility(page, testInfo);
+  const facilityName = await createEmptyFacility(page, testInfo);
 
   await openScreen(page, "売上の登録");
   const salesMain = page.getByRole("main");
@@ -89,6 +104,7 @@ test("the facility and account registration screens follow the registration guid
     await expect(salesMain.getByRole("columnheader", { name: "見出し" })).toBeVisible();
     await expect(salesMain.getByRole("link", { name: "サンプルCSVをダウンロード" })).toBeVisible();
   }
+  await expectExampleQuestions(page, guidanceReleased ? [] : baseExampleQuestions);
 
   await openRegistrationScreen(page, "施設の登録");
   const facilityMain = page.getByRole("main");
@@ -108,5 +124,14 @@ test("the facility and account registration screens follow the registration guid
   } else {
     await expect(accountMain.getByRole("columnheader", { name: "見出し" })).toHaveCount(0);
     await expect(accountMain.getByRole("heading", { name: "CSVで発行" })).toBeVisible();
+  }
+
+  for (const label of ["施設の登録", "前売り券の入力", "広告・サイトアクセスの入力"] as const) {
+    await openRegistrationScreen(page, label);
+    if (guidanceReleased) {
+      await expectExampleQuestions(page, label === "施設の登録" ? [`${facilityName}の施設種別は何ですか`, `${facilityName}の予報区はどこですか`, "登録している施設はどれですか"] : []);
+    } else {
+      await expectExampleQuestions(page, baseExampleQuestions);
+    }
   }
 });
