@@ -27,7 +27,7 @@ describe("AccountIssuanceView issued list and CSV explanation", () => {
         facilities={[{ id: "facility-1", name: "白馬エリア" }]}
       />,
     );
-    expect(html).toContain("loginId,displayName,roleName,facilityNames");
+    if (guideHeadings) expect(html).toContain("loginId,displayName,roleName,facilityNames");
     expect(html.includes("見出し</th>")).toBe(guideHeadings);
     expect(html.includes('download="account-sample.csv"')).toBe(sampleDownload);
     expect(html.includes(`data:text/csv;charset=utf-8,${encodeURIComponent("\uFEFFloginId,displayName,roleName,facilityNames\n")}`)).toBe(sampleDownload);

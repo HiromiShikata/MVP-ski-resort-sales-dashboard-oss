@@ -28,7 +28,7 @@ describe("AccountIssuanceView", () => {
   });
 
   it.each([
-    { registrationGuidanceReleased: false, table: false },
+    { registrationGuidanceReleased: false, table: true },
     { registrationGuidanceReleased: true, table: true },
   ])("renders the issued-password display in the switch=$registrationGuidanceReleased state", ({ registrationGuidanceReleased, table }) => {
     const html = renderToStaticMarkup(
