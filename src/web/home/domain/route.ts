@@ -3,6 +3,7 @@ import {
   defaultPeriodDays,
   defaultScreenKey,
   periodOptions,
+  screenEntries,
   type PeriodDays,
   type ScreenKey,
 } from "./screens";
@@ -14,23 +15,7 @@ export type ScreenRoute = {
   tenantId: string | null;
 };
 
-const screenKeys: readonly ScreenKey[] = [
-  "facility-comparison",
-  "daily-sales-weather",
-  "advance-ticket-lead-time",
-  "ai-sales-forecast",
-  "ad-site-access",
-  "hakuba-snow-tourism",
-  "sales-registration",
-  "advance-ticket-input",
-  "ad-site-access-input",
-  "facility-registration",
-  "settings",
-  "settings/facilities",
-  "settings/accounts",
-  "settings/roles",
-  "settings/tenants",
-];
+const screenKeys: readonly ScreenKey[] = screenEntries.map(({ key }) => key);
 
 function isScreenKey(value: string): value is ScreenKey {
   return screenKeys.includes(value as ScreenKey);
