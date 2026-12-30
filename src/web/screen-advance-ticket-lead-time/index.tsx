@@ -52,9 +52,9 @@ export default function AdvanceTicketLeadTimeScreen({
     [facilityId, periodDays, records],
   );
   const examples = useMemo(() => {
-    if (records.length === 0 || loadStatus !== "loaded" || loadedFacilityId !== facilityId) return [];
+    if (!registrationGuidanceReleased || records.length === 0 || loadStatus !== "loaded" || loadedFacilityId !== facilityId) return [];
     return buildAdvanceTicketLeadTimeExamples(data);
-  }, [data, facilityId, loadStatus, loadedFacilityId, records.length]);
+  }, [data, facilityId, loadStatus, loadedFacilityId, records.length, registrationGuidanceReleased]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   const emptyFacilities = facilitiesLoaded && facilities.length === 0;
   const actionTarget = emptyFacilities ? "facility-registration" : "advance-ticket-input";

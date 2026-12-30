@@ -131,9 +131,9 @@ export default function AdSiteAccessScreen({
   const sessionsLabel = channelFilter === "all" ? "サイト訪問（全体）" : `サイト訪問（${selectedName}経由）`;
   const salesLabel = channelFilter === "all" ? "前売り購入（全体）" : `前売り購入（${selectedName}経由）`;
   const examples = useMemo(() => {
-    if (loadStatus !== "loaded" || loadedFacilityId !== facilityId || salesLoadedFacilityId !== facilityId || salesLoading || salesLoadError !== null || (adRecords.length === 0 && advanceTickets.length === 0)) return [];
+    if (!registrationGuidanceReleased || loadStatus !== "loaded" || loadedFacilityId !== facilityId || salesLoadedFacilityId !== facilityId || salesLoading || salesLoadError !== null || (adRecords.length === 0 && advanceTickets.length === 0)) return [];
     return buildAdSiteAccessExamples(rows);
-  }, [adRecords.length, advanceTickets.length, facilityId, loadedFacilityId, loadStatus, rows, salesLoadError, salesLoadedFacilityId, salesLoading]);
+  }, [adRecords.length, advanceTickets.length, facilityId, loadedFacilityId, loadStatus, registrationGuidanceReleased, rows, salesLoadError, salesLoadedFacilityId, salesLoading]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   return (
     <AdSiteAccessView

@@ -60,9 +60,9 @@ export default function DailySalesWeatherScreen({
   const summary = useMemo(() => summarizeSales(dailyRows), [dailyRows]);
   const facilityName = facilities?.find((facility) => facility.id === facilityId)?.name ?? "";
   const examples = useMemo(() => {
-    if (summary.totalTenThousandYen === null || salesLoadedFacilityId !== facilityId || salesLoading || salesLoadError !== null) return [];
+    if (!registrationGuidanceReleased || summary.totalTenThousandYen === null || salesLoadedFacilityId !== facilityId || salesLoading || salesLoadError !== null) return [];
     return buildDailySalesWeatherExamples(summary, dailyRows);
-  }, [dailyRows, facilityId, salesLoadError, salesLoadedFacilityId, salesLoading, summary]);
+  }, [dailyRows, facilityId, registrationGuidanceReleased, salesLoadError, salesLoadedFacilityId, salesLoading, summary]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   const emptyFacilities = facilitiesLoaded && (facilities?.length ?? 0) === 0;
   const actionTarget = emptyFacilities ? "facility-registration" : "sales-registration";

@@ -11,9 +11,9 @@ export default function FacilityComparisonScreen({ facilityId, periodDays, facil
   const comparisonState = useFacilityComparisonState(facilityId);
   const comparison = useMemo(() => facilityId === "" ? facilityComparisonAggregate("", periodDays, [], facilities) : comparisonState.isLoading || comparisonState.loadedFacilityId !== facilityId ? null : facilityComparisonAggregate(facilityId, periodDays, comparisonState.records, facilities), [comparisonState.isLoading, comparisonState.loadedFacilityId, comparisonState.records, facilityId, periodDays, facilities]);
   const examples = useMemo(() => {
-    if (comparison === null || comparisonState.isLoading || comparisonState.loadError !== null || comparisonState.loadedFacilityId !== facilityId) return [];
+    if (!registrationGuidanceReleased || comparison === null || comparisonState.isLoading || comparisonState.loadError !== null || comparisonState.loadedFacilityId !== facilityId) return [];
     return buildFacilityComparisonExamples(comparison);
-  }, [comparison, comparisonState.isLoading, comparisonState.loadError, comparisonState.loadedFacilityId, facilityId]);
+  }, [comparison, comparisonState.isLoading, comparisonState.loadError, comparisonState.loadedFacilityId, facilityId, registrationGuidanceReleased]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   const emptyFacilities = facilitiesLoaded && facilities.length === 0;
   const displayedComparison = comparison ?? (emptyFacilities ? facilityComparisonAggregate("", periodDays, [], []) : null);
