@@ -213,6 +213,18 @@ describe("handlePostAiQuestion", () => {
     expect(await readJson(response)).toEqual({ answer: "回答です。" });
   });
 
+  it.each(["", "   ", "\n\t"])("returns the unavailable answer message for a %j model response", async (responseText) => {
+    const environment = buildEnvironment();
+    environment.run.mockResolvedValue({ response: responseText });
+
+    const response = await handlePostAiQuestion(request(validBody), environment as never, nowMs);
+
+    expect(response.status).toBe(502);
+    expect(await readJson(response)).toEqual({ error: "ai_unavailable", messages: ["答えを作れませんでした。画面にある項目について、言い方を変えて質問してください。"] });
+    expect(environment.database.usage.get("all-tenants:2026-12-20")).toEqual({ tenantId: "all-tenants", day: "2026-12-20", count: 1 });
+    expect(environment.run).toHaveBeenCalledTimes(1);
+  });
+
   it("invokes a Workers AI binding with its binding receiver", async () => {
     const environment = buildEnvironment();
     const binding = {

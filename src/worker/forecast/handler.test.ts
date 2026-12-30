@@ -336,6 +336,25 @@ describe("handleGetForecast", () => {
     expect(state.cache.get("facility-a|2026-12-22")).toBeUndefined();
   });
 
+  it.each(["", "   ", "\n\t"])("does not cache a %j model explanation and reports it as unavailable", async (responseText) => {
+    const run = vi.fn(async () => ({ response: responseText }));
+
+    const response = await handleGetForecast(request(), env({ run }));
+    const body = (await response.json()) as {
+      explanation: { modelId: string; body: string | null; unavailableReason?: string };
+    };
+
+    expect(response.status).toBe(200);
+    expect(body.explanation).toEqual({
+      modelId: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      body: null,
+      unavailableReason: "ai_unavailable",
+    });
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(state.usageLimits).toEqual([20]);
+    expect(state.cache).toEqual(new Map());
+  });
+
   it("stores a non-empty explanation after a later view has enough history", async () => {
     state.sales = [];
     const first = await handleGetForecast(request(), env(undefined));
