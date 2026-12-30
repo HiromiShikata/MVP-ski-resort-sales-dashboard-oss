@@ -18,17 +18,17 @@ test("with the screen release switches off, the two screens have no menu item, n
   await expect(page.getByRole("button", { name: "白馬エリアの来場者数予測", exact: true })).toHaveCount(0);
   await page.goto(`${APP_BASE_PATH}/season-pass-sales-plan`);
   await expect(page.getByRole("heading", { name: "シーズン券・前売り券の販売計画", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "施設の比較", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "施設別 比較", exact: true })).toBeVisible();
   await expect(page.getByText("権限がありません")).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole("button", { name: "施設の比較", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "施設別 比較", exact: true })).toBeVisible();
   await expect(page.getByText("権限がありません")).toHaveCount(0);
   await page.goto(`${APP_BASE_PATH}/area-visitor-forecast`);
   await expect(page.getByRole("heading", { name: "白馬エリアの来場者数予測", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "施設の比較", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "施設別 比較", exact: true })).toBeVisible();
   await expect(page.getByText("権限がありません")).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole("button", { name: "施設の比較", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "施設別 比較", exact: true })).toBeVisible();
   await expect(page.getByText("権限がありません")).toHaveCount(0);
   for (const path of ["/api/area-visitor-forecast", "/api/market-ticket-price", "/api/ticket-tier-sales"]) {
     const response = await page.request.get(`${APP_BASE_PATH}${path}`);
