@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SeasonPassSalesPlanScreen from "./index";
+import publicMarket from "../../worker/public-data/market-ticket-price.json";
+import publicForecast from "../../worker/public-data/area-visitor-forecast.json";
 
 const emptyMarket = {
   season: "2026-27", checkedAt: "2026-12-28T00:00:00Z",
@@ -9,6 +11,12 @@ const emptyMarket = {
 };
 
 const areaEmpty = { history: [] };
+
+function assertVisibleQuotedValues(question: string): void {
+  const values = [...question.matchAll(/「([^」]+)」/g)].map((match) => match[1]);
+  expect(values.length).toBeGreaterThan(0);
+  for (const value of values) expect(document.body.textContent).toContain(value);
+}
 
 describe("SeasonPassSalesPlanScreen", () => {
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -62,5 +70,26 @@ describe("SeasonPassSalesPlanScreen", () => {
     expect(screen.getByText(/計算 1/)).toBeInTheDocument();
     expect(screen.getByText(/計算 2/)).toBeInTheDocument();
     expect(screen.queryByText(/株式会社/)).not.toBeInTheDocument();
+  });
+
+  it.each(["season_pass", "advance_ticket"] as const)("reports visible examples for %s", async (ticketType) => {
+    const onExampleQuestionsChange = vi.fn();
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("area-visitor-forecast")) return Promise.resolve(Response.json(publicForecast));
+      if (url.includes("market-ticket-price")) return Promise.resolve(Response.json(publicMarket));
+      return Promise.resolve(Response.json({ records: [] }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const view = render(<SeasonPassSalesPlanScreen facilityId="facility-a" periodDays={7} onExampleQuestionsChange={onExampleQuestionsChange} />);
+    await waitFor(() => expect(onExampleQuestionsChange.mock.calls.at(-1)?.[0]).toHaveLength(3));
+    if (ticketType === "advance_ticket") {
+      fireEvent.change(screen.getByLabelText("券の種類"), { target: { value: ticketType } });
+      await waitFor(() => expect(onExampleQuestionsChange.mock.calls.at(-1)?.[0]).toHaveLength(3));
+    }
+    const questions = onExampleQuestionsChange.mock.calls.at(-1)?.[0] as readonly string[];
+    for (const question of questions) assertVisibleQuotedValues(question);
+    view.unmount();
+    expect(onExampleQuestionsChange.mock.calls.at(-1)?.[0]).toEqual([]);
   });
 });

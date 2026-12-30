@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AreaVisitorForecastScreen from "./index";
@@ -61,5 +61,19 @@ describe("AreaVisitorForecastScreen", () => {
     expect(screen.getByLabelText("月別来場者数予測チャート")).toBeInTheDocument();
     expect(screen.getByText("月別の来場者数（単位: 千人）。12月から3月の4か月を表示")).toBeInTheDocument();
     expect(screen.getByText("来場者数（単位: 千人）。実績は観測後に入ります")).toBeInTheDocument();
+  });
+
+  it("reports examples whose quoted values are visible and clears them on unmount", async () => {
+    const onExampleQuestionsChange = vi.fn();
+    const view = render(<AreaVisitorForecastScreen facilityId="facility-a" periodDays={7} data={forecast} onExampleQuestionsChange={onExampleQuestionsChange} />);
+    await waitFor(() => expect(onExampleQuestionsChange.mock.calls.at(-1)?.[0]).toHaveLength(3));
+    const questions = onExampleQuestionsChange.mock.calls.at(-1)?.[0] as readonly string[];
+    for (const question of questions) {
+      const values = [...question.matchAll(/「([^」]+)」/g)].map((match) => match[1]);
+      expect(values.length).toBeGreaterThan(0);
+      for (const value of values) expect(document.body.textContent).toContain(value);
+    }
+    view.unmount();
+    expect(onExampleQuestionsChange.mock.calls.at(-1)?.[0]).toEqual([]);
   });
 });
