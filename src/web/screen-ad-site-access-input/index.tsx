@@ -8,10 +8,12 @@ export default function AdSiteAccessInputScreen({
   facilityId,
   facilities,
   onExampleQuestionsChange,
+  registrationGuidanceReleased = false,
 }: {
   facilityId: string;
   facilities: WebFacility[];
   onExampleQuestionsChange?: (questions: readonly string[]) => void;
+  registrationGuidanceReleased?: boolean;
 }) {
   const [selectedFacilityId, setSelectedFacilityId] = useState(facilityId);
   useEffect(() => setSelectedFacilityId(facilityId), [facilityId]);
@@ -33,6 +35,7 @@ export default function AdSiteAccessInputScreen({
       onSiteSessionCountChange={form.setSiteSessionCount}
       onCancel={form.reset}
       onSubmit={form.submit}
+      registrationGuidanceReleased={registrationGuidanceReleased}
     />
   );
 }

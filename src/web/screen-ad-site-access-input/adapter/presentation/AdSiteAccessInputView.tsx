@@ -24,6 +24,7 @@ type AdSiteAccessInputViewProps = {
   onSiteSessionCountChange: (value: string) => void;
   onCancel?: () => void;
   onSubmit: () => Promise<void>;
+  registrationGuidanceReleased?: boolean;
 };
 
 export function AdSiteAccessInputView({
@@ -45,6 +46,7 @@ export function AdSiteAccessInputView({
   onSiteSessionCountChange,
   onCancel = () => undefined,
   onSubmit,
+  registrationGuidanceReleased = false,
 }: AdSiteAccessInputViewProps) {
   const fields = [
     { label: "広告費（円）", value: adCostYen, change: onAdCostYenChange },
@@ -163,7 +165,7 @@ export function AdSiteAccessInputView({
                   <td>{numberFormat.format(record.impressionCount)}</td>
                   <td>{numberFormat.format(record.clickCount)}</td>
                   <td>{numberFormat.format(record.siteSessionCount)}</td>
-                  <td>{japaneseDateOfInstant(record.createdAtIso)}</td>
+                  <td>{registrationGuidanceReleased ? japaneseDateOfInstant(record.createdAtIso) : record.createdAtIso.slice(0, 10)}</td>
                 </tr>
               ))
             )}

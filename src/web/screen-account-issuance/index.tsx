@@ -11,10 +11,12 @@ export function AccountIssuancePage({
   tenantId = null,
   tenants = EMPTY_TENANTS,
   onTenantChange,
+  registrationGuidanceReleased = false,
 }: {
   tenantId?: string | null;
   tenants?: readonly { id: string; name: string }[];
   onTenantChange?: (tenantId: string) => void;
+  registrationGuidanceReleased?: boolean;
 }) {
   const [loadedTenants, setLoadedTenants] = useState<
     readonly { id: string; name: string }[]
@@ -76,6 +78,7 @@ export function AccountIssuancePage({
         setSelectedTenantId(nextTenantId);
         onTenantChange?.(nextTenantId);
       }}
+      registrationGuidanceReleased={registrationGuidanceReleased}
     />
   );
 }

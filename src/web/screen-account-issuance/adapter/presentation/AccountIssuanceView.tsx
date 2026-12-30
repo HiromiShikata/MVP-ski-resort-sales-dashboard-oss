@@ -53,6 +53,7 @@ export type AccountIssuanceViewProps = Partial<AccountIssuanceViewModel> & {
   roleNames?: readonly string[];
   view?: unknown;
   unassignedSection?: React.ReactNode;
+  registrationGuidanceReleased?: boolean;
 };
 const registeredNames = (items: readonly { name: string }[]) =>
   items.length === 0 ? "" : `（${items.map((item) => item.name).join("・")}）`;
@@ -82,6 +83,7 @@ export function AccountIssuanceView({
   tenantId = null,
   onTenantChange,
   unassignedSection = null,
+  registrationGuidanceReleased = false,
 }: AccountIssuanceViewProps) {
   const [loginId, setLoginId] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -218,7 +220,13 @@ export function AccountIssuanceView({
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
           <div className="rounded-lg border bg-white p-5 shadow-sm">
             <h3 className="mb-3 text-lg font-semibold">初期パスワード</h3>
-            {issued.length > 0 ? (
+            {issued.length > 0 && !registrationGuidanceReleased ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <code className="rounded bg-slate-100 px-3 py-2">{issued[0].initialPassword}</code>
+                <button type="button" onClick={() => void navigator.clipboard?.writeText(issued[0].initialPassword)} className="rounded-md border px-3 py-2 text-sm">コピー</button>
+                <button type="button" onClick={clearIssued} className="rounded-md border px-3 py-2 text-sm">閉じる</button>
+              </div>
+            ) : issued.length > 0 ? (
               <div className="grid min-w-0 gap-3">
                 <div className="min-w-0 overflow-x-auto">
                   <table className="w-full text-left text-sm">
@@ -280,9 +288,21 @@ export function AccountIssuanceView({
               <p className="text-sm text-gray-500">1回だけ表示されます</p>
             )}
           </div>
+          {!registrationGuidanceReleased && (
+            <div className="rounded-lg border bg-white p-5 shadow-sm">
+              <h3 className="mb-3 text-lg font-semibold">CSVで発行</h3>
+              <input type="file" accept=".csv,text/csv" className="w-full min-w-0 max-w-full" onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) void file.text().then(importCsv);
+              }} />
+              {csvResults.length > 0 && <ul className="mt-3 grid gap-1 text-sm">
+                {csvResults.map((result, index) => <li key={`${result.loginId}-${index}`} className={result.ok ? "text-green-700" : "text-red-700"}>{result.loginId || "CSV"}: {result.message}</li>)}
+              </ul>}
+            </div>
+          )}
         </div>
       </div>
-      <div className="min-w-0 rounded-lg border bg-white p-5 shadow-sm">
+      {registrationGuidanceReleased && <div className="min-w-0 rounded-lg border bg-white p-5 shadow-sm">
         <h3 className="mb-3 text-lg font-semibold">CSVで発行</h3>
         <CsvImportGuide
           description="1行目は見出しで、次の順に書きます。1行が1アカウントです。値にカンマは使えません。"
@@ -305,7 +325,7 @@ export function AccountIssuanceView({
             ))}
           </ul>
         )}
-      </div>
+      </div>}
       <div className="overflow-x-auto rounded-lg border bg-white p-5 shadow-sm">
         <h3 className="mb-3 text-lg font-semibold">発行したアカウント</h3>
         <table className="w-full whitespace-nowrap text-left text-sm">
@@ -347,7 +367,7 @@ export function AccountIssuanceView({
                       .filter(Boolean)
                       .join("、") || "—"}
                   </td>
-                  <td>{japaneseDateOfInstant(account.createdAt)}</td>
+                  <td>{registrationGuidanceReleased ? japaneseDateOfInstant(account.createdAt) : account.createdAt.slice(0, 10)}</td>
                 </tr>
               ))
             )}

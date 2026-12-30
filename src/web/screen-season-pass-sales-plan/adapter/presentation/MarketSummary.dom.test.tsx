@@ -16,6 +16,7 @@ describe("MarketSummary", () => {
   afterEach(cleanup);
   it("computes the counts and the median range from the product months", () => {
     render(<MarketSummary
+      registrationGuidanceReleased={true}
       product={{
         listCount: 12, datedListCount: 9, undatedListCount: 3, sellerCount: 4,
         months: [month("2026-03", 10), month("2026-04", 25), month("2026-05", null)],
@@ -57,6 +58,7 @@ describe("MarketSummary", () => {
   ])("renders the $name before the existing heading", ({ product, ticketLabel, trend, fewLists }) => {
     render(
       <MarketSummary
+        registrationGuidanceReleased={true}
         product={product}
         ticketLabel={ticketLabel}
         season="2026-27"
@@ -73,6 +75,7 @@ describe("MarketSummary", () => {
 
   it("states that no discount is listed when no month has a median", () => {
     render(<MarketSummary
+      registrationGuidanceReleased={true}
       product={{
         listCount: 0, datedListCount: 0, undatedListCount: 0, sellerCount: 0,
         months: [month("2026-03", null)], firstSaleMonth: [], priceLevelCount: [], withLimitCount: 0, withPerksCount: 0,
@@ -87,5 +90,21 @@ describe("MarketSummary", () => {
     expect(screen.getByText("白馬エリアの来場者数の月別の平均は出せません")).toBeInTheDocument();
     expect(screen.queryByText(/割引率の中央値が20%以上/)).not.toBeInTheDocument();
     expect(screen.queryByText(/件数の少ない月/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { registrationGuidanceReleased: false, expected: "販売記録を登録すると、売上の見込みが出ます" },
+    { registrationGuidanceReleased: true, expected: "販売記録を登録すると、売上の見込みが出ます。" },
+  ])("renders the public-data limitation sentence in the switch=$registrationGuidanceReleased state", ({ registrationGuidanceReleased, expected }) => {
+    render(<MarketSummary
+      registrationGuidanceReleased={registrationGuidanceReleased}
+      product={{ listCount: 0, datedListCount: 0, undatedListCount: 0, sellerCount: 0, months: [], firstSaleMonth: [], priceLevelCount: [], withLimitCount: 0, withPerksCount: 0 }}
+      ticketLabel="前売り券"
+      season="2026-27"
+      checkedAt="2026-12-28T00:00:00Z"
+      visitorAverages={[]}
+    />);
+    const limitation = screen.getByRole("heading", { name: "公開データでは分からないこと" }).nextElementSibling;
+    expect(limitation?.textContent).toBe(`価格ごとの販売枚数は公表されていないため、売上が最大になる時期と金額は出せません。${expected}`);
   });
 });

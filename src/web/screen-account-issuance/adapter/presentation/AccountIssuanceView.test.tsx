@@ -13,6 +13,7 @@ describe("AccountIssuanceView", () => {
   it("shows every issued account and copy buttons", () => {
     const html = renderToStaticMarkup(
       <AccountIssuanceView
+        registrationGuidanceReleased={true}
         issued={[
           { loginId: "alice", initialPassword: "alice-password" },
           { loginId: "bob", initialPassword: "bob-password" },
@@ -24,5 +25,21 @@ describe("AccountIssuanceView", () => {
     for (const value of ["ログインID", "初期パスワード", "alice", "alice-password", "bob", "bob-password", "aliceの初期パスワードをコピー", "bobの初期パスワードをコピー", "すべてコピー", "閉じる"]) {
       expect(html).toContain(value);
     }
+  });
+
+  it.each([
+    { registrationGuidanceReleased: false, table: true },
+    { registrationGuidanceReleased: true, table: true },
+  ])("renders the issued-password display in the switch=$registrationGuidanceReleased state", ({ registrationGuidanceReleased, table }) => {
+    const html = renderToStaticMarkup(
+      <AccountIssuanceView
+        registrationGuidanceReleased={registrationGuidanceReleased}
+        issued={[{ loginId: "alice", initialPassword: "alice-password" }, { loginId: "bob", initialPassword: "bob-password" }]}
+        clearIssued={() => undefined}
+      />,
+    );
+    expect(html.includes("<table")).toBe(table);
+    expect(html).toContain("alice-password");
+    expect(html.includes("bob-password")).toBe(registrationGuidanceReleased);
   });
 });
