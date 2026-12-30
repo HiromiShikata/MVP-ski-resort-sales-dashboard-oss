@@ -7,7 +7,7 @@ export const ticketTierSalesLimits = {
   requestBodyBytes: 2 * 1024 * 1024,
 } as const;
 
-const messages = {
+export const ticketTierSalesLimitMessages = {
   season: "シーズンは10文字以内で入力してください",
   tierName: "段階は100文字以内で入力してください",
   saleDate: "販売日は10文字以内で入力してください",
@@ -24,20 +24,18 @@ export function ticketTierSalesLengthErrors(record: {
 }): string[] {
   const errors: string[] = [];
   if ([...record.season].length > ticketTierSalesLimits.seasonCharacters)
-    errors.push(messages.season);
+    errors.push(ticketTierSalesLimitMessages.season);
   if ([...record.tierName].length > ticketTierSalesLimits.tierNameCharacters)
-    errors.push(messages.tierName);
+    errors.push(ticketTierSalesLimitMessages.tierName);
   if ([...record.saleDate].length > ticketTierSalesLimits.saleDateCharacters)
-    errors.push(messages.saleDate);
+    errors.push(ticketTierSalesLimitMessages.saleDate);
   if ([...record.perks].length > ticketTierSalesLimits.perksCharacters)
-    errors.push(messages.perks);
+    errors.push(ticketTierSalesLimitMessages.perks);
   return errors;
 }
 
 export function ticketTierSalesBodyError(body: string): string | null {
   return new TextEncoder().encode(body).byteLength > ticketTierSalesLimits.requestBodyBytes
-    ? messages.requestBody
+    ? ticketTierSalesLimitMessages.requestBody
     : null;
 }
-
-export { messages as ticketTierSalesLimitMessages };

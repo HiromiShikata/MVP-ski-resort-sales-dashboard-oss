@@ -87,7 +87,7 @@ export function useSeasonPassSalesPlan(
       const response = await fetch(`${APP_BASE_PATH}/api/ticket-tier-sales`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ facilityId, record }),
+        body,
         credentials: "same-origin",
       });
       if (!response.ok) {
@@ -110,9 +110,7 @@ export function useSeasonPassSalesPlan(
       if (
         !parsed.ok &&
         parsed.errors.some(
-          (error) =>
-            error.reason === ticketTierSalesLimitMessages.csvDataRows ||
-            Object.values(ticketTierSalesLimitMessages).includes(error.reason),
+          (error) => Object.values(ticketTierSalesLimitMessages).some((message) => message === error.reason),
         )
       ) {
         setCsvErrors(parsed.errors);
@@ -123,7 +121,7 @@ export function useSeasonPassSalesPlan(
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ facilityId, csv }),
+          body,
           credentials: "same-origin",
         },
       );
