@@ -79,6 +79,17 @@ test("the facility and account registration screens follow the registration guid
   await signIn(page, serverBaseURL);
   await createEmptyFacility(page, testInfo);
 
+  await openScreen(page, "売上の登録");
+  const salesMain = page.getByRole("main");
+  if (guidanceReleased) {
+    await expect(salesMain.getByRole("columnheader", { name: "見出し" })).toBeVisible();
+    await expect(salesMain.getByRole("link", { name: "見本のCSVをダウンロード" })).toBeVisible();
+  } else {
+    await expect(salesMain.getByText("date,facility,category,sales_yen,visitors", { exact: true })).toBeVisible();
+    await expect(salesMain.getByRole("columnheader", { name: "見出し" })).toBeVisible();
+    await expect(salesMain.getByRole("link", { name: "サンプルCSVをダウンロード" })).toBeVisible();
+  }
+
   await openRegistrationScreen(page, "施設の登録");
   const facilityMain = page.getByRole("main");
   if (guidanceReleased) {
