@@ -43,6 +43,15 @@ export function parseScreenRoute(pathname: string, search: string): ScreenRoute 
   };
 }
 
+export function urlNamesScreen(pathname: string): boolean {
+  const path = pathname.startsWith(`${APP_BASE_PATH}/`)
+    ? pathname.slice(APP_BASE_PATH.length + 1)
+    : pathname === APP_BASE_PATH
+      ? ""
+      : pathname.replace(/^\/+/, "");
+  return isScreenKey(path);
+}
+
 export function buildScreenUrl(route: ScreenRoute): string {
   const query = new URLSearchParams();
   if (route.facilityId !== null) query.set("facility", route.facilityId);

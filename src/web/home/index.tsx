@@ -6,6 +6,7 @@ import { sendsScreenContext } from "../ai-question/domain/ai-question-screen-con
 import { useAiQuestionPanel } from "../ai-question/adapter/repository/useAiQuestionPanel";
 import { HomeView } from "./adapter/presentation/HomeView";
 import { useFacilities } from "./adapter/repository/useFacilities";
+import { useSalesRegistrationStatus } from "./adapter/repository/useSalesRegistrationStatus";
 import { useLogout } from "./adapter/repository/useLogout";
 import {
   defaultPeriodDays,
@@ -16,10 +17,9 @@ import {
 } from "./domain/screens";
 import { findScreenComponent } from "./screen-registry";
 import { facilityTypeOptions, type WebFacility } from "../domain/facility";
-import { buildScreenUrl, parseScreenRoute } from "./domain/route";
-import { isPermitted, type Area } from "../../domain/auth/permission";
-import { settingsAreaDefinitions } from "../domain/settings";
-import { isReleasableScreenKey } from "../../domain/screen-release/screen-release";
+import { buildScreenUrl, parseScreenRoute, urlNamesScreen } from "./domain/route";
+import { canReadScreen, permissionAreaOf } from "./domain/screen-access";
+import { landingScreenKey } from "./domain/landing-screen";
 
 export function HomePage({
   user,
@@ -29,7 +29,7 @@ export function HomePage({
   onLoggedOut: () => void;
 }) {
   const { logout, failure } = useLogout(onLoggedOut);
-  const { facilities, error: facilitiesError, addFacility } = useFacilities();
+  const { facilities, loaded: facilitiesLoaded, error: facilitiesError, addFacility } = useFacilities();
   const initialRoute =
     typeof window === "undefined"
       ? {
@@ -39,11 +39,13 @@ export function HomePage({
           tenantId: null,
         }
       : parseScreenRoute(window.location.pathname, window.location.search);
+  const initialUrlNamesScreen =
+    typeof window !== "undefined" && urlNamesScreen(window.location.pathname);
   const [selectedFacilityId, setSelectedFacilityId] = useState(
     initialRoute.facilityId ?? "",
   );
-  const [activeScreenKey, setActiveScreenKey] = useState<ScreenKey>(
-    initialRoute.screen,
+  const [urlScreen, setUrlScreen] = useState<ScreenKey | null>(
+    initialUrlNamesScreen ? initialRoute.screen : null,
   );
   const [periodDays, setPeriodDays] = useState<PeriodDays>(
     initialRoute.periodDays,
@@ -58,7 +60,7 @@ export function HomePage({
     tenantId?: string | null;
   }) => {
     const next = buildScreenUrl({
-      screen: route.screen ?? activeScreenKey,
+      screen: route.screen ?? (effectiveKey ?? defaultScreenKey),
       facilityId:
         route.facilityId === undefined
           ? selectedFacilityId || null
@@ -74,7 +76,7 @@ export function HomePage({
         window.location.pathname,
         window.location.search,
       );
-      setActiveScreenKey(route.screen);
+      setUrlScreen(urlNamesScreen(window.location.pathname) ? route.screen : null);
       setSelectedFacilityId(route.facilityId ?? "");
       setPeriodDays(route.periodDays);
       setTenantId(route.tenantId);
@@ -89,54 +91,35 @@ export function HomePage({
     )
       setSelectedFacilityId(facilities[0].id);
   }, [facilities, selectedFacilityId]);
+  const role = user.role;
+  const seasonPassPlanVisible = canReadScreen({
+    role,
+    releasedScreens: user.releasedScreens,
+    key: "season-pass-sales-plan",
+  });
+  const registration = useSalesRegistrationStatus(
+    facilities,
+    urlScreen === null && seasonPassPlanVisible,
+    facilitiesLoaded,
+  );
+  const effectiveKey = urlScreen ?? landingScreenKey({
+    seasonPassPlanVisible,
+    registration,
+  });
+  const panelScreenKey = effectiveKey ?? defaultScreenKey;
   const activeEntry =
-    screenEntries.find((entry) => entry.key === activeScreenKey) ??
+    screenEntries.find((entry) => entry.key === panelScreenKey) ??
     screenEntries[0];
   const ActiveScreen = findScreenComponent(activeEntry.folder);
-  const permissionAreas: Partial<Record<ScreenKey, Area>> = {
-    "facility-comparison": "facility-comparison",
-    "daily-sales-weather": "daily-sales-weather",
-    "advance-ticket-lead-time": "advance-ticket-lead-time",
-    "ai-sales-forecast": "ai-sales-forecast",
-    "ad-site-access": "ad-site-access",
-    "sales-registration": "sales-registration",
-    "advance-ticket-input": "advance-ticket-input",
-    "ad-site-access-input": "ad-site-access-input",
-    "facility-registration": "facility-registration",
-    "season-pass-sales-plan": "season-pass-sales-plan",
-    "area-visitor-forecast": "area-visitor-forecast",
-  };
-  const permissionArea = (key: ScreenKey): Area | null =>
-    permissionAreas[key] ??
-    settingsAreaDefinitions.find((definition) => definition.screenKey === key)
-      ?.area ??
-    null;
-  const aiQuestionAreas: Area[] = [permissionArea(activeScreenKey) ?? "facility-registration"];
+  const aiQuestionAreas = [permissionAreaOf(panelScreenKey) ?? "facility-registration"];
   const aiQuestion = useAiQuestionPanel();
   const { reset: resetAiQuestion } = aiQuestion;
   useEffect(() => {
     resetAiQuestion();
-  }, [activeScreenKey, selectedFacilityId, periodDays, tenantId, resetAiQuestion]);
-  const role = user.role;
-  const canRead = (key: ScreenKey) =>
-    role !== undefined &&
-    (!isReleasableScreenKey(key) || (user.releasedScreens ?? []).includes(key)) &&
-    (key === "settings"
-      ? settingsAreaDefinitions.some(({ area }) =>
-          isPermitted(role, area, "read"),
-        )
-      : permissionArea(key) === null
-        ? true
-        : isPermitted(
-            role,
-            permissionArea(key) as Area,
-            key.endsWith("input") ||
-              key === "sales-registration" ||
-              key === "facility-registration"
-              ? "write"
-              : "read",
-          ));
-  const visibleScreens = screenEntries.filter((entry) => canRead(entry.key));
+  }, [panelScreenKey, selectedFacilityId, periodDays, tenantId, resetAiQuestion]);
+  const visibleScreens = screenEntries.filter((entry) =>
+    canReadScreen({ role, releasedScreens: user.releasedScreens, key: entry.key }),
+  );
   const onRegistered = (facility: WebFacility) => {
     const existingFacility = facilities.find((item) => item.name === facility.name);
     const selectedFacility = existingFacility ?? facility;
@@ -144,7 +127,9 @@ export function HomePage({
     setSelectedFacilityId(selectedFacility.id);
     navigate({ facilityId: selectedFacility.id });
   };
-  const content = !canRead(activeScreenKey) ? (
+  const content = effectiveKey === null ? (
+    <p className="rounded-lg border bg-white p-6 text-sm">読み込み中</p>
+  ) : !canReadScreen({ role, releasedScreens: user.releasedScreens, key: effectiveKey }) ? (
     <div className="rounded-lg border bg-white p-8 text-center text-sm">
       権限がありません
     </div>
@@ -155,7 +140,7 @@ export function HomePage({
       facilities={facilities}
       onRegistered={onRegistered}
       onOpen={(screen) => {
-        setActiveScreenKey(screen);
+        setUrlScreen(screen);
         navigate({ screen });
       }}
       role={role}
@@ -172,9 +157,9 @@ export function HomePage({
       logoutFailure={failure}
       facilitiesError={facilitiesError}
       screens={visibleScreens}
-      activeScreenKey={activeScreenKey}
+      activeScreenKey={panelScreenKey}
       onSelectScreen={(screen) => {
-        setActiveScreenKey(screen);
+        setUrlScreen(screen);
         navigate({ screen });
       }}
       facilities={facilities}
@@ -203,9 +188,9 @@ export function HomePage({
           void aiQuestion.submit({
             areas: [...areas],
             question,
-            screenTitle: activeEntry.label,
+                screenTitle: activeEntry.label,
             screenContext:
-              sendsScreenContext(activeScreenKey) && screenContentRef.current
+                sendsScreenContext(panelScreenKey) && screenContentRef.current
                 ? readScreenContext(screenContentRef.current)
                 : "",
           })

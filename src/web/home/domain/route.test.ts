@@ -50,17 +50,19 @@ describe("screen route state", () => {
     });
   });
 
-  it.each([
+  const urlNameCases: readonly [string, string, boolean][] = [
     ...screenEntries.map(({ key }) => [
       `names ${key}`,
       `${APP_BASE_PATH}/${key}`,
       true,
-    ] as const),
+    ] as [string, string, boolean]),
     ["does not name the base path", APP_BASE_PATH, false],
     ["does not name the base path with a trailing slash", `${APP_BASE_PATH}/`, false],
     ["does not name an unknown path", `${APP_BASE_PATH}/unknown`, false],
     ["does not name the root path", "/", false],
-  ])("%s", (_description, pathname, expected) => {
+  ];
+
+  it.each(urlNameCases)("%s", (_description, pathname, expected) => {
     expect(urlNamesScreen(pathname)).toBe(expected);
   });
 });
