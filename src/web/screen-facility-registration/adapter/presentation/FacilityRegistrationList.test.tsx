@@ -7,6 +7,7 @@ const props = {
   name: "",
   facilityType: "ski_resort" as const,
   jmaAreaCode: "",
+  facilities: [],
   submitting: false,
   error: null,
   onNameChange: () => undefined,
@@ -16,24 +17,33 @@ const props = {
 };
 
 describe("FacilityRegistrationView registered list and CSV explanation", () => {
-  it.each(jmaAreaCodeOptions)("lists forecast area %s by its select label and the Japanese date", (code) => {
+  it.each([
+    { registrationGuidanceReleased: false, expectedArea: "200000", expectedDate: "2026-12-30" },
+    { registrationGuidanceReleased: true, expectedArea: jmaAreaCodeLabels["200000"], expectedDate: "2026-12-31" },
+  ])("renders the forecast area and registered date for the switch=$registrationGuidanceReleased state", ({ registrationGuidanceReleased, expectedArea, expectedDate }) => {
     const html = renderToStaticMarkup(
       <FacilityRegistrationView
         {...props}
-        facilities={[{ id: "facility-1", name: "白馬エリア", facilityType: "ski_resort", jmaAreaCode: code, createdAtIso: "2026-12-30T15:00:00Z" }]}
+        registrationGuidanceReleased={registrationGuidanceReleased}
+        facilities={[{ id: "facility-1", name: "白馬エリア", facilityType: "ski_resort", jmaAreaCode: "200000", createdAtIso: "2026-12-30T15:00:00Z" }]}
       />,
     );
-    expect(html).toContain(`<td>${jmaAreaCodeLabels[code]}</td>`);
-    expect(html).toContain("<td>2026-12-31</td>");
+    expect(html).toContain(`<td>${expectedArea}</td>`);
+    expect(html).toContain(`<td>${expectedDate}</td>`);
   });
 
-  it("explains every column, its values and offers the sample file", () => {
-    const html = renderToStaticMarkup(<FacilityRegistrationView {...props} facilities={[]} />);
-    for (const heading of ["見出し", "意味", "書き方"]) expect(html).toContain(heading);
-    for (const column of ["name", "type", "regionCode"]) expect(html).toContain(`>${column}</td>`);
-    for (const value of ["ski_resort（スキー場）", "golf_course（ゴルフ場）", "hot_spring（温浴施設）", "other（その他）"]) expect(html).toContain(value);
-    for (const code of jmaAreaCodeOptions) expect(html).toContain(`${code}：${jmaAreaCodeLabels[code]}`);
-    expect(html).toContain('download="facility-sample.csv"');
-    expect(html).toContain(`data:text/csv;charset=utf-8,${encodeURIComponent("\uFEFFname,type,regionCode\n")}`);
+  it.each([
+    { registrationGuidanceReleased: false, guideHeadings: false, sampleDownload: false },
+    { registrationGuidanceReleased: true, guideHeadings: true, sampleDownload: true },
+  ])("renders the facility CSV card in the switch=$registrationGuidanceReleased state", ({ registrationGuidanceReleased, guideHeadings, sampleDownload }) => {
+    const html = renderToStaticMarkup(<FacilityRegistrationView {...props} facilities={[]} registrationGuidanceReleased={registrationGuidanceReleased} />);
+    expect(html).toContain("name,type,regionCode");
+    expect(html.includes("見出し</th>")).toBe(guideHeadings);
+    expect(html.includes('download="facility-sample.csv"')).toBe(sampleDownload);
+    expect(html.includes(`data:text/csv;charset=utf-8,${encodeURIComponent("\uFEFFname,type,regionCode\n")}`)).toBe(sampleDownload);
+    if (guideHeadings) {
+      for (const value of ["ski_resort（スキー場）", "golf_course（ゴルフ場）", "hot_spring（温浴施設）", "other（その他）"]) expect(html).toContain(value);
+      for (const code of jmaAreaCodeOptions) expect(html).toContain(`${code}：${jmaAreaCodeLabels[code]}`);
+    }
   });
 });

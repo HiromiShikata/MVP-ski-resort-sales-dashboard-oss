@@ -38,13 +38,42 @@ test("the four analysis screens follow the registration guidance release switch"
     const panel = page.getByRole("complementary", { name: "AI に質問" });
     const examples = panel.getByRole("button").filter({ hasText: /.+/ }).filter({ hasNotText: "送信" });
     if (guidanceReleased) {
-      const guidanceCount = await main.getByText(message, { exact: true }).count();
-      await expect(main.getByRole("button", { name: "施設の登録", exact: true })).toHaveCount(guidanceCount);
+      const guidance = main.getByText(message, { exact: true });
+      const action = main.getByRole("button", { name: "施設の登録", exact: true });
+      await expect(guidance).toBeVisible();
+      await expect(action).toBeVisible();
       await expect(examples).toHaveCount(3);
     } else {
       await expect(main.getByText(message, { exact: true })).toHaveCount(0);
       await expect(main.getByRole("button", { name: "施設の登録", exact: true })).toHaveCount(0);
       await expect(examples).toHaveCount(0);
     }
+  }
+});
+
+
+test("the facility and account registration screens follow the registration guidance release switch", async ({ page }, testInfo) => {
+  const guidanceReleased = testInfo.project.name.endsWith("-on");
+  const serverBaseURL = guidanceReleased ? "http://127.0.0.1:18790" : "http://127.0.0.1:18788";
+  await signIn(page, serverBaseURL);
+
+  await openScreen(page, "施設の登録");
+  const facilityMain = page.getByRole("main");
+  if (guidanceReleased) {
+    await expect(facilityMain.getByRole("columnheader", { name: "見出し" })).toBeVisible();
+    await expect(facilityMain.getByRole("link", { name: "見本のCSVをダウンロード" })).toBeVisible();
+  } else {
+    await expect(facilityMain.getByText("name,type,regionCode", { exact: true })).toBeVisible();
+    await expect(facilityMain.getByRole("columnheader", { name: "見出し" })).toHaveCount(0);
+  }
+
+  await openScreen(page, "アカウント発行");
+  const accountMain = page.getByRole("main");
+  if (guidanceReleased) {
+    await expect(accountMain.getByRole("columnheader", { name: "見出し" })).toBeVisible();
+    await expect(accountMain.getByRole("link", { name: "見本のCSVをダウンロード" })).toBeVisible();
+  } else {
+    await expect(accountMain.getByRole("columnheader", { name: "見出し" })).toHaveCount(0);
+    await expect(accountMain.getByRole("heading", { name: "CSVで発行" })).toBeVisible();
   }
 });

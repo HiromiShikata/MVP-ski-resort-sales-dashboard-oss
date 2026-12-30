@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { jmaAreaCodeLabels } from "../../../domain/facility";
 import { FacilityRegistrationView } from "./FacilityRegistrationView";
 
 const emptyProps = {
@@ -37,12 +38,13 @@ describe("FacilityRegistrationView", () => {
     const html = renderToStaticMarkup(
       <FacilityRegistrationView
         {...emptyProps}
+        registrationGuidanceReleased={true}
         facilities={[{ id: "facility-1", name: "北の森", facilityType: "ski_resort", jmaAreaCode: "200000", createdAtIso: "2026-12-01T00:00:00.000Z" }]}
       />,
     );
 
     expect(html).toContain("北の森");
     expect(html).toContain("スキー場");
-    expect(html).toContain("200000");
+    expect(html).toContain(jmaAreaCodeLabels["200000"]);
   });
 });
