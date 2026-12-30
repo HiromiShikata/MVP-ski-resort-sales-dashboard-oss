@@ -432,8 +432,12 @@ describe("AI question examples from screen values", () => {
     const delayedSales = new Promise<Response>((resolve) => { resolveSales = resolve; });
     fetchMock.mockImplementation((url, request) => url.includes("/api/sales-records") ? delayedSales : defaultFetch(url, request));
     const sightings: string[] = [];
-    const observer = new MutationObserver(() => {
-      if (document.body.textContent?.includes(message)) sightings.push(message);
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node.textContent?.includes(message)) sightings.push(message);
+        }
+      }
     });
     observer.observe(document.body, { subtree: true, childList: true, characterData: true });
 
@@ -483,6 +487,8 @@ describe("AI question examples from screen values", () => {
       }))
       : defaultFetch(url, request));
     renderHome("ai-sales-forecast");
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/sales-records"))).toBe(true));
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/forecast"))).toBe(true));
     const panel = await screen.findByRole("complementary", { name: "AI に質問" });
     await waitFor(() => expect(exampleButtons(panel)).toHaveLength(3));
     const content = mainContent().textContent ?? "";
