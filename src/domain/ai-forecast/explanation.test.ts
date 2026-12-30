@@ -40,7 +40,7 @@ describe("buildExplanationMessages", () => {
         { date: "2026-12-28", weather: "曇", temperatureMaxCelsius: 3, temperatureMinCelsius: -4 },
         { date: "2026-12-29", weather: "晴", temperatureMaxCelsius: 2, temperatureMinCelsius: -5 },
       ],
-      adjustment: { applied: true, reason: "気温補正", sampleDays: 5 },
+      adjustment: { applied: true, slopeYenPerCelsius: 100, meanObservedMaxCelsius: 0, sampleDays: 5 },
     });
 
     expect(isWithinWorkersAiInputBudget(messages)).toBe(true);
