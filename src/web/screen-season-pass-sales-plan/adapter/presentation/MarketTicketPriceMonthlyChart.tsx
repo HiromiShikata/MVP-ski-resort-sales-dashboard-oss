@@ -71,7 +71,12 @@ export function MarketTicketPriceMonthlyChart({
               <YAxis width={40} tick={{ fontSize: 11 }} allowDecimals={false} />
               <Tooltip />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="listCount" name="料金表の件数（件）" fill="#64748b" />
+              <Bar
+                dataKey="listCount"
+                name="料金表の件数（件）"
+                fill="#64748b"
+                isAnimationActive={false}
+              />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
@@ -93,6 +98,7 @@ export function MarketTicketPriceMonthlyChart({
                 fill="transparent"
                 stroke="none"
                 legendType="none"
+                isAnimationActive={false}
               />
               <Area
                 dataKey="band"
@@ -100,12 +106,14 @@ export function MarketTicketPriceMonthlyChart({
                 stackId="discount"
                 fill="#93c5fd"
                 stroke="none"
+                isAnimationActive={false}
               />
               <Line
                 dataKey="median"
                 name="割引の中央値（%）"
                 stroke="#0f766e"
                 connectNulls
+                isAnimationActive={false}
               />
             </ComposedChart>
           </ResponsiveContainer>
