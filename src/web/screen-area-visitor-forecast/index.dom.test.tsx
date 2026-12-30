@@ -65,9 +65,25 @@ describe("AreaVisitorForecastScreen", () => {
 
   it("reports examples whose quoted values are visible and clears them on unmount", async () => {
     const onExampleQuestionsChange = vi.fn();
-    const view = render(<AreaVisitorForecastScreen facilityId="facility-a" periodDays={7} data={forecast} onExampleQuestionsChange={onExampleQuestionsChange} />);
+    const examplesForecast: AreaVisitorForecast = {
+      ...forecast,
+      forecast: {
+        ...forecast.forecast,
+        months: [
+          { month: 12, meanThousand: 100, lowThousand: 90, highThousand: 110, actualThousand: null },
+          { month: 1, meanThousand: 80, lowThousand: 70, highThousand: 90, actualThousand: null },
+          { month: "total", meanThousand: 120, lowThousand: 110, highThousand: 130, actualThousand: null },
+        ],
+      },
+    };
+    const view = render(<AreaVisitorForecastScreen facilityId="facility-a" periodDays={7} data={examplesForecast} onExampleQuestionsChange={onExampleQuestionsChange} />);
     await waitFor(() => expect(onExampleQuestionsChange.mock.calls.at(-1)?.[0]).toHaveLength(3));
     const questions = onExampleQuestionsChange.mock.calls.at(-1)?.[0] as readonly string[];
+    expect(questions).toEqual([
+      "「予測 2026-27」の12月の「予測」の「100」について教えて",
+      "「予測 2026-27」の合計の「予測」の「120」について教えて",
+      "「予測 2026-27」の1月の「予測」の「80」について教えて",
+    ]);
     for (const question of questions) {
       const values = [...question.matchAll(/「([^」]+)」/g)].map((match) => match[1]);
       expect(values.length).toBeGreaterThan(0);
