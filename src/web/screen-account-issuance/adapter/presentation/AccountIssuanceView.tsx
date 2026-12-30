@@ -221,20 +221,22 @@ export function AccountIssuanceView({
             {issued.length > 0 ? (
               <div className="grid min-w-0 gap-3">
                 <div className="min-w-0 overflow-x-auto">
-                  <table className="w-full table-fixed text-left text-sm">
+                  <table className="w-full text-left text-sm">
                     <thead>
                       <tr className="border-b text-gray-600">
-                        <th className="w-1/3 py-2">ログインID</th>
-                        <th className="w-1/3 py-2">初期パスワード</th>
-                        <th className="w-1/3 py-2" />
+                        <th className="py-2">ログインID</th>
+                        <th className="whitespace-nowrap py-2">初期パスワード</th>
+                        <th className="whitespace-nowrap py-2" />
                       </tr>
                     </thead>
                     <tbody>
                       {issued.map((account) => (
                         <tr key={account.loginId} className="border-b">
                           <td className="break-all py-2">{account.loginId}</td>
-                          <td className="break-all py-2">{account.initialPassword}</td>
-                          <td className="py-2 text-right">
+                          <td className="whitespace-nowrap py-2 font-mono text-xs">
+                            {account.initialPassword}
+                          </td>
+                          <td className="whitespace-nowrap py-2 text-right">
                             <button
                               type="button"
                               aria-label={`${account.loginId}の初期パスワードをコピー`}
