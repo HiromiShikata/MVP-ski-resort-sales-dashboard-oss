@@ -20,23 +20,13 @@ import { facilityTypeOptions, type WebFacility } from "../domain/facility";
 import { buildScreenUrl, parseScreenRoute, urlNamesScreen } from "./domain/route";
 import { canReadScreen, permissionAreaOf } from "./domain/screen-access";
 import { landingScreenKey } from "./domain/landing-screen";
-import type { ReleasableScreenKey } from "../../domain/screen-release/screen-release";
-
-type HomePageUser = Omit<AuthUserView, "releasedScreens"> & {
-  releasedScreens?: readonly ReleasableScreenKey[];
-};
-
 export function HomePage({
   user,
   onLoggedOut,
 }: {
-  user: HomePageUser;
+  user: AuthUserView;
   onLoggedOut: () => void;
 }) {
-  const viewUser: AuthUserView = {
-    ...user,
-    releasedScreens: user.releasedScreens === undefined ? undefined : [...user.releasedScreens],
-  };
   const { logout, failure } = useLogout(onLoggedOut);
   const { facilities, error: facilitiesError, addFacility } = useFacilities();
   const initialRoute =
@@ -159,7 +149,7 @@ export function HomePage({
   );
   return (
     <HomeView
-      user={viewUser}
+      user={user}
       onLogout={logout}
       logoutFailure={failure}
       facilitiesError={facilitiesError}

@@ -17,4 +17,9 @@ export class InMemorySalesRecordRepository implements SalesRecordRepository {
       .filter((record) => record.facilityId === facilityId)
       .sort((left, right) => right.date.localeCompare(left.date) || left.category.localeCompare(right.category));
   }
+
+  async existsForFacilityIds(facilityIds: string[]): Promise<boolean> {
+    const facilityIdSet = new Set(facilityIds);
+    return [...this.recordsByKey.values()].some((record) => facilityIdSet.has(record.facilityId));
+  }
 }
