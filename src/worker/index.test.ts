@@ -218,6 +218,7 @@ const fetchWorker = worker.fetch as unknown as (
 describe("worker routing with SaaS disabled", () => {
   it.each([
     { method: "GET", path: `${APP_BASE_PATH}/api/facilities` },
+    { method: "GET", path: "/api/facilities" },
     { method: "GET", path: `${APP_BASE_PATH}/api/weather` },
     { method: "GET", path: `${APP_BASE_PATH}/assets/index-abc.js` },
     { method: "GET", path: `${APP_BASE_PATH}/api/unknown` },

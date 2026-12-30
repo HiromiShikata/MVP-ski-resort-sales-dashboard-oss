@@ -53,7 +53,6 @@ export function HomePage({
   const [tenantId, setTenantId] = useState(initialRoute.tenantId);
   const [aiQuestionOpen, setAiQuestionOpen] = useState(true);
   const screenContentRef = useRef<HTMLDivElement>(null);
-  const autoSelectedFacilityRef = useRef(false);
   const navigate = (route: {
     screen?: ScreenKey;
     facilityId?: string | null;
@@ -89,10 +88,8 @@ export function HomePage({
     if (
       facilities.length > 0 &&
       !facilities.some((facility) => facility.id === selectedFacilityId)
-    ) {
-      autoSelectedFacilityRef.current = true;
+    )
       setSelectedFacilityId(facilities[0].id);
-    }
   }, [facilities, selectedFacilityId]);
   const activeEntry =
     screenEntries.find((entry) => entry.key === activeScreenKey) ??
@@ -118,10 +115,6 @@ export function HomePage({
   const aiQuestion = useAiQuestionPanel();
   const { reset: resetAiQuestion } = aiQuestion;
   useEffect(() => {
-    if (autoSelectedFacilityRef.current) {
-      autoSelectedFacilityRef.current = false;
-      return;
-    }
     resetAiQuestion();
   }, [activeScreenKey, selectedFacilityId, periodDays, tenantId, resetAiQuestion]);
   const role = user.role;

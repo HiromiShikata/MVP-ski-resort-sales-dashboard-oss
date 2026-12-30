@@ -2,8 +2,6 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomePage } from "./index";
 
-vi.mock("recharts", async (importOriginal) => ({ ...(await importOriginal<typeof import("recharts")>()), ResponsiveContainer: () => null }));
-
 const user = { id: "user-1", loginId: "login-1", displayName: "利用者", role: { id: "role-owner", name: "Owner", kind: "owner" as const, facilityScope: "all" as const, permissions: [] } };
 
 const stubFacilities = [
@@ -184,7 +182,6 @@ describe("HomePage AI question panel", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "質問を入力" }), { target: { value: "質問" } });
     fireEvent.click(screen.getByRole("button", { name: "送信" }));
     await waitFor(() => expect(screen.getByRole("status")).toBeTruthy());
-    await waitFor(() => expect(screen.getByRole("option", { name: "施設B" })).toBeTruthy());
     change();
     resolveAnswer?.(new Response(JSON.stringify({ answer: "古い画面の回答" }), { status: 200 }));
     await flushAnswerUpdate();
@@ -197,43 +194,13 @@ describe("HomePage AI question panel", () => {
     let resolveAnswer: ((response: Response) => void) | undefined;
     vi.stubGlobal("fetch", routeFetch(() => new Promise<Response>((resolve) => { resolveAnswer = resolve; })));
     renderHomePage();
-    await flushAnswerUpdate();
-    expect((screen.getByRole("combobox", { name: "施設" }) as HTMLSelectElement).value).toBe("facility-a");
+    await waitFor(() => expect((screen.getByRole("combobox", { name: "施設" }) as HTMLSelectElement).value).toBe("facility-a"));
     fireEvent.change(screen.getByRole("textbox", { name: "質問を入力" }), { target: { value: "質問" } });
     fireEvent.click(screen.getByRole("button", { name: "送信" }));
     await waitFor(() => expect(screen.getByRole("status")).toBeTruthy());
     resolveAnswer?.(new Response(JSON.stringify({ answer: "遅れて届いた回答" }), { status: 200 }));
     await flushAnswerUpdate();
     expect(screen.getByText("遅れて届いた回答")).toBeTruthy();
-    expect(screen.getByText("質問: 質問")).toBeTruthy();
-  });
-
-  it("keeps a question sent before the facilities load when the first facility is selected automatically", async () => {
-    stubResizeObserver();
-    let resolveFacilities: ((response: Response) => void) | undefined;
-    let resolveAnswer: ((response: Response) => void) | undefined;
-    vi.stubGlobal(
-      "fetch",
-      vi.fn((url: string) =>
-        url.includes("/api/ai-question")
-          ? new Promise<Response>((resolve) => { resolveAnswer = resolve; })
-          : url.includes("/api/facilities")
-            ? new Promise<Response>((resolve) => { resolveFacilities = resolve; })
-            : Promise.resolve(new Response(JSON.stringify({ messages: ["not stubbed"] }), { status: 503 })),
-      ),
-    );
-    renderHomePage();
-    fireEvent.change(screen.getByRole("textbox", { name: "質問を入力" }), { target: { value: "質問" } });
-    fireEvent.click(screen.getByRole("button", { name: "送信" }));
-    await waitFor(() => expect(screen.getByRole("status")).toBeTruthy());
-
-    resolveFacilities?.(new Response(JSON.stringify({ facilities: stubFacilities }), { status: 200 }));
-    await flushAnswerUpdate();
-    expect(screen.getByRole("status")).toBeTruthy();
-
-    resolveAnswer?.(new Response(JSON.stringify({ answer: "施設読込後に届いた回答" }), { status: 200 }));
-    await flushAnswerUpdate();
-    expect(screen.getByText("施設読込後に届いた回答")).toBeTruthy();
     expect(screen.getByText("質問: 質問")).toBeTruthy();
   });
 });

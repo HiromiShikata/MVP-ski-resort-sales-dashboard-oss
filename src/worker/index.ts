@@ -100,7 +100,6 @@ const worker = {
     if (saas) readSaasConfig(env);
     if (!saas && env.PROTOTYPE_ENABLED !== "true") return new Response("Not Found", { status: 404 });
     const url = new URL(request.url);
-    if (!saas && env.SAAS_ENABLED === "false" && url.pathname === "/api/facilities") return handleExistingRoute(request, env, url.pathname);
     const stripped = stripAppBasePathFor(saas ? "" : APP_BASE_PATH, url.pathname);
     if (stripped.kind === "outside_app") return new Response("Not Found", { status: 404 });
     if (stripped.kind === "missing_trailing_slash") return Response.redirect(`${url.origin}${url.pathname}/`, 308);
