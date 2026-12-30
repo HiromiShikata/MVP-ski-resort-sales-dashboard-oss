@@ -218,30 +218,34 @@ describe("AI question examples from screen values", () => {
     stubApi({ onAiQuestion: (request) => { if (request) requests.push(request); } });
     renderHome(screenKey);
     const panel = within(screen.getByRole("complementary", { name: "AI に質問" }));
-    const examples = panel.getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる");
-    await waitFor(() => expect(examples).toHaveLength(3));
-    expect(examples).toHaveLength(3);
+    const getExamples = () => panel.getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる");
+    await waitFor(() => expect(getExamples()).toHaveLength(3));
     const content = mainContent().textContent ?? "";
-    for (const example of examples) {
+    for (let exampleIndex = 0; exampleIndex < 3; exampleIndex += 1) {
+      const example = getExamples()[exampleIndex];
       const question = example.textContent ?? "";
       const quoted = [...question.matchAll(/「([^」]+)」/g)].map((match) => match[1]);
       expect(quoted.length).toBeGreaterThan(0);
-      expect(quoted.some((value) => content.includes(value))).toBe(true);
+      for (const value of quoted) expect(content).toContain(value);
+      const requestCountBeforeClick = requests.length;
       fireEvent.click(example);
-      await waitFor(() => expect(requests.length).toBeGreaterThan(0));
+      await waitFor(() => expect(requests.length).toBeGreaterThan(requestCountBeforeClick));
       const payload = JSON.parse(String(requests.at(-1)?.body)) as { screenContext: string };
-      expect(quoted.some((value) => payload.screenContext.includes(value))).toBe(true);
+      for (const value of quoted) expect(payload.screenContext).toContain(value);
     }
   });
 
   it("publishes no examples for the four empty screens", async () => {
     for (const screenKey of ["facility-comparison", "daily-sales-weather", "advance-ticket-lead-time", "ad-site-access"]) {
       cleanup();
-      stubApi({ facilities: [], sales: [], tickets: [], ads: [] });
+      const fetchMock = stubApi({ facilities: [], sales: [], tickets: [], ads: [] });
       renderHome(screenKey, owner, null);
       await waitFor(() => expect(screen.getByRole("complementary", { name: "AI に質問" })).toBeTruthy());
-      const buttons = within(screen.getByRole("complementary", { name: "AI に質問" })).getAllByRole("button");
-      expect(buttons.filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる")).toHaveLength(0);
+      await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/facilities"))).toBe(true));
+      await waitFor(() => {
+        const buttons = within(screen.getByRole("complementary", { name: "AI に質問" })).getAllByRole("button");
+        expect(buttons.filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる")).toHaveLength(0);
+      });
       vi.unstubAllGlobals();
       stubDom();
     }
@@ -259,12 +263,17 @@ describe("AI question examples from screen values", () => {
     await waitFor(() => expect(panel.getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる")).toHaveLength(3));
   });
 
+  it.each(["advance-ticket-input", "ad-site-access-input"])("publishes three examples from displayed records on %s", async (screenKey) => {
+    stubApi({ sales: salesRecords, tickets: advanceTickets, ads: adRecords });
+    const panel = within(await screen.findByRole("complementary", { name: "AI に質問" }));
+    await waitFor(() => expect(panel.getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる")).toHaveLength(3));
+  });
+
   it.each(["advance-ticket-input", "ad-site-access-input"])("publishes no examples on %s without displayed records", async (screenKey) => {
     stubApi({ sales: [], tickets: [], ads: [] });
     renderHome(screenKey);
     const panel = within(await screen.findByRole("complementary", { name: "AI に質問" }));
-    const examples = panel.getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる");
-    expect(examples).toHaveLength(0);
+    await waitFor(() => expect(panel.getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる")).toHaveLength(0));
   });
 
   it("changes the three examples when the open screen changes", async () => {
