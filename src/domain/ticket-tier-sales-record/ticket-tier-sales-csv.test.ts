@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseTicketTierSalesCsv } from "./ticket-tier-sales-csv";
+const ticketTierSalesLimits = { tierNameCharacters: 100, perksCharacters: 500, csvDataRows: 5000 } as const;
 
 const header = "券の種類,シーズン,段階,販売日,価格,特典,販売枚数,販売数の上限";
 const validRow = "シーズン券,2025-26,早割,2025-10-01,10000,リフト券付き,2,10";
@@ -12,6 +13,45 @@ const errors = (csv: string) => {
 };
 
 describe("parseTicketTierSalesCsv", () => {
+  it("accepts every field exactly at its character limit", () => {
+    const record = [
+      "シーズン券",
+      "2025-26",
+      "a".repeat(ticketTierSalesLimits.tierNameCharacters),
+      "2025-10-01",
+      "10000",
+      "あ".repeat(ticketTierSalesLimits.perksCharacters),
+      "1",
+      "",
+    ].join(",");
+    expect(parseTicketTierSalesCsv(`${header}\n${record}`, "facility-a")).toMatchObject({ ok: true });
+  });
+
+  it("reports a long field on its physical CSV line", () => {
+    const record = [
+      "シーズン券",
+      "2025-26",
+      "a".repeat(ticketTierSalesLimits.tierNameCharacters + 1),
+      "2025-10-01",
+      "10000",
+      "",
+      "1",
+      "",
+    ].join(",");
+    expect(parseTicketTierSalesCsv(`${header}\n${record}`, "facility-a")).toEqual({
+      ok: false,
+      errors: [{ line: 2, reason: "段階は100文字以内で入力してください" }],
+    });
+  });
+
+  it("rejects more than the CSV row limit at the first excess line only", () => {
+    const csv = `${header}\n${Array.from({ length: ticketTierSalesLimits.csvDataRows + 1 }, () => validRow).join("\n")}\n`;
+    expect(parseTicketTierSalesCsv(csv, "facility-a")).toEqual({
+      ok: false,
+      errors: [{ line: 5002, reason: "CSVのデータは5,000行までです" }],
+    });
+  });
+
   it("parses a valid file, quoted commas, ticket type mapping, and an empty limit", () => {
     const result = parseTicketTierSalesCsv(
       `${header}\nシーズン券,2025-26,早割,2025-10-01,10000,"リフト券,食事券",2,\n前売り券,2025-26,通常,2025-11-01,12000,,3,10`,

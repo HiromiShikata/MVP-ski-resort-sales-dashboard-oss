@@ -35,3 +35,14 @@ test("with the screen release switches off, the two screens have no menu item, n
     expect(response.status(), path).toBe(404);
   }
 });
+
+test("with the screen release switches off, role management omits the two screen permissions", async ({ page }) => {
+  await signIn(page);
+  const menu = page.getByRole("button", { name: "メニューを開く" });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("button", { name: "設定", exact: true }).click();
+  await page.locator("div.rounded-lg", { has: page.getByRole("heading", { name: "権限管理", exact: true }) }).getByRole("button", { name: "開く" }).click();
+  await expect(page.getByRole("heading", { name: "権限管理", exact: true })).toBeVisible();
+  await expect(page.getByText("シーズン券・前売り券の販売計画", { exact: false })).toHaveCount(0);
+  await expect(page.getByText("来場者数予測", { exact: false })).toHaveCount(0);
+});
