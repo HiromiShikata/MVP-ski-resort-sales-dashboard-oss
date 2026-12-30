@@ -1,0 +1,281 @@
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Role } from "../../domain/auth/permission";
+import type { WebFacility } from "../domain/facility";
+import { APP_BASE_PATH } from "../../shared/app-path";
+import { HomePage } from "./index";
+
+const facility: WebFacility = {
+  id: "hakuba-area",
+  name: "白馬エリア",
+  facilityType: "ski_resort",
+  jmaAreaCode: "hakuba",
+  createdAtIso: "2026-12-01T00:00:00.000Z",
+};
+
+const owner: Role = {
+  id: "role-owner",
+  name: "所有者",
+  kind: "owner",
+  facilityScope: "all",
+  permissions: [],
+};
+
+const salesRecords = [
+  {
+    id: "sales-1",
+    date: "2026-12-29",
+    facilityId: facility.id,
+    category: "lift_ticket" as const,
+    salesYen: 120000,
+    visitorCount: 300,
+    createdAtIso: "2026-12-29T00:00:00.000Z",
+  },
+];
+
+const advanceTickets = [
+  { facilityId: facility.id, purchaseDate: "2026-12-20", usageDate: "2026-12-30", ticketCount: 40 },
+];
+
+const adRecords = [
+  {
+    facilityId: facility.id,
+    recordDate: "2026-12-29",
+    adCostYen: 10000,
+    impressionCount: 500,
+    clickCount: 30,
+    siteSessionCount: 20,
+  },
+];
+
+const weatherResponse = {
+  today: "2026-12-30",
+  observationStationName: "白馬",
+  days: [
+    {
+      date: "2026-12-30",
+      kind: "observed",
+      weather: "晴れ",
+      temperatureMaxCelsius: 2,
+      temperatureMinCelsius: -5,
+      snowDepthCentimeters: 80,
+    },
+  ],
+};
+
+function renderHome(screenKey: string, role: Role | undefined = owner, facilityId: string | null = facility.id) {
+  const query = facilityId === null ? "" : `?facility=${encodeURIComponent(facilityId)}`;
+  window.history.replaceState({}, "", `${APP_BASE_PATH}/${screenKey}${query}`);
+  return render(<HomePage user={{ id: "user-1", loginId: "login-1", displayName: "利用者", role }} onLoggedOut={() => undefined} />);
+}
+
+function stubApi(options: {
+  facilities?: WebFacility[];
+  sales?: typeof salesRecords;
+  tickets?: typeof advanceTickets;
+  ads?: typeof adRecords;
+  weather?: typeof weatherResponse | null;
+  failures?: readonly string[];
+  pending?: readonly string[];
+  onAiQuestion?: (options?: RequestInit) => void;
+}) {
+  const failures = new Set(options.failures ?? []);
+  const pending = new Set(options.pending ?? []);
+  const fetchMock = vi.fn((url: string, request?: RequestInit) => {
+    if (url.includes("/api/ai-question")) {
+      options.onAiQuestion?.(request);
+      return Promise.resolve(Response.json({ answer: "回答" }));
+    }
+    if (url.includes("/api/facilities")) return Promise.resolve(Response.json({ facilities: options.facilities ?? [facility] }));
+    const endpoint = url.match(/\/api\/([^?]+)/)?.[1] ?? "";
+    if (pending.has(endpoint)) return new Promise<Response>(() => undefined);
+    if (failures.has(endpoint)) return Promise.resolve(Response.json({ messages: ["読み込みに失敗しました"] }, { status: 503 }));
+    if (endpoint === "sales-records") return Promise.resolve(Response.json({ records: options.sales ?? salesRecords }));
+    if (endpoint === "advance-tickets") return Promise.resolve(Response.json({ records: options.tickets ?? advanceTickets }));
+    if (endpoint === "ad-site-access") return Promise.resolve(Response.json({ records: options.ads ?? adRecords }));
+    if (endpoint === "weather") return Promise.resolve(Response.json(options.weather ?? weatherResponse));
+    if (endpoint === "forecast") return Promise.resolve(Response.json({ areaName: "白馬エリア", days: [{ date: "2026-12-31", expectedYen: 120000, lowYen: 100000, highYen: 140000 }], factors: [] }));
+    return Promise.resolve(Response.json({}));
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+function stubDom() {
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+  Object.defineProperty(HTMLElement.prototype, "innerText", {
+    configurable: true,
+    get() {
+      return this.textContent ?? "";
+    },
+  });
+}
+
+function mainContent(): HTMLElement {
+  return document.querySelector("main") as HTMLElement;
+}
+
+function screenHeading(screenKey: string): RegExp {
+  if (screenKey === "facility-comparison") return /施設の比較/;
+  if (screenKey === "daily-sales-weather") return /売上と天気/;
+  if (screenKey === "advance-ticket-lead-time") return /前売り券のリードタイム/;
+  return /広告・サイトアクセスと売上/;
+}
+
+const guidanceCases = [
+  { screen: "facility-comparison", heading: "施設の比較", message: "施設と売上を登録すると、施設ごとの売上と来場者数を表示できます。", action: "施設の登録", target: "施設の登録" },
+  { screen: "daily-sales-weather", heading: "日別・週別の売上と天気", message: "施設と売上を登録すると、日別・週別の売上と天気の関係を表示できます。", action: "施設の登録", target: "施設の登録" },
+  { screen: "advance-ticket-lead-time", heading: "前売り券のリードタイム", message: "施設と前売り券の販売を登録すると、利用日の何日前に売れたかを表示できます。", action: "施設の登録", target: "施設の登録" },
+  { screen: "ad-site-access", heading: "広告・サイトアクセスと売上", message: "施設と広告・サイトアクセスを登録すると、広告費・サイト訪問・前売り購入の推移を表示できます。", action: "施設の登録", target: "施設の登録" },
+] as const;
+
+describe("registration guidance through HomePage", () => {
+  beforeEach(stubDom);
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it.each(guidanceCases)("shows the empty guidance for $screen and keeps its heading", async ({ screen: screenKey, heading, message, action, target }) => {
+    stubApi({ facilities: [] });
+    renderHome(screenKey);
+    await waitFor(() => expect(within(mainContent()).getByRole("heading", { name: heading })).toBeTruthy());
+    expect(within(mainContent()).getByText(message)).toBeTruthy();
+    fireEvent.click(within(mainContent()).getByRole("button", { name: action }));
+    await waitFor(() => expect(within(mainContent()).getByRole("heading", { name: target })).toBeTruthy());
+  });
+
+  it.each(guidanceCases)("hides the empty-state action when the registration screen is not permitted for $screen", async ({ screen: screenKey, heading, message }) => {
+    const role: Role = { id: "role-analysis", name: "分析担当", kind: "custom", facilityScope: "all", permissions: [{ area: screenKey as Role["permissions"][number]["area"], operation: "read" }] };
+    stubApi({ facilities: [] });
+    renderHome(screenKey, role, null);
+    await waitFor(() => expect(within(mainContent()).getByRole("heading", { name: heading })).toBeTruthy());
+    expect(within(mainContent()).getByText(message)).toBeTruthy();
+    expect(within(mainContent()).queryByRole("button", { name: "施設の登録" })).toBeNull();
+  });
+
+  it.each([
+    { screen: "facility-comparison", message: guidanceCases[0].message, action: "売上の登録", target: "売上の登録", data: { sales: [] } },
+    { screen: "daily-sales-weather", message: guidanceCases[1].message, action: "売上の登録", target: "売上の登録", data: { sales: [] } },
+    { screen: "advance-ticket-lead-time", message: "前売り券の販売を入力すると、利用日の何日前に売れたかを表示できます。", action: "前売り券の入力", target: "前売り券の入力", data: { tickets: [] } },
+    { screen: "ad-site-access", message: guidanceCases[3].message, action: "広告・サイトアクセスの入力", target: "広告・サイトアクセスの入力", data: { sales: salesRecords, ads: [], tickets: [] } },
+  ])("shows guidance for a registered facility with no records and opens the matching input screen", async ({ screen: screenKey, message, action, target, data }) => {
+    stubApi(data);
+    renderHome(screenKey);
+    await waitFor(() => expect(within(mainContent()).getByText(message)).toBeTruthy());
+    fireEvent.click(within(mainContent()).getByRole("button", { name: action }));
+    await waitFor(() => expect(within(mainContent()).getByRole("heading", { name: target })).toBeTruthy());
+  });
+
+  it.each(guidanceCases)("removes guidance when data exists on $screen", async ({ screen: screenKey, message }) => {
+    stubApi({});
+    renderHome(screenKey);
+    await waitFor(() => expect(within(mainContent()).getByRole("heading", { name: screenHeading(screenKey) })).toBeTruthy());
+    expect(within(mainContent()).queryByText(message)).toBeNull();
+  });
+
+  it.each([
+    { screen: "facility-comparison", endpoint: "sales-records", message: guidanceCases[0].message },
+    { screen: "daily-sales-weather", endpoint: "sales-records", message: guidanceCases[1].message },
+    { screen: "advance-ticket-lead-time", endpoint: "advance-tickets", message: guidanceCases[2].message },
+    { screen: "ad-site-access", endpoint: "ad-site-access", message: guidanceCases[3].message },
+  ])("does not show guidance while $screen data is loading", async ({ screen: screenKey, endpoint, message }) => {
+    stubApi({ pending: [endpoint] });
+    renderHome(screenKey);
+    await waitFor(() => expect(within(mainContent()).getByRole("heading", { name: screenHeading(screenKey) })).toBeTruthy());
+    expect(within(mainContent()).queryByText(message)).toBeNull();
+  });
+
+  it.each([
+    { screen: "facility-comparison", endpoint: "sales-records", message: guidanceCases[0].message },
+    { screen: "daily-sales-weather", endpoint: "sales-records", message: guidanceCases[1].message },
+    { screen: "advance-ticket-lead-time", endpoint: "advance-tickets", message: guidanceCases[2].message },
+    { screen: "ad-site-access", endpoint: "ad-site-access", message: guidanceCases[3].message },
+  ])("does not show guidance after a non-ok response on $screen", async ({ screen: screenKey, endpoint, message }) => {
+    stubApi({ failures: [endpoint] });
+    renderHome(screenKey);
+    await waitFor(() => expect(within(mainContent()).getByRole("heading", { name: screenHeading(screenKey) })).toBeTruthy());
+    await waitFor(() => expect(within(mainContent()).queryByText(message)).toBeNull());
+  });
+
+  it("keeps observed weather visible while daily sales are empty", async () => {
+    stubApi({ sales: [], weather: weatherResponse });
+    renderHome("daily-sales-weather");
+    await waitFor(() => expect(within(mainContent()).getByText(/天気：気象庁 白馬/)).toBeTruthy());
+    expect(within(mainContent()).getByText(guidanceCases[1].message)).toBeTruthy();
+  });
+});
+
+describe("AI question examples from screen values", () => {
+  beforeEach(stubDom);
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it.each(["facility-comparison", "daily-sales-weather", "advance-ticket-lead-time", "ad-site-access"])("publishes exactly three examples for %s and sends their visible values in screenContext", async (screenKey) => {
+    const requests: RequestInit[] = [];
+    stubApi({ onAiQuestion: (request) => { if (request) requests.push(request); } });
+    renderHome(screenKey);
+    const panel = within(screen.getByRole("complementary", { name: "AI に質問" }));
+    const examples = panel.getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる");
+    await waitFor(() => expect(examples).toHaveLength(3));
+    expect(examples).toHaveLength(3);
+    const content = mainContent().textContent ?? "";
+    for (const example of examples) {
+      const question = example.textContent ?? "";
+      const quoted = [...question.matchAll(/「([^」]+)」/g)].map((match) => match[1]);
+      expect(quoted.length).toBeGreaterThan(0);
+      expect(quoted.some((value) => content.includes(value))).toBe(true);
+      fireEvent.click(example);
+      await waitFor(() => expect(requests.length).toBeGreaterThan(0));
+      const payload = JSON.parse(String(requests.at(-1)?.body)) as { screenContext: string };
+      expect(quoted.some((value) => payload.screenContext.includes(value))).toBe(true);
+    }
+  });
+
+  it("publishes no examples for the four empty screens", async () => {
+    for (const screenKey of ["facility-comparison", "daily-sales-weather", "advance-ticket-lead-time", "ad-site-access"]) {
+      cleanup();
+      stubApi({ facilities: [], sales: [], tickets: [], ads: [] });
+      renderHome(screenKey, owner, null);
+      await waitFor(() => expect(screen.getByRole("complementary", { name: "AI に質問" })).toBeTruthy());
+      const buttons = within(screen.getByRole("complementary", { name: "AI に質問" })).getAllByRole("button");
+      expect(buttons.filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる")).toHaveLength(0);
+      vi.unstubAllGlobals();
+      stubDom();
+    }
+  });
+
+  it.each([
+    "ai-sales-forecast",
+    "hakuba-snow-tourism",
+    "sales-registration",
+    "facility-registration",
+  ])("publishes three examples from displayed values on %s", async (screenKey) => {
+    stubApi({});
+    renderHome(screenKey);
+    const panel = within(await screen.findByRole("complementary", { name: "AI に質問" }));
+    await waitFor(() => expect(panel.getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる")).toHaveLength(3));
+  });
+
+  it.each(["advance-ticket-input", "ad-site-access-input"])("publishes no examples on %s without displayed records", async (screenKey) => {
+    stubApi({ sales: [], tickets: [], ads: [] });
+    renderHome(screenKey);
+    const panel = within(await screen.findByRole("complementary", { name: "AI に質問" }));
+    const examples = panel.getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる");
+    expect(examples).toHaveLength(0);
+  });
+
+  it("changes the three examples when the open screen changes", async () => {
+    stubApi({});
+    renderHome("facility-comparison");
+    const panel = within(await screen.findByRole("complementary", { name: "AI に質問" }));
+    await waitFor(() => expect(panel.getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる")).toHaveLength(3));
+    const comparisonExamples = panel.getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる").map((button) => button.textContent);
+    fireEvent.click(screen.getByRole("button", { name: "日別・週別の売上と天気" }));
+    await waitFor(() => expect(within(screen.getByRole("complementary", { name: "AI に質問" })).getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる")).toHaveLength(3));
+    const dailyExamples = within(screen.getByRole("complementary", { name: "AI に質問" })).getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる").map((button) => button.textContent);
+    expect(dailyExamples).not.toEqual(comparisonExamples);
+  });
+});
