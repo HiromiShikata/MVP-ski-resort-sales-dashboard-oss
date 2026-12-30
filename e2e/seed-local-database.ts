@@ -54,7 +54,7 @@ export async function seedLocalDatabase(stateDirectory: string, password: string
   );
   runWranglerSql(
     stateDirectory,
-    `INSERT INTO users (id, login_id, display_name, password_hash, created_at) VALUES ('5d2e8b71-3c4f-4a9e-8b6d-7e1f0a2c9b13', '${E2E_UNASSIGNED_LOGIN_IDS["flag-on-desktop"]}', 'E2E Unassigned Desktop', '${passwordHash}', '2026-01-03T00:00:00.000Z'), ('9a7c1e42-6b8d-4f3a-a5e2-0c4d9b7f1e68', '${E2E_UNASSIGNED_LOGIN_IDS["flag-on-phone"]}', 'E2E Unassigned Phone', '${passwordHash}', '2026-01-03T00:00:00.000Z');`,
+    `INSERT INTO users (id, login_id, display_name, password_hash, created_at) VALUES ('5d2e8b71-3c4f-4a9e-8b6d-7e1f0a2c9b13', '${E2E_UNASSIGNED_LOGIN_IDS["flag-on-desktop"]}', 'E2E Unassigned Desktop', '${passwordHash}', '2026-01-03T00:00:00.000Z'), ('9a7c1e42-6b8d-4f3a-a5e2-0c4d9b7f1e68', '${E2E_UNASSIGNED_LOGIN_IDS["flag-on-phone"]}', 'E2E Unassigned Phone', '${passwordHash}', '2026-01-03T00:00:00.000Z'), ('c1d2e3f4-0a1b-4c2d-8e3f-4a5b6c7d8e91', '${E2E_UNASSIGNED_LOGIN_IDS["screens-released-desktop"]}', 'E2E Released Desktop', '${passwordHash}', '2026-01-04T00:00:00.000Z'), ('c1d2e3f4-0a1b-4c2d-8e3f-4a5b6c7d8e92', '${E2E_UNASSIGNED_LOGIN_IDS["screens-released-phone"]}', 'E2E Released Phone', '${passwordHash}', '2026-01-04T00:00:00.000Z');`,
   );
   assert.match(runWranglerMigrations(stateDirectory, "list"), /No migrations to apply/);
 }

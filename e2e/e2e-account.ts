@@ -5,6 +5,6 @@ export const E2E_SUPER_ADMIN_DISPLAY_NAME = "E2E SuperAdmin";
 export const E2E_UNASSIGNED_LOGIN_IDS = {
   "flag-on-desktop": "e2e-unassigned-desktop",
   "flag-on-phone": "e2e-unassigned-phone",
-  "screens-released-desktop": "e2e-unassigned-desktop",
-  "screens-released-phone": "e2e-unassigned-phone",
+  "screens-released-desktop": "e2e-unassigned-released-desktop",
+  "screens-released-phone": "e2e-unassigned-released-phone",
 } as const;
