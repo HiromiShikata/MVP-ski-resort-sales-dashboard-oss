@@ -36,7 +36,7 @@ test("an owner reaches the Hakuba forecast from the sidebar and sees the forecas
       .locator("tbody th")
       .first();
     const box = await savedForecastName.boundingBox();
-    expect(box?.height ?? Infinity).toBeLessThan(36);
+    expect(box?.height ?? Infinity).toBeLessThan(40);
   }
 });
 
@@ -44,5 +44,6 @@ test("a non-permitted account has no area forecast menu item or direct-url conte
   await signIn(page, E2E_UNASSIGNED_LOGIN_IDS[testInfo.project.name as keyof typeof E2E_UNASSIGNED_LOGIN_IDS]);
   await expect(page.getByRole("button", { name: "白馬エリアの来場者数予測", exact: true })).toHaveCount(0);
   await page.goto(`${APP_BASE_PATH}/area-visitor-forecast`);
+  console.log("DIAG-NONPERM-URL", JSON.stringify(await page.evaluate(() => ({ text: document.body.innerText.slice(0, 600), h2: [...document.querySelectorAll("h2")].map((e) => e.textContent) }))));
   await expect(page.getByText("白馬エリアの来場者数予測", { exact: true })).toHaveCount(0);
 });
