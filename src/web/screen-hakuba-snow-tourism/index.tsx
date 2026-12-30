@@ -6,7 +6,7 @@ import { useEffect, useMemo } from "react";
 import { buildAiQuestionExamples } from "../ai-question/domain/ai-question-examples";
 
 export default function HakubaSnowTourismScreen({ onExampleQuestionsChange }: { onExampleQuestionsChange?: (questions: readonly string[]) => void }) {
-  const seasons = summarizeSeasons(hakubaObservationMonths);
+  const seasons = useMemo(() => summarizeSeasons(hakubaObservationMonths), []);
   const examples = useMemo(() => buildAiQuestionExamples("hakuba-snow-tourism", [
     { label: "平均気温", value: `${seasons[0]?.meanTemperatureCelsius.value ?? "—"}℃` },
     { label: "降雪量", value: `${seasons[0]?.totalSnowfallCentimeters.value ?? "—"}cm` },

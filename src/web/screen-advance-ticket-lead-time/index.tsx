@@ -49,8 +49,8 @@ export default function AdvanceTicketLeadTimeScreen({
   );
   const examples = useMemo(() => (records ?? []).length === 0 ? [] : buildAiQuestionExamples("advance-ticket-lead-time", [
     { label: "8日以上前", value: `${data.buckets[0]?.sharePercent ?? "—"}%` },
-    { label: "今シーズン", value: `${data.cumulative[0]?.thisSeasonTickets ?? "—"}枚` },
-    { label: "昨年", value: `${data.cumulative[0]?.lastSeasonTickets ?? "—"}枚` },
+    { label: "今シーズン", value: `${data.cumulative[0]?.thisSeasonTickets ?? "—"}` },
+    { label: "昨年", value: `${data.cumulative[0]?.lastSeasonTickets ?? "—"}` },
   ]), [records, data]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   const emptyFacilities = facilitiesLoaded && facilities.length === 0;

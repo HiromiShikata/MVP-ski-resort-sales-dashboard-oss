@@ -162,7 +162,7 @@ export function AdSiteAccessInputView({
                   <td>{numberFormat.format(record.impressionCount)}</td>
                   <td>{numberFormat.format(record.clickCount)}</td>
                   <td>{numberFormat.format(record.siteSessionCount)}</td>
-                  <td>{record.createdAtIso.slice(0, 10)}</td>
+                  <td>{(record.createdAtIso ?? record.recordDate).slice(0, 10)}</td>
                 </tr>
               ))
             )}

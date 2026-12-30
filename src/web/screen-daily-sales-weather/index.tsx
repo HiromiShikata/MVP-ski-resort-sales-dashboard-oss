@@ -28,8 +28,8 @@ export default function DailySalesWeatherScreen({
   facilitiesLoaded?: boolean; onOpen?: (screen: import("../home/domain/screens").ScreenKey) => void; onExampleQuestionsChange?: (questions: readonly string[]) => void; role?: Role;
 }) {
   const [granularity, setGranularity] = useState<Granularity>("daily");
-  const weatherState = useDailySalesWeather(facilityId, periodDays);
   const { records, isLoading: salesLoading, loadError: salesLoadError } = useSalesRecordList(facilityId);
+  const weatherState = useDailySalesWeather(facilityId, periodDays);
   const currentWeather =
     weatherState?.facilityId === facilityId &&
     weatherState.periodDays === periodDays

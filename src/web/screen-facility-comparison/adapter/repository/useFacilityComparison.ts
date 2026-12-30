@@ -5,9 +5,9 @@ import { useSalesRecordList } from "../../../screen-sales-registration/adapter/r
 import type { WebFacility } from "../../../domain/facility";
 
 export function useFacilityComparison(facilityId: string, periodDays: number, facilities?: readonly WebFacility[]): FacilityComparison | null {
-  const { records, isLoading, loadError } = useSalesRecordList(facilityId);
+  const { records, isLoading } = useSalesRecordList(facilityId);
   return useMemo(
-    () => (isLoading || loadError !== null ? null : facilityComparisonAggregate(facilityId, periodDays, records, facilities)),
-    [facilityId, periodDays, records, facilities, isLoading, loadError],
+    () => (isLoading ? null : facilityComparisonAggregate(facilityId, periodDays, records, facilities)),
+    [facilityId, periodDays, records, facilities, isLoading],
   );
 }

@@ -98,19 +98,22 @@ export default function AdSiteAccessScreen({
   const totalSpend = summaries.some((week) => week.totalSpend === null)
     ? null
     : summaries.reduce((sum, week) => sum + (week.totalSpend ?? 0), 0);
-  const chartData: AdSiteAccessChartData[] = summaries.map((week) => ({
-    label: week.label,
-    sessions: week.sessions,
-    advanceTicketSales: week.advanceTicketSales,
-    ...Object.fromEntries(
-      adChannels.map(({ id }) => [
-        id,
-        week.spendByChannel[id] === null
-          ? null
-          : Math.round(week.spendByChannel[id] / 1000) / 10,
-      ]),
-    ),
-  })) as AdSiteAccessChartData[];
+  const chartData = useMemo(
+    () => summaries.map((week) => ({
+      label: week.label,
+      sessions: week.sessions,
+      advanceTicketSales: week.advanceTicketSales,
+      ...Object.fromEntries(
+        adChannels.map(({ id }) => [
+          id,
+          week.spendByChannel[id] === null
+            ? null
+            : Math.round(week.spendByChannel[id] / 1000) / 10,
+        ]),
+      ),
+    })) as AdSiteAccessChartData[],
+    [summaries],
+  );
   const lowestCostPerPurchase = rows.reduce<number | null>(
     (lowest, row) =>
       row.costPerPurchase !== null &&
@@ -125,9 +128,9 @@ export default function AdSiteAccessScreen({
   const salesLabel = channelFilter === "all" ? "前売り購入（全体）" : `前売り購入（${selectedName}経由）`;
   const examples = useMemo(() => adRecords.length === 0 && advanceTickets.length === 0 ? [] : buildAiQuestionExamples("ad-site-access", [
     { label: "広告費（万円・週別）", value: totalSpend === null ? "—" : `${Math.round(totalSpend / 1000) / 10}万円` },
-    { label: sessionsLabel, value: chartData[chartData.length - 1]?.sessions === null || chartData.length === 0 ? "—" : String(chartData[chartData.length - 1]?.sessions) },
-    { label: "前売り購入（全体）", value: chartData[chartData.length - 1]?.advanceTicketSales === null || chartData.length === 0 ? "—" : String(chartData[chartData.length - 1]?.advanceTicketSales) },
-  ]), [adRecords, advanceTickets, totalSpend, sessionsLabel, chartData]);
+    { label: "サイト訪問", value: chartData[chartData.length - 1]?.sessions === null || chartData.length === 0 ? "—" : String(chartData[chartData.length - 1]?.sessions) },
+    { label: "前売り購入", value: chartData[chartData.length - 1]?.advanceTicketSales === null || chartData.length === 0 ? "—" : String(chartData[chartData.length - 1]?.advanceTicketSales) },
+  ]), [adRecords, advanceTickets, totalSpend, chartData]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   return (
     <AdSiteAccessView

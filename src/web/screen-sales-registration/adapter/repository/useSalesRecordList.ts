@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { APP_BASE_PATH } from "../../../../shared/app-path";
 import type { RegisteredRecord } from "../../domain/sales-registration";
+
+const emptyRecords: RegisteredRecord[] = [];
 
 export type SalesRecordListState = {
   records: RegisteredRecord[];
@@ -21,42 +23,33 @@ export function useSalesRecordList(facilityId: string): SalesRecordListState & {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadedFacilityId, setLoadedFacilityId] = useState<string | null>(null);
-  const requestId = useRef(0);
 
   const reload = useCallback(async () => {
-    const currentRequestId = ++requestId.current;
-    setLoadedFacilityId(null);
     if (!facilityId) {
       setRecords([]);
       setLoadError(null);
-      setIsLoading(true);
+      setIsLoading(false);
       return;
     }
-    const controller = new AbortController();
-    setRecords([]);
-    setLoadError(null);
-    setIsLoading(true);
     try {
       const response = await fetch(`${APP_BASE_PATH}/api/sales-records?facilityId=${encodeURIComponent(facilityId)}`, {
-        credentials: "same-origin", signal: controller.signal,
+        credentials: "same-origin",
       });
       if (!response.ok) {
-        if (currentRequestId !== requestId.current) return;
         setLoadError((await readErrorLines(response)).join(" "));
         setIsLoading(false);
+        setLoadedFacilityId(facilityId);
         return;
       }
       const body = (await response.json()) as { records: RegisteredRecord[] };
-      if (currentRequestId !== requestId.current) return;
       setRecords(body.records);
-      setLoadedFacilityId(facilityId);
       setLoadError(null);
       setIsLoading(false);
+      setLoadedFacilityId(facilityId);
     } catch {
-      if (!controller.signal.aborted && currentRequestId === requestId.current) {
-        setIsLoading(false);
-        setLoadError("登録済みの売上を読み込めませんでした");
-      }
+      setIsLoading(false);
+      setLoadError("登録済みの売上を読み込めませんでした");
+      setLoadedFacilityId(facilityId);
     }
   }, [facilityId]);
 
@@ -64,5 +57,11 @@ export function useSalesRecordList(facilityId: string): SalesRecordListState & {
     void reload();
   }, [reload]);
 
-  return { records: loadedFacilityId === facilityId ? records : [], loadError: loadedFacilityId === facilityId ? loadError : null, isLoading: isLoading || loadedFacilityId !== facilityId, reload };
+  const selectedFacilityLoaded = facilityId === "" || loadedFacilityId === facilityId;
+  return {
+    records: selectedFacilityLoaded ? records : emptyRecords,
+    loadError: selectedFacilityLoaded ? loadError : null,
+    isLoading: isLoading || (facilityId !== "" && loadedFacilityId !== facilityId),
+    reload,
+  };
 }
