@@ -18,6 +18,7 @@ import { handleTenantData } from "./tenant-data/handler";
 import { checkSubscriptionAccess } from "./subscription/access-gate";
 import { checkPlanLimit } from "./plan/limit-gate";
 import { recordAuditLog } from "./audit-log/recorder";
+import { checkRequestAttemptLimit } from "./request-attempt/limit";
 import { reportOperatorError } from "./operator-error/reporter";
 import { runDailyDeletion } from "./tenant-data/daily-deletion";
 import { sendDailyOperatorNotice } from "./operator-error/daily-notice";
@@ -74,6 +75,10 @@ async function handleExistingRoute(request: Request, env: Env, path: string): Pr
 }
 
 async function handleSaasRequest(request: Request, env: Env, path: string, executionContext: ExecutionContext): Promise<Response> {
+  if (path === "/api/auth/login" && request.method === "POST") {
+    const attemptResponse = await checkRequestAttemptLimit(request, env, path, Date.now());
+    if (attemptResponse !== null) return attemptResponse;
+  }
   for (const handler of saasHandlers) {
     const response = await handler(request, env, path, executionContext);
     if (response !== null) return response;

@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   subscriptionAccess: vi.fn<() => Response | null>(() => null), planLimit: vi.fn<() => Response | null>(() => null), recordAudit: vi.fn(async () => undefined),
   reportError: vi.fn(async () => undefined), deletion: vi.fn(async () => undefined), notice: vi.fn(async () => undefined),
   route: vi.fn(async () => new Response("route", { status: 200 })),
+  attemptLimit: vi.fn<() => Response | null>(() => null),
 }));
 
 vi.mock("./sign-up/handler", () => ({ handleSignUp: mocks.signUp }));
@@ -18,6 +19,7 @@ vi.mock("./tenant-data/handler", () => ({ handleTenantData: mocks.tenantData }))
 vi.mock("./subscription/access-gate", () => ({ checkSubscriptionAccess: mocks.subscriptionAccess }));
 vi.mock("./plan/limit-gate", () => ({ checkPlanLimit: mocks.planLimit }));
 vi.mock("./audit-log/recorder", () => ({ recordAuditLog: mocks.recordAudit }));
+vi.mock("./request-attempt/limit", () => ({ checkRequestAttemptLimit: mocks.attemptLimit }));
 vi.mock("./operator-error/reporter", () => ({ reportOperatorError: mocks.reportError }));
 vi.mock("./tenant-data/daily-deletion", () => ({ runDailyDeletion: mocks.deletion }));
 vi.mock("./operator-error/daily-notice", () => ({ sendDailyOperatorNotice: mocks.notice }));
@@ -105,6 +107,22 @@ describe("SaaS worker routing", () => {
     expect(mocks.deletion).toHaveBeenCalledWith(env, 12345);
     expect(mocks.notice).toHaveBeenCalledWith(env, 12345);
     expect(context.waitUntil).toHaveBeenCalledOnce();
+  });
+
+  it("applies the pre-login attempt limit to login and returns its response before the route", async () => {
+    const limited = new Response("limited", { status: 429 });
+    mocks.attemptLimit.mockResolvedValueOnce(limited);
+    const request = new Request("https://example.test/api/auth/login", { method: "POST" });
+    const response = await fetchWorker(request, env, context);
+    expect(mocks.attemptLimit).toHaveBeenCalledWith(expect.any(Request), env, "/api/auth/login", expect.any(Number));
+    expect(response).toBe(limited);
+    expect(mocks.route).not.toHaveBeenCalled();
+  });
+
+  it("does not apply the pre-login attempt limit to other routes or methods", async () => {
+    await fetchWorker(new Request("https://example.test/api/auth/session"), env, context);
+    await fetchWorker(new Request("https://example.test/api/auth/login"), env, context);
+    expect(mocks.attemptLimit).not.toHaveBeenCalled();
   });
 
   it("does not run SaaS handlers or scheduled jobs when disabled", async () => {

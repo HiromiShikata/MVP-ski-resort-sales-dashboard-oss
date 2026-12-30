@@ -23,6 +23,14 @@ const migrationFileNames = [
 
 const nowMs = Date.parse("2026-01-02T03:15:00.000Z");
 
+describe("checkRequestAttemptLimit with a body that is not JSON", () => {
+  it("counts the attempt against an empty target and lets the login route answer 400", async () => {
+    const { d1 } = createTestDatabase();
+    const request = new Request("https://example.test/api/auth/login", { method: "POST", body: "not json" });
+    await expect(checkRequestAttemptLimit(request, createEnv(d1 as unknown as D1Database), "/api/auth/login", nowMs)).resolves.toBeNull();
+  });
+});
+
 function createTestDatabase() {
   return openMigratedDatabase(migrationFileNames);
 }
