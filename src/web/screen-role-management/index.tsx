@@ -2,14 +2,17 @@ import { useEffect, useState } from "react";
 import { APP_BASE_PATH } from "../../shared/app-path";
 import { RoleManagementView } from "./adapter/presentation/RoleManagementView";
 import { useRoleManagement } from "./adapter/repository/useRoleManagement";
+import type { ReleasableScreenKey } from "../../domain/screen-release/screen-release";
 export function RoleManagementPage({
   tenantId,
   tenants,
   onTenantChange,
+  releasedScreens,
 }: {
   tenantId: string | null;
   tenants?: readonly { id: string; name: string }[];
   onTenantChange?: (tenantId: string) => void;
+  releasedScreens?: readonly ReleasableScreenKey[];
 }) {
   const state = useRoleManagement(tenantId);
   return (
@@ -31,6 +34,7 @@ export function RoleManagementPage({
         onUpdate={state.update}
         onRemove={state.remove}
         onCreate={state.create}
+        releasedScreens={releasedScreens}
       />
     </>
   );
@@ -39,10 +43,12 @@ export default function RoleManagementScreen({
   tenantId,
   tenants,
   onTenantChange,
+  releasedScreens,
 }: {
   tenantId?: string | null;
   tenants?: readonly { id: string; name: string }[];
   onTenantChange?: (tenantId: string) => void;
+  releasedScreens?: readonly ReleasableScreenKey[];
 }) {
   const [loadedTenants, setLoadedTenants] = useState<
     readonly { id: string; name: string }[]
@@ -88,6 +94,7 @@ export default function RoleManagementScreen({
         setSelectedTenantId(nextTenantId);
         onTenantChange?.(nextTenantId);
       }}
+      releasedScreens={releasedScreens}
     />
   );
 }

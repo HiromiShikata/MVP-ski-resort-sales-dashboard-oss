@@ -5,6 +5,12 @@ import {
   type MarketTicketPrice,
 } from "../../../../domain/market-ticket-price/market-ticket-price";
 import type { TicketTierSalesRecord } from "../../../../domain/ticket-tier-sales-record/ticket-tier-sales-record";
+import { parseTicketTierSalesCsv } from "../../../../domain/ticket-tier-sales-record/ticket-tier-sales-csv";
+import {
+  ticketTierSalesBodyError,
+  ticketTierSalesLimitMessages,
+  ticketTierSalesLengthErrors,
+} from "../../../../domain/ticket-tier-sales-record/ticket-tier-sales-limits";
 
 type CsvError = { line: number; reason: string };
 type RecordInput = Omit<TicketTierSalesRecord, "id" | "createdAt">;
@@ -73,19 +79,45 @@ export function useSeasonPassSalesPlan(
   }, [reload]);
   const createRecord = useCallback(
     async (record: RecordInput) => {
+      const reasons = ticketTierSalesLengthErrors(record);
+      const body = JSON.stringify({ facilityId, record });
+      const bodyError = ticketTierSalesBodyError(body);
+      if (bodyError) reasons.push(bodyError);
+      if (reasons.length) throw new Error(reasons.join("、"));
       const response = await fetch(`${APP_BASE_PATH}/api/ticket-tier-sales`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ facilityId, record }),
         credentials: "same-origin",
       });
-      if (!response.ok) throw new Error("販売記録を保存できません");
+      if (!response.ok) {
+        const responseBody = (await response.json().catch(() => null)) as { messages?: string[] } | null;
+        throw new Error(responseBody?.messages?.join("、") || "販売記録を保存できません");
+      }
       await reload();
     },
     [facilityId, reload],
   );
   const importCsv = useCallback(
     async (csv: string) => {
+      const parsed = parseTicketTierSalesCsv(csv, facilityId);
+      const body = JSON.stringify({ facilityId, csv });
+      const bodyError = ticketTierSalesBodyError(body);
+      if (bodyError) {
+        setCsvErrors([{ line: 1, reason: bodyError }]);
+        return;
+      }
+      if (
+        !parsed.ok &&
+        parsed.errors.some(
+          (error) =>
+            error.reason === ticketTierSalesLimitMessages.csvDataRows ||
+            Object.values(ticketTierSalesLimitMessages).includes(error.reason),
+        )
+      ) {
+        setCsvErrors(parsed.errors);
+        return;
+      }
       const response = await fetch(
         `${APP_BASE_PATH}/api/ticket-tier-sales/csv`,
         {
@@ -96,8 +128,8 @@ export function useSeasonPassSalesPlan(
         },
       );
       if (!response.ok) {
-        const body = (await response.json()) as { errors?: CsvError[] };
-        setCsvErrors(body.errors ?? []);
+        const responseBody = (await response.json()) as { errors?: CsvError[]; messages?: string[] };
+        setCsvErrors(responseBody.errors ?? (responseBody.messages ?? []).map((reason) => ({ line: 1, reason })));
         return;
       }
       setCsvErrors([]);

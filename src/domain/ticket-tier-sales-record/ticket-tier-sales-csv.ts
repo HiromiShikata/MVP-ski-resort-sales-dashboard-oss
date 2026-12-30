@@ -2,6 +2,11 @@ import type {
   TicketTierSalesRecord,
   TicketType,
 } from "./ticket-tier-sales-record";
+import {
+  ticketTierSalesLengthErrors,
+  ticketTierSalesLimits,
+  ticketTierSalesLimitMessages,
+} from "./ticket-tier-sales-limits";
 type Input = Omit<TicketTierSalesRecord, "id" | "createdAt">;
 const headers = [
   "券の種類",
@@ -53,6 +58,12 @@ export function parseTicketTierSalesCsv(
   const lines = csv.split(/\r?\n/);
   const header = parseLine(lines[0] ?? "");
   const errors: { line: number; reason: string }[] = [];
+  const dataRowCount = lines.length - 1 - (lines.at(-1) === "" ? 1 : 0);
+  if (dataRowCount > ticketTierSalesLimits.csvDataRows)
+    return {
+      ok: false,
+      errors: [{ line: ticketTierSalesLimits.csvDataRows + 2, reason: ticketTierSalesLimitMessages.csvDataRows }],
+    };
   if (
     header.length !== headers.length ||
     new Set(header).size !== header.length ||
@@ -95,6 +106,7 @@ export function parseTicketTierSalesCsv(
     const limitText = get("販売数の上限");
     const limit = limitText === "" ? null : integer(limitText, 0);
     const rowErrors: string[] = [];
+    rowErrors.push(...ticketTierSalesLengthErrors({ season, tierName, saleDate, perks: get("特典") }));
     if (ticketType === null) rowErrors.push("券の種類が不正です");
     if (!seasonValid) rowErrors.push("シーズンが不正です");
     if (!tierName) rowErrors.push("段階が空です");
