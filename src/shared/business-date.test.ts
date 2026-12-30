@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { japaneseBusinessDate } from "./business-date";
+import { japaneseBusinessDate, japaneseDateOfInstant } from "./business-date";
 
 describe("Japanese business dates", () => {
   it.each([
@@ -17,5 +17,16 @@ describe("Japanese business dates", () => {
     { instant: "2026-01-01T00:00:00Z", expected: "2025-12-31" },
   ])("returns the previous Japanese date for $instant", ({ instant, expected }) => {
     expect(japaneseBusinessDate(new Date(instant), -1)).toBe(expected);
+  });
+});
+
+describe("Japanese date of a stored instant", () => {
+  it.each([
+    { instant: "2026-12-30T14:59:59.999Z", expected: "2026-12-30" },
+    { instant: "2026-12-30T15:00:00Z", expected: "2026-12-31" },
+    { instant: "2026-12-31T23:59:59Z", expected: "2027-01-01" },
+    { instant: "", expected: "" },
+  ])("is $expected for '$instant'", ({ instant, expected }) => {
+    expect(japaneseDateOfInstant(instant)).toBe(expected);
   });
 });
