@@ -96,7 +96,7 @@ describe("useSeasonPassSalesPlan", () => {
     ["tierName", "tierNameCharacters"],
     ["perks", "perksCharacters"],
   ] as const)("does not POST a record over the %s limit", async (field, limitKey) => {
-    const fetchMock = vi.fn((input: RequestInfo | URL, options?: RequestInit) => Promise.resolve(Response.json({ records: [] })));
+    const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ records: [] })));
     vi.stubGlobal("fetch", fetchMock);
     const record = {
       facilityId: "facility-a", ticketType: "season_pass" as const, season: "2025-26",
@@ -116,7 +116,7 @@ describe("useSeasonPassSalesPlan", () => {
     ["saleDate", "saleDateCharacters"],
     ["perks", "perksCharacters"],
   ] as const)("POSTs a record exactly at the %s limit", async (field, limitKey) => {
-    const fetchMock = vi.fn((input: RequestInfo | URL, options?: RequestInit) => Promise.resolve(Response.json({ records: [] })));
+    const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ records: [] })));
     vi.stubGlobal("fetch", fetchMock);
     const record = {
       facilityId: "facility-a", ticketType: "season_pass" as const, season: "2025-26",
@@ -155,7 +155,7 @@ describe("useSeasonPassSalesPlan", () => {
   });
 
   it("sets local CSV errors without POSTing when the row limit is exceeded", async () => {
-    const fetchMock = vi.fn((input: RequestInfo | URL, options?: RequestInit) => Promise.resolve(Response.json({ records: [] })));
+    const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ records: [] })));
     vi.stubGlobal("fetch", fetchMock);
     const header = "券の種類,シーズン,段階,販売日,価格,特典,販売枚数,販売数の上限";
     const row = "シーズン券,2025-26,早割,2025-10-01,10000,,1,";
@@ -166,7 +166,7 @@ describe("useSeasonPassSalesPlan", () => {
   });
 
   it("sets a line-one CSV error without POSTing when the JSON body is too large", async () => {
-    const fetchMock = vi.fn((input: RequestInfo | URL, options?: RequestInit) => Promise.resolve(Response.json({ records: [] })));
+    const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ records: [] })));
     vi.stubGlobal("fetch", fetchMock);
     const repository = useSalesPlanUnderTest("facility-a");
     await repository.importCsv("あ".repeat(ticketTierSalesLimits.requestBodyBytes));

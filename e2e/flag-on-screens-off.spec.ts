@@ -9,6 +9,18 @@ async function signIn(page: Page): Promise<void> {
   await page.getByRole("button", { name: "ログイン" }).click();
 }
 function requiredEnv(name: string): string { const value = process.env[name] ?? ""; expect(value, `${name} must be set by npm run e2e`).not.toBe(""); return value; }
+async function openByMenu(page: Page, label: string): Promise<void> {
+  const menu = page.getByRole("button", { name: "メニューを開く" });
+  let menuVisible = false;
+  try {
+    await menu.waitFor({ state: "visible", timeout: 10000 });
+    menuVisible = await menu.isVisible();
+  } catch {
+    menuVisible = false;
+  }
+  if (menuVisible) await menu.click();
+  await page.getByRole("button", { name: label, exact: true }).click();
+}
 
 test("with the screen release switches off, the two screens have no menu item, no direct-url screen and no API values", async ({ page }) => {
   await signIn(page);
@@ -41,12 +53,7 @@ test("with the screen release switches off, the two screens have no menu item, n
 
 test("with the screen release switches off, role management omits the two screen permissions", async ({ page }) => {
   await signIn(page);
-  const menu = page.getByRole("button", { name: "メニューを開く" });
-  if (await menu.isVisible()) {
-    await menu.click();
-    await expect(page.getByRole("button", { name: "設定", exact: true })).toBeVisible();
-  }
-  await page.getByRole("button", { name: "設定", exact: true }).click();
+  await openByMenu(page, "設定");
   await page.locator("div.rounded-lg", { has: page.getByRole("heading", { name: "権限管理", exact: true }) }).getByRole("button", { name: "開く" }).click();
   await expect(page.getByRole("heading", { name: "権限管理", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "ロールを追加", exact: true })).toBeVisible();
