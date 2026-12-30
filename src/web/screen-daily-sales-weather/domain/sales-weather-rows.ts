@@ -183,7 +183,7 @@ export function weatherSourceLabel(
   if (dailyRows.every((row) => row.weather === null))
     return "天気：取得できませんでした";
   if (!publishesWeather)
-    return `天気：過去の日は ${observationStationName ?? "観測所"} が天気を発表していません。今日以降は${forecastAreaName ?? "予報区"}の予報です`;
+    return `過去の日は気象庁の${observationStationName === null ? "" : `${observationStationName}の`}観測値（気温と積雪）、今日以降は${forecastAreaName ?? "予報区"}の予報です`;
   return observationStationName === null
     ? "天気：気象庁（一部の日は取得できませんでした）"
     : `天気：気象庁 ${observationStationName}（一部の日は取得できませんでした）`;

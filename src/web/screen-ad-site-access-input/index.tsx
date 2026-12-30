@@ -16,7 +16,9 @@ export default function AdSiteAccessInputScreen({
   const [selectedFacilityId, setSelectedFacilityId] = useState(facilityId);
   useEffect(() => setSelectedFacilityId(facilityId), [facilityId]);
   const form = useAdSiteAccessInput(selectedFacilityId);
-  const examples = useMemo(() => buildAdSiteAccessInputExamples(form.records[0]), [form.records]);
+  const { records } = form;
+  const newestRecord = useMemo(() => records.reduce<typeof records[number] | undefined>((newest, record) => newest === undefined || record.recordDate > newest.recordDate ? record : newest, undefined), [records]);
+  const examples = useMemo(() => buildAdSiteAccessInputExamples(newestRecord), [newestRecord]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   return (
     <AdSiteAccessInputView

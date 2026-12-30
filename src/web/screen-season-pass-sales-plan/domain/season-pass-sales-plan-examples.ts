@@ -1,5 +1,6 @@
 import type { MonthlyVisitorAverage } from "../../../domain/area-visitor-forecast/monthly-visitor-average";
 import type { MarketTicketPrice } from "../../../domain/market-ticket-price/market-ticket-price";
+import { discountMedianTrend } from "../../../domain/market-ticket-price/discount-median-trend";
 
 type Product = MarketTicketPrice["products"]["season_pass"];
 
@@ -25,24 +26,10 @@ export function buildSeasonPassSalesPlanExamples({
     medians[0],
   );
   if (largestMedianMonth !== undefined) {
-    examples.push(
-      `「月別の料金表」の${largestMedianMonth.month}の「中央値」の「${largestMedianMonth.discountMedianPercent}」について教えて`,
-    );
+    examples.push("割引がいちばん大きいのは何月ですか");
   }
 
-  const firstVisitorAverage = visitorAverages[0];
-  if (firstVisitorAverage !== undefined) {
-    examples.push(
-      `「白馬エリアの来場者数」の${firstVisitorAverage.month}月の「平均（千人）」の「${firstVisitorAverage.averageThousand.toLocaleString("ja-JP", { minimumFractionDigits: 1 })}」について教えて`,
-    );
-  }
-
-  if (medians.length > 0) {
-    const minMedian = Math.min(...medians.map((month) => month.discountMedianPercent));
-    const maxMedian = Math.max(...medians.map((month) => month.discountMedianPercent));
-    examples.push(
-      `「月ごとの割引率の中央値」の「${minMedian}%〜${maxMedian}%」について教えて`,
-    );
-  }
+  if (discountMedianTrend(product.months).kind === "fall") examples.push("割引はいつから小さくなりますか");
+  if (visitorAverages.length > 0) examples.push("来場者がいちばん多いのは何月ですか");
   return examples;
 }

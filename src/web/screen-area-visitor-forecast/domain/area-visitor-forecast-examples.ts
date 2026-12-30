@@ -16,33 +16,14 @@ export function buildAreaVisitorForecastExamples(
     monthlyForecasts[0],
   );
   if (largestMonth !== undefined) {
-    examples.push(
-      `「予測 ${forecast.season}」の${largestMonth.month}月の「予測」の「${largestMonth.meanThousand.toLocaleString("ja-JP")}」について教えて`,
-    );
+    examples.push("来場者がいちばん多いと予測しているのは何月ですか");
   }
 
   const total = forecast.months.find((month) => month.month === "total");
   if (total !== undefined) {
-    examples.push(
-      `「予測 ${forecast.season}」の合計の「予測」の「${total.meanThousand.toLocaleString("ja-JP")}」について教えて`,
-    );
+    examples.push("今シーズンの合計の予測は何人ですか");
   }
 
-  const smallestMonth = monthlyForecasts.reduce(
-    (smallest, month) =>
-      smallest === undefined || month.meanThousand < smallest.meanThousand
-        ? month
-        : smallest,
-    monthlyForecasts[0],
-  );
-  if (
-    smallestMonth !== undefined &&
-    largestMonth !== undefined &&
-    smallestMonth.month !== largestMonth.month
-  ) {
-    examples.push(
-      `「予測 ${forecast.season}」の${smallestMonth.month}月の「予測」の「${smallestMonth.meanThousand.toLocaleString("ja-JP")}」について教えて`,
-    );
-  }
+  if (monthlyForecasts.some((month) => month.month === 12)) examples.push("12月の予測は何人ですか");
   return examples;
 }

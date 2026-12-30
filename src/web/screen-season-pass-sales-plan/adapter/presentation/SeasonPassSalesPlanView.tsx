@@ -70,7 +70,7 @@ export function SeasonPassSalesPlanView(props: SeasonPassSalesPlanViewProps) {
         </div>
         <h2 className="mt-3 font-semibold">市場価格</h2>
         {product && props.market && (
-          <>
+          <div className="space-y-4">
             <MarketSummary
               product={product}
               ticketLabel={props.ticketType === "season_pass" ? "シーズン券" : "前売り券"}
@@ -84,7 +84,7 @@ export function SeasonPassSalesPlanView(props: SeasonPassSalesPlanViewProps) {
               averages={props.visitorAverages}
               period={props.visitorPeriod}
             />
-          </>
+          </div>
         )}
       </section>
       <section className={panel}>
