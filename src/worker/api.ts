@@ -53,32 +53,7 @@ export async function handleApiRequest(
   if (apiPath === "/api/auth/logout" && request.method === "POST") {
     return handleLogout(request, store);
   }
-  const forecastScreen = forecastScreenForApiPath(apiPath);
-  if (forecastScreen !== null) {
-    const user = await store.findUserBySessionTokenHash(
-      await hashSessionToken(readCookie(request, SESSION_COOKIE_NAME) ?? ""),
-      new Date(nowMs).toISOString(),
-    );
-    if (
-      user === null ||
-      screenReleases[forecastScreen] !== true ||
-      !isPermitted(user.role, forecastScreen, "read")
-    )
-      return jsonResponse({ error: "forbidden" }, 403);
-  }
   return jsonResponse({ error: "not_found" }, 404);
-}
-
-function forecastScreenForApiPath(
-  apiPath: string,
-): "season-pass-sales-plan" | "area-visitor-forecast" | null {
-  if (
-    apiPath === "/api/market-ticket-price" ||
-    apiPath === "/api/ticket-tier-sales"
-  )
-    return "season-pass-sales-plan";
-  if (apiPath === "/api/area-visitor-forecast") return "area-visitor-forecast";
-  return null;
 }
 
 async function handleManagementRequest(
