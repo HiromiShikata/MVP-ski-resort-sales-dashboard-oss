@@ -33,6 +33,7 @@ type AdvanceTicketInputViewProps = {
   onAmountYenChange: (value: string) => void;
   onCancel?: () => void;
   onSubmit: () => Promise<void>;
+  registrationGuidanceReleased?: boolean;
 };
 
 export function AdvanceTicketInputView({
@@ -54,6 +55,7 @@ export function AdvanceTicketInputView({
   onAmountYenChange,
   onCancel = () => undefined,
   onSubmit,
+  registrationGuidanceReleased = false,
 }: AdvanceTicketInputViewProps) {
   return (
     <section className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-5">
@@ -196,7 +198,7 @@ export function AdvanceTicketInputView({
                   </td>
                   <td>{record.ticketCount}</td>
                   <td>{yen.format(record.amountYen)}</td>
-                  <td>{japaneseDateOfInstant(record.createdAtIso)}</td>
+                  <td>{registrationGuidanceReleased ? japaneseDateOfInstant(record.createdAtIso) : record.createdAtIso.slice(0, 10)}</td>
                 </tr>
               ))
             )}

@@ -41,6 +41,7 @@ export type SeasonPassSalesPlanViewProps = {
   onTierStartsChange: (starts: Record<string, string>) => void;
   visitorAverages: readonly MonthlyVisitorAverage[];
   visitorPeriod: string | null;
+  registrationGuidanceReleased?: boolean;
 };
 
 export function SeasonPassSalesPlanView(props: SeasonPassSalesPlanViewProps) {
@@ -77,6 +78,7 @@ export function SeasonPassSalesPlanView(props: SeasonPassSalesPlanViewProps) {
               season={props.market.season}
               checkedAt={props.market.checkedAt}
               visitorAverages={props.visitorAverages}
+              registrationGuidanceReleased={props.registrationGuidanceReleased}
             />
             <MarketTicketPriceMonthlyChart product={product} />
             <MarketTicketPriceMonthlyTable months={product.months} />

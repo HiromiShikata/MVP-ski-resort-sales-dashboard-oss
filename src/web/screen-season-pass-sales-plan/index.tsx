@@ -15,12 +15,14 @@ type SeasonPassSalesPlanScreenProps = {
   facilityId: string;
   periodDays: number;
   onExampleQuestionsChange?: (questions: readonly string[]) => void;
+  registrationGuidanceReleased?: boolean;
 };
 
 export default function SeasonPassSalesPlanScreen({
   facilityId,
   periodDays,
   onExampleQuestionsChange,
+  registrationGuidanceReleased = false,
 }: SeasonPassSalesPlanScreenProps) {
   void periodDays;
   const data = useSeasonPassSalesPlan(facilityId);
@@ -110,6 +112,7 @@ export default function SeasonPassSalesPlanScreen({
       onTierStartsChange={setStarts}
       visitorAverages={visitorAverages}
       visitorPeriod={visitorPeriod}
+      registrationGuidanceReleased={registrationGuidanceReleased}
     />
   );
 }

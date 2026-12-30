@@ -9,10 +9,12 @@ export default function FacilityRegistrationScreen({
   facilities,
   onRegistered,
   onExampleQuestionsChange,
+  registrationGuidanceReleased = false,
 }: {
   facilities: WebFacility[];
   onRegistered: (facility: WebFacility) => void;
   onExampleQuestionsChange?: (questions: readonly string[]) => void;
+  registrationGuidanceReleased?: boolean;
 }) {
   const form = useFacilityRegistration(onRegistered);
   const examples = useMemo(() => buildFacilityRegistrationExamples(facilities[0], facilities[0] ? facilityTypeLabels[facilities[0].facilityType] : undefined, facilities[0] ? jmaAreaCodeLabels[facilities[0].jmaAreaCode as keyof typeof jmaAreaCodeLabels] : undefined), [facilities]);
@@ -30,6 +32,7 @@ export default function FacilityRegistrationScreen({
       }}
       csvResults={form.csvResults}
       onCsvUpload={form.importCsv}
+      registrationGuidanceReleased={registrationGuidanceReleased}
     />
   );
 }

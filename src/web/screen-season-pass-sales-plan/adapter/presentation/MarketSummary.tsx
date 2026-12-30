@@ -13,6 +13,7 @@ export type MarketSummaryProps = {
   season: string;
   checkedAt: string;
   visitorAverages: readonly MonthlyVisitorAverage[];
+  registrationGuidanceReleased?: boolean;
 };
 
 export function MarketSummary({
@@ -21,6 +22,7 @@ export function MarketSummary({
   season,
   checkedAt,
   visitorAverages,
+  registrationGuidanceReleased = false,
 }: MarketSummaryProps) {
   const medians = product.months
     .map((item) => item.discountMedianPercent)
@@ -85,11 +87,11 @@ export function MarketSummary({
       </ul>
       <h3 className="font-semibold">公開データでは分からないこと</h3>
       <p>
-        価格ごとの販売枚数は公表されていないため、売上が最大になる時期と金額は出せません。販売記録を登録すると、売上の見込みが出ます。
+        価格ごとの販売枚数は公表されていないため、売上が最大になる時期と金額は出せません。販売記録を登録すると、売上の見込みが出ます{registrationGuidanceReleased ? "。" : ""}
       </p>
       <p>完売した時期は、公表している販売者が少ないため、傾向を出せません。</p>
       <p className="text-[#565960]">
-        出典: {ticketLabel}の販売中の料金表（販売者の公式サイト）{product.listCount} 件（{product.sellerCount} 社）、{season}シーズン、確認日 {japaneseDateOfInstant(checkedAt)}。販売者の名前は出していません
+        出典: {ticketLabel}の販売中の料金表（販売者の公式サイト）{product.listCount} 件（{product.sellerCount} 社）、{season}シーズン、確認日 {registrationGuidanceReleased ? japaneseDateOfInstant(checkedAt) : checkedAt.slice(0, 10)}。販売者の名前は出していません
       </p>
     </section>
   );
