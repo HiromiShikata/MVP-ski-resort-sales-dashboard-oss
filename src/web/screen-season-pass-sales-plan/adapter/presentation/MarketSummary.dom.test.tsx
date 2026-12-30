@@ -1,7 +1,11 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { afterEach, describe, expect, it } from "vitest";
+import marketTicketPrice from "../../../../worker/public-data/market-ticket-price.json";
+import type { MarketTicketPrice } from "../../../../domain/market-ticket-price/market-ticket-price";
 import { MarketSummary } from "./MarketSummary";
+
+const marketTicketPriceData = marketTicketPrice as unknown as MarketTicketPrice;
 
 const month = (value: string, median: number | null) => ({
   month: value, listCount: 1, listWithDiscountCount: 1, discountMedianPercent: median,
@@ -33,6 +37,38 @@ describe("MarketSummary", () => {
     expect(screen.getByText(/シーズン券の販売中の料金表（販売者の公式サイト）12 件（4 社）/)).toBeInTheDocument();
   });
 
+  it.each([
+    {
+      name: "season pass falling trend and few-list months",
+      product: marketTicketPriceData.products.season_pass,
+      ticketLabel: "シーズン券",
+      trend: "割引率の中央値は2026年9月まで20%以上で、10月18.2%、11月15.8%、12月9.1%、2027年1月0%と下がります。",
+      fewLists: "件数の少ない月（割引の掲載が10件未満）: 2026年3月 5件、2026年4月 5件、2026年5月 5件、2026年6月 5件、2026年7月 9件、2027年2月 9件、2027年3月 2件。",
+    },
+    {
+      name: "advance ticket other trend and few-list months",
+      product: marketTicketPriceData.products.advance_ticket,
+      ticketLabel: "前売り券",
+      trend: "割引率の中央値が20%以上の月は3か月、20%未満の月は5か月です。",
+      fewLists: "件数の少ない月（割引の掲載が10件未満）: 2027年1月 1件、2027年2月 1件、2027年3月 1件。",
+    },
+  ])("renders the $name before the existing heading", ({ product, ticketLabel, trend, fewLists }) => {
+    render(
+      <MarketSummary
+        product={product}
+        ticketLabel={ticketLabel}
+        season="2026-27"
+        checkedAt="2026-12-28T17:13:14Z"
+        visitorAverages={[]}
+      />,
+    );
+
+    const section = screen.getByRole("heading", { name: "分かること" }).parentElement;
+    expect(section?.firstElementChild).toHaveTextContent(trend);
+    expect(section?.firstElementChild?.nextElementSibling).toHaveTextContent(fewLists);
+    expect(screen.getByText("分かること")).toBeInTheDocument();
+  });
+
   it("states that no discount is listed when no month has a median", () => {
     render(<MarketSummary
       product={{
@@ -47,5 +83,7 @@ describe("MarketSummary", () => {
 
     expect(screen.getByText("割引の掲載はありません")).toBeInTheDocument();
     expect(screen.getByText("白馬エリアの来場者数の月別の平均は出せません")).toBeInTheDocument();
+    expect(screen.queryByText(/割引率の中央値が20%以上/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/件数の少ない月/)).not.toBeInTheDocument();
   });
 });
