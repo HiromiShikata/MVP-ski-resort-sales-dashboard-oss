@@ -32,6 +32,7 @@ describe("MarketSummary", () => {
     expect(screen.getByText("月ごとの割引率の中央値は 10%〜25%")).toBeInTheDocument();
     expect(screen.getByText("特典付きは 5 件")).toBeInTheDocument();
     expect(screen.getByText(/公開データでは分からないこと/)).toBeInTheDocument();
+    expect(screen.getByText("完売した時期は、公表している販売者が少ないため、傾向を出せません。")).toBeInTheDocument();
     expect(screen.getByText(/確認日 2026-12-28/)).toBeInTheDocument();
     expect(screen.getByText("白馬エリアの来場者数が多い月は 2月（平均 262.4 千人）と 1月（平均 261.0 千人）")).toBeInTheDocument();
     expect(screen.getByText(/シーズン券の販売中の料金表（販売者の公式サイト）12 件（4 社）/)).toBeInTheDocument();

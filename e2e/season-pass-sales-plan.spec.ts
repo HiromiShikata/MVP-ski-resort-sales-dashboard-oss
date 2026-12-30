@@ -47,6 +47,7 @@ test("an owner reaches the season plan from the sidebar and imports a CSV with t
   await signIn(page);
   await openByMenu(page, "シーズン券・前売り券の販売計画");
   await expect(page.getByRole("heading", { name: "シーズン券・前売り券の販売計画", exact: true })).toBeVisible();
+  await expect(page.getByText("完売した時期は、公表している販売者が少ないため、傾向を出せません。", { exact: true })).toBeVisible();
   await selectTestFacility(page);
   await page.locator('input[type="file"]').setInputFiles({
     name: "season-plan.csv",
@@ -59,6 +60,19 @@ test("an owner reaches the season plan from the sidebar and imports a CSV with t
   await expect(page.getByText(/^計算 2/)).toBeVisible();
   await expect(page.getByRole("main")).toContainText("8");
   await expect(page.getByRole("main")).toContainText("740");
+});
+
+test("a released screen is listed in role management with independent read and write permissions", async ({ page }) => {
+  await signIn(page);
+  await openByMenu(page, "設定");
+  await page.getByRole("heading", { name: "設定", exact: true }).waitFor();
+  await page.locator("div.rounded-lg", { has: page.getByRole("heading", { name: "権限管理", exact: true }) }).getByRole("button", { name: "開く" }).click();
+  await expect(page.getByRole("heading", { name: "権限管理", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ロールを追加", exact: true })).toBeVisible();
+  await expect(page.getByText("シーズン券・前売り券の販売計画（閲覧）", { exact: true })).toHaveCount(2);
+  await expect(page.getByText("シーズン券・前売り券の販売計画（編集）", { exact: true })).toHaveCount(2);
+  await expect(page.getByText("来場者数予測（閲覧）", { exact: true })).toHaveCount(2);
+  await expect(page.getByText("来場者数予測（編集）", { exact: true })).toHaveCount(2);
 });
 
 test("a non-permitted account has no season-plan menu item or direct-url content", async ({ page }, testInfo) => {

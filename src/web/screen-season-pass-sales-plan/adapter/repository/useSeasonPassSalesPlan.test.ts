@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import marketTicketPrice from "../../../../worker/public-data/market-ticket-price.json";
 import { APP_BASE_PATH } from "../../../../shared/app-path";
 import { useSeasonPassSalesPlan } from "./useSeasonPassSalesPlan";
+const ticketTierSalesLimits = { seasonCharacters: 10, tierNameCharacters: 100, saleDateCharacters: 10, perksCharacters: 500, csvDataRows: 5000, requestBodyBytes: 2 * 1024 * 1024 } as const;
 
 const reactState = vi.hoisted(() => ({ slots: [] as { value: unknown }[], cursor: 0 }));
 
@@ -89,5 +90,98 @@ describe("useSeasonPassSalesPlan", () => {
     if (!facilityId) {
       expect(fetchMock.mock.calls.some(([input]) => String(input).includes("/api/ticket-tier-sales"))).toBe(false);
     }
+  });
+
+  it.each([
+    ["tierName", "tierNameCharacters"],
+    ["perks", "perksCharacters"],
+  ] as const)("does not POST a record over the %s limit", async (field, limitKey) => {
+    const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ records: [] })));
+    vi.stubGlobal("fetch", fetchMock);
+    const record = {
+      facilityId: "facility-a", ticketType: "season_pass" as const, season: "2025-26",
+      tierName: "早割", saleDate: "2025-10-01", priceYen: 10000, perks: "", ticketCount: 1, quantityLimit: 10,
+      [field]: "あ".repeat(ticketTierSalesLimits[limitKey] + 1),
+    };
+    const repository = useSalesPlanUnderTest("facility-a");
+    await expect(repository.createRecord(record)).rejects.toThrow(
+      field === "tierName" ? "段階は100文字以内で入力してください" : "特典は500文字以内で入力してください",
+    );
+    expect(fetchMock.mock.calls.some(([, options]) => options?.method === "POST")).toBe(false);
+  });
+
+  it.each([
+    ["season", "seasonCharacters"],
+    ["tierName", "tierNameCharacters"],
+    ["saleDate", "saleDateCharacters"],
+    ["perks", "perksCharacters"],
+  ] as const)("POSTs a record exactly at the %s limit", async (field, limitKey) => {
+    const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ records: [] })));
+    vi.stubGlobal("fetch", fetchMock);
+    const record = {
+      facilityId: "facility-a", ticketType: "season_pass" as const, season: "2025-26",
+      tierName: "早割", saleDate: "2025-10-01", priceYen: 10000, perks: "", ticketCount: 1, quantityLimit: 10,
+      [field]: "あ".repeat(ticketTierSalesLimits[limitKey]),
+    };
+    await useSalesPlanUnderTest("facility-a").createRecord(record);
+    expect(fetchMock.mock.calls.some(([, options]) => options?.method === "POST")).toBe(true);
+  });
+
+  it("maps server messages when creating a record", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ records: [] }))
+      .mockResolvedValueOnce(Response.json(marketTicketPrice))
+      .mockResolvedValueOnce(Response.json({ error: "invalid_request", messages: ["販売日は10文字以内で入力してください"] }, { status: 400 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const repository = useSalesPlanUnderTest("facility-a");
+    await expect(repository.createRecord({
+      facilityId: "facility-a", ticketType: "season_pass", season: "2025-26", tierName: "早割",
+      saleDate: "2025-10-01", priceYen: 10000, perks: "", ticketCount: 1, quantityLimit: 10,
+    })).rejects.toThrow("販売日は10文字以内で入力してください");
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("uses the fallback error when the record server response has no messages", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ records: [] }))
+      .mockResolvedValueOnce(Response.json(marketTicketPrice))
+      .mockResolvedValueOnce(new Response(null, { status: 500 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const repository = useSalesPlanUnderTest("facility-a");
+    await expect(repository.createRecord({
+      facilityId: "facility-a", ticketType: "season_pass", season: "2025-26", tierName: "早割",
+      saleDate: "2025-10-01", priceYen: 10000, perks: "", ticketCount: 1, quantityLimit: 10,
+    })).rejects.toThrow("販売記録を保存できません");
+  });
+
+  it("sets local CSV errors without POSTing when the row limit is exceeded", async () => {
+    const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ records: [] })));
+    vi.stubGlobal("fetch", fetchMock);
+    const header = "券の種類,シーズン,段階,販売日,価格,特典,販売枚数,販売数の上限";
+    const row = "シーズン券,2025-26,早割,2025-10-01,10000,,1,";
+    const repository = useSalesPlanUnderTest("facility-a");
+    await repository.importCsv(`${header}\n${Array.from({ length: ticketTierSalesLimits.csvDataRows + 1 }, () => row).join("\n")}\n`);
+    expect(useSalesPlanUnderTest("facility-a").csvErrors).toEqual([{ line: 5002, reason: "CSVのデータは5,000行までです" }]);
+    expect(fetchMock.mock.calls.some(([, options]) => options?.method === "POST")).toBe(false);
+  });
+
+  it("sets a line-one CSV error without POSTing when the JSON body is too large", async () => {
+    const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ records: [] })));
+    vi.stubGlobal("fetch", fetchMock);
+    const repository = useSalesPlanUnderTest("facility-a");
+    await repository.importCsv("あ".repeat(ticketTierSalesLimits.requestBodyBytes));
+    expect(useSalesPlanUnderTest("facility-a").csvErrors).toEqual([{ line: 1, reason: "送信する内容が大きすぎます。2MB以内にしてください" }]);
+    expect(fetchMock.mock.calls.some(([, options]) => options?.method === "POST")).toBe(false);
+  });
+
+  it("keeps server CSV errors and records a server payload error", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ records: [] }))
+      .mockResolvedValueOnce(Response.json(marketTicketPrice))
+      .mockResolvedValueOnce(Response.json({ error: "payload_too_large", messages: ["送信する内容が大きすぎます。2MB以内にしてください"], errors: [{ line: 1, reason: "送信する内容が大きすぎます。2MB以内にしてください" }] }, { status: 413 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const repository = useSalesPlanUnderTest("facility-a");
+    await repository.importCsv("券の種類,シーズン");
+    expect(useSalesPlanUnderTest("facility-a").csvErrors).toEqual([{ line: 1, reason: "送信する内容が大きすぎます。2MB以内にしてください" }]);
   });
 });

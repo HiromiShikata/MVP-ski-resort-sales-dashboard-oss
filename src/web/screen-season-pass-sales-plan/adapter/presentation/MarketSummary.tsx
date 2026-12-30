@@ -86,6 +86,7 @@ export function MarketSummary({
       <p>
         価格ごとの販売枚数は公表されていないため、売上が最大になる時期と金額は出せません。販売記録を登録すると、売上の見込みが出ます
       </p>
+      <p>完売した時期は、公表している販売者が少ないため、傾向を出せません。</p>
       <p className="text-[#565960]">
         出典: {ticketLabel}の販売中の料金表（販売者の公式サイト）{product.listCount} 件（{product.sellerCount} 社）、{season}シーズン、確認日 {checkedAt.slice(0, 10)}。販売者の名前は出していません
       </p>

@@ -7,6 +7,7 @@ import type {
 } from "../../../../domain/auth/permission";
 import { Button } from "../../../components/ui/button";
 import { Input } from "../../../components/ui/input";
+import type { ReleasableScreenKey } from "../../../../domain/screen-release/screen-release";
 
 export type RoleManagementViewProps = {
   roles?: readonly Role[];
@@ -28,6 +29,7 @@ export type RoleManagementViewProps = {
   onRemove?: (id: string) => Promise<boolean> | void;
   roleNames?: readonly string[];
   view?: unknown;
+  releasedScreens?: readonly ReleasableScreenKey[];
 };
 const rows: readonly {
   area: Area;
@@ -62,10 +64,26 @@ export function RoleManagementView({
   onUpdate,
   onRemove,
   roleNames = [],
+  releasedScreens = [],
 }: RoleManagementViewProps) {
   const [name, setName] = useState("");
   const [scope, setScope] = useState<FacilityScope>("all");
   const [permissions, setPermissions] = useState<Permission[]>([]);
+  const releasedRows = [
+    ...(releasedScreens.includes("season-pass-sales-plan")
+      ? [
+          { area: "season-pass-sales-plan" as const, label: "シーズン券・前売り券の販売計画（閲覧）", operation: "read" as const },
+          { area: "season-pass-sales-plan" as const, label: "シーズン券・前売り券の販売計画（編集）", operation: "write" as const },
+        ]
+      : []),
+    ...(releasedScreens.includes("area-visitor-forecast")
+      ? [
+          { area: "area-visitor-forecast" as const, label: "来場者数予測（閲覧）", operation: "read" as const },
+          { area: "area-visitor-forecast" as const, label: "来場者数予測（編集）", operation: "write" as const },
+        ]
+      : []),
+  ];
+  const allRows = [...rows, ...releasedRows];
   const customRoles = roles.length
     ? roles.filter((role) => role.kind === "custom")
     : roleNames.map((roleName) => ({
@@ -128,7 +146,7 @@ export function RoleManagementView({
               </tr>
             </thead>
             <tbody>
-              {rows.map((row, index) => (
+              {allRows.map((row, index) => (
                 <tr key={`${row.area}-${index}`} className="border-t">
                   <th className="p-3 text-left">{row.label}</th>
                   <td className="p-3 text-center">
@@ -209,8 +227,11 @@ export function RoleManagementView({
           </Button>
         </div>
         <div className="mt-3 flex flex-wrap gap-3 text-sm">
-          {rows.map((row) => (
-            <label key={row.area} className="flex items-center gap-1">
+          {allRows.map((row) => (
+            <label
+              key={`${row.area}-${row.operation}`}
+              className="flex items-center gap-1"
+            >
               <input
                 type="checkbox"
                 checked={permissions.some(

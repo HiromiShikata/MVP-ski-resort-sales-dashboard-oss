@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Facility } from "../../domain/facility/facility";
 import type { Role } from "../../domain/auth/permission";
 import type { TicketTierSalesRecord } from "../../domain/ticket-tier-sales-record/ticket-tier-sales-record";
+const ticketTierSalesLimits = { seasonCharacters: 10, tierNameCharacters: 100, saleDateCharacters: 10, perksCharacters: 500, csvDataRows: 5000, requestBodyBytes: 2 * 1024 * 1024 } as const;
 import type { Env } from "../index";
 import { handleGetTicketTierSales, handlePostTicketTierSalesCsv, handlePostTicketTierSalesRecord } from "./handler";
 
@@ -33,8 +34,8 @@ function env(): Env {
   const DB = { prepare: () => ({ bind: (facilityId: string) => ({ first: async () => facilityId === "facility-a" ? { tenant_id: "tenant-1" } : null }) }) } as unknown as D1Database;
   return { DB, ASSETS: {} as Fetcher };
 }
-function request(method: string, url: string, body?: unknown): Request {
-  return new Request(`https://example.test${url}`, { method, headers: { "Content-Type": "application/json", Cookie: "sid=session" }, body: body === undefined ? undefined : JSON.stringify(body) });
+function request(method: string, url: string, body?: unknown, extraHeaders: Record<string, string> = {}): Request {
+  return new Request(`https://example.test${url}`, { method, headers: { "Content-Type": "application/json", Cookie: "sid=session", ...extraHeaders }, body: body === undefined ? undefined : JSON.stringify(body) });
 }
 const validRecord = { ticketType: "season_pass", season: "2025-26", tierName: "早割", saleDate: "2025-10-01", priceYen: 10000, perks: "リフト券付き", ticketCount: 2, quantityLimit: 10 };
 
@@ -67,6 +68,51 @@ describe("ticket tier sales handlers", () => {
     expect(state.records).toEqual([expect.objectContaining({ facilityId: "facility-a", tierName: "早割", ticketCount: 2 })]);
   });
 
+  it("checks authentication before reading an oversized POST body", async () => {
+    state.authenticated = false;
+    const body = { facilityId: "facility-a", record: { ...validRecord, perks: "あ".repeat(ticketTierSalesLimits.requestBodyBytes) } };
+    const response = await handlePostTicketTierSalesRecord(request("POST", "/api/ticket-tier-sales", body), env());
+    expect(response.status).toBe(401);
+    expect(state.records).toEqual([]);
+  });
+
+  it.each([
+    ["season", "seasonCharacters", "シーズンは10文字以内で入力してください"],
+    ["tierName", "tierNameCharacters", "段階は100文字以内で入力してください"],
+    ["saleDate", "saleDateCharacters", "販売日は10文字以内で入力してください"],
+    ["perks", "perksCharacters", "特典は500文字以内で入力してください"],
+  ] as const)("rejects a record over the %s limit without saving", async (field, limitKey, message) => {
+    const body = { facilityId: "facility-a", record: { ...validRecord, [field]: "あ".repeat(ticketTierSalesLimits[limitKey] + 1) } };
+    const response = await handlePostTicketTierSalesRecord(request("POST", "/api/ticket-tier-sales", body), env());
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalid_request", messages: [message] });
+    expect(state.records).toEqual([]);
+  });
+
+  it.each([
+    ["season", "seasonCharacters"],
+    ["tierName", "tierNameCharacters"],
+    ["saleDate", "saleDateCharacters"],
+    ["perks", "perksCharacters"],
+  ] as const)("accepts a record exactly at the %s limit", async (field, limitKey) => {
+    const body = { facilityId: "facility-a", record: { ...validRecord, [field]: "あ".repeat(ticketTierSalesLimits[limitKey]) } };
+    const response = await handlePostTicketTierSalesRecord(request("POST", "/api/ticket-tier-sales", body), env());
+    expect(response.status).toBe(201);
+    expect(state.records).toHaveLength(1);
+  });
+
+  it.each([
+    ["without Content-Length", {}],
+    ["with Content-Length", { "Content-Length": String(ticketTierSalesLimits.requestBodyBytes + 1) }],
+  ] as const)("rejects an oversized record request %s without saving", async (_name, headers) => {
+    const body = { facilityId: "facility-a", record: { ...validRecord, perks: "あ".repeat(ticketTierSalesLimits.requestBodyBytes) } };
+    const response = await handlePostTicketTierSalesRecord(request("POST", "/api/ticket-tier-sales", body, headers), env());
+    const message = "送信する内容が大きすぎます。2MB以内にしてください";
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({ error: "payload_too_large", messages: [message], errors: [{ line: 1, reason: message }] });
+    expect(state.records).toEqual([]);
+  });
+
   it("upserts the same unique key instead of duplicating it", async () => {
     const body = { facilityId: "facility-a", record: validRecord };
     await handlePostTicketTierSalesRecord(request("POST", "/api/ticket-tier-sales", body), env());
@@ -80,6 +126,33 @@ describe("ticket tier sales handlers", () => {
     const response = await handlePostTicketTierSalesCsv(request("POST", "/api/ticket-tier-sales/csv", { facilityId: "facility-a", csv: "券の種類,シーズン\nシーズン券,2025-26" }), env());
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual(expect.objectContaining({ errors: expect.arrayContaining([expect.objectContaining({ line: 1 })]) }));
+    expect(state.records).toEqual([]);
+  });
+
+  it("rejects an overlong CSV field with its physical line and saves nothing", async () => {
+    const csv = "券の種類,シーズン,段階,販売日,価格,特典,販売枚数,販売数の上限\nシーズン券,2025-26," + "あ".repeat(ticketTierSalesLimits.tierNameCharacters + 1) + ",2025-10-01,10000,,1,";
+    const response = await handlePostTicketTierSalesCsv(request("POST", "/api/ticket-tier-sales/csv", { facilityId: "facility-a", csv }), env());
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ errors: [{ line: 2, reason: "段階は100文字以内で入力してください" }] });
+    expect(state.records).toEqual([]);
+  });
+
+  it("rejects a CSV over the row limit without saving", async () => {
+    const header = "券の種類,シーズン,段階,販売日,価格,特典,販売枚数,販売数の上限";
+    const row = "シーズン券,2025-26,早割,2025-10-01,10000,,1,";
+    const csv = `${header}\n${Array.from({ length: ticketTierSalesLimits.csvDataRows + 1 }, () => row).join("\n")}\n`;
+    const response = await handlePostTicketTierSalesCsv(request("POST", "/api/ticket-tier-sales/csv", { facilityId: "facility-a", csv }), env());
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ errors: [{ line: 5002, reason: "CSVのデータは5,000行までです" }] });
+    expect(state.records).toEqual([]);
+  });
+
+  it("rejects an oversized CSV request without saving", async () => {
+    const csv = "あ".repeat(ticketTierSalesLimits.requestBodyBytes);
+    const response = await handlePostTicketTierSalesCsv(request("POST", "/api/ticket-tier-sales/csv", { facilityId: "facility-a", csv }), env());
+    const message = "送信する内容が大きすぎます。2MB以内にしてください";
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({ error: "payload_too_large", messages: [message], errors: [{ line: 1, reason: message }] });
     expect(state.records).toEqual([]);
   });
 

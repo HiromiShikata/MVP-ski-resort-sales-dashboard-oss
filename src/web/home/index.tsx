@@ -162,6 +162,7 @@ export function HomePage({
       }}
       role={role}
       onExampleQuestionsChange={setExampleQuestions}
+      {...({ releasedScreens: user.releasedScreens })}
     />
   ) : (
     <p className="rounded-lg border bg-white p-6 text-sm">

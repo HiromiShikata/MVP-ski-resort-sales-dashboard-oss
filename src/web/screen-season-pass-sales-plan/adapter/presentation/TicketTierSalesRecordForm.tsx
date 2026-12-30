@@ -39,26 +39,33 @@ export function TicketTierSalesRecordForm({
     ticketCount: "",
     quantityLimit: "",
   });
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    await onSubmit({
-      facilityId,
-      ticketType,
-      season: values.season,
-      tierName: values.tierName,
-      saleDate: values.saleDate,
-      priceYen: Number(values.priceYen),
-      perks: values.perks,
-      ticketCount: Number(values.ticketCount),
-      quantityLimit:
-        values.quantityLimit === "" ? null : Number(values.quantityLimit),
-    });
+    try {
+      await onSubmit({
+        facilityId,
+        ticketType,
+        season: values.season,
+        tierName: values.tierName,
+        saleDate: values.saleDate,
+        priceYen: Number(values.priceYen),
+        perks: values.perks,
+        ticketCount: Number(values.ticketCount),
+        quantityLimit:
+          values.quantityLimit === "" ? null : Number(values.quantityLimit),
+      });
+      setSubmitError(null);
+    } catch (caught) {
+      setSubmitError(caught instanceof Error ? caught.message : "販売記録を保存できません");
+    }
   };
   return (
     <form
       onSubmit={(event) => void submit(event)}
       className="grid gap-2 sm:grid-cols-2"
     >
+      {submitError !== null && <p role="alert">{submitError}</p>}
       {fields.map(([label, key]) => (
         <label key={key} className="grid gap-1 text-sm">
           {label}
