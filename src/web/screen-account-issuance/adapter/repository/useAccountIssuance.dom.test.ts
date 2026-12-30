@@ -117,7 +117,7 @@ describe("useAccountIssuance", () => {
       { loginId: "alice", ok: true, message: "登録しました" },
       { loginId: "bob", ok: false, message: expect.stringContaining("ロール") },
     ]);
-    expect(result.current.error).toBe("");
+    expect(result.current.error).toBeNull();
   });
 
   it("uses server messages for a rejected CSV row", async () => {
@@ -138,7 +138,7 @@ describe("useAccountIssuance", () => {
     });
 
     expect(result.current.csvResults).toEqual([{ loginId: "alice", ok: false, message: "既存のIDです、別の理由です" }]);
-    expect(result.current.error).toBe("");
+    expect(result.current.error).toBeNull();
   });
 
   it("uses the default message when a rejected CSV row has no server messages", async () => {
@@ -168,10 +168,10 @@ describe("useAccountIssuance", () => {
       .mockResolvedValueOnce(response({ roles: [{ id: "role-1", name: "Owner" }] }))
       .mockResolvedValueOnce(response({ facilities: [{ id: "facility-1", name: "North" }] }))
       .mockResolvedValueOnce(response({ account: { loginId: "alice" }, initialPassword: "password" }, 201))
+      .mockResolvedValueOnce(response({ messages: ["登録できません"] }, 422))
       .mockResolvedValueOnce(response({ accounts: [{ loginId: "alice" }] }))
       .mockResolvedValueOnce(response({ roles: [{ id: "role-1", name: "Owner" }] }))
-      .mockResolvedValueOnce(response({ facilities: [{ id: "facility-1", name: "North" }] }))
-      .mockResolvedValueOnce(response({ messages: ["登録できません"] }, 422));
+      .mockResolvedValueOnce(response({ facilities: [{ id: "facility-1", name: "North" }] }));
     vi.stubGlobal("fetch", fetchMock);
 
     const { result } = renderHook(() => useAccountIssuance("tenant-1"));
