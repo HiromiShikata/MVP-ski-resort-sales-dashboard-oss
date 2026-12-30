@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import marketTicketPrice from "../../../../worker/public-data/market-ticket-price.json";
 import { APP_BASE_PATH } from "../../../../shared/app-path";
 import { useSeasonPassSalesPlan } from "./useSeasonPassSalesPlan";
-const ticketTierSalesLimits = { tierNameCharacters: 100, perksCharacters: 500, csvDataRows: 5000, requestBodyBytes: 2 * 1024 * 1024 } as const;
+const ticketTierSalesLimits = { seasonCharacters: 10, tierNameCharacters: 100, saleDateCharacters: 10, perksCharacters: 500, csvDataRows: 5000, requestBodyBytes: 2 * 1024 * 1024 } as const;
 
 const reactState = vi.hoisted(() => ({ slots: [] as { value: unknown }[], cursor: 0 }));
 
@@ -96,7 +96,7 @@ describe("useSeasonPassSalesPlan", () => {
     ["tierName", "tierNameCharacters"],
     ["perks", "perksCharacters"],
   ] as const)("does not POST a record over the %s limit", async (field, limitKey) => {
-    const fetchMock = vi.fn(() => Promise.resolve(Response.json({ records: [] })));
+    const fetchMock = vi.fn((input: RequestInfo | URL, options?: RequestInit) => Promise.resolve(Response.json({ records: [] })));
     vi.stubGlobal("fetch", fetchMock);
     const record = {
       facilityId: "facility-a", ticketType: "season_pass" as const, season: "2025-26",
@@ -116,7 +116,7 @@ describe("useSeasonPassSalesPlan", () => {
     ["saleDate", "saleDateCharacters"],
     ["perks", "perksCharacters"],
   ] as const)("POSTs a record exactly at the %s limit", async (field, limitKey) => {
-    const fetchMock = vi.fn(() => Promise.resolve(Response.json({ records: [] })));
+    const fetchMock = vi.fn((input: RequestInfo | URL, options?: RequestInit) => Promise.resolve(Response.json({ records: [] })));
     vi.stubGlobal("fetch", fetchMock);
     const record = {
       facilityId: "facility-a", ticketType: "season_pass" as const, season: "2025-26",
@@ -138,7 +138,7 @@ describe("useSeasonPassSalesPlan", () => {
       facilityId: "facility-a", ticketType: "season_pass", season: "2025-26", tierName: "早割",
       saleDate: "2025-10-01", priceYen: 10000, perks: "", ticketCount: 1, quantityLimit: 10,
     })).rejects.toThrow("販売日は10文字以内で入力してください");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it("uses the fallback error when the record server response has no messages", async () => {
@@ -155,7 +155,7 @@ describe("useSeasonPassSalesPlan", () => {
   });
 
   it("sets local CSV errors without POSTing when the row limit is exceeded", async () => {
-    const fetchMock = vi.fn(() => Promise.resolve(Response.json({ records: [] })));
+    const fetchMock = vi.fn((input: RequestInfo | URL, options?: RequestInit) => Promise.resolve(Response.json({ records: [] })));
     vi.stubGlobal("fetch", fetchMock);
     const header = "券の種類,シーズン,段階,販売日,価格,特典,販売枚数,販売数の上限";
     const row = "シーズン券,2025-26,早割,2025-10-01,10000,,1,";
@@ -166,7 +166,7 @@ describe("useSeasonPassSalesPlan", () => {
   });
 
   it("sets a line-one CSV error without POSTing when the JSON body is too large", async () => {
-    const fetchMock = vi.fn(() => Promise.resolve(Response.json({ records: [] })));
+    const fetchMock = vi.fn((input: RequestInfo | URL, options?: RequestInit) => Promise.resolve(Response.json({ records: [] })));
     vi.stubGlobal("fetch", fetchMock);
     const repository = useSalesPlanUnderTest("facility-a");
     await repository.importCsv("あ".repeat(ticketTierSalesLimits.requestBodyBytes));

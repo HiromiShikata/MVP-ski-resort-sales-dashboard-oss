@@ -68,10 +68,11 @@ test("a released screen is listed in role management with independent read and w
   await page.getByRole("heading", { name: "設定", exact: true }).waitFor();
   await page.locator("div.rounded-lg", { has: page.getByRole("heading", { name: "権限管理", exact: true }) }).getByRole("button", { name: "開く" }).click();
   await expect(page.getByRole("heading", { name: "権限管理", exact: true })).toBeVisible();
-  await expect(page.getByText("シーズン券・前売り券の販売計画（閲覧）", { exact: true })).toBeVisible();
-  await expect(page.getByText("シーズン券・前売り券の販売計画（編集）", { exact: true })).toBeVisible();
-  await expect(page.getByText("来場者数予測（閲覧）", { exact: true })).toBeVisible();
-  await expect(page.getByText("来場者数予測（編集）", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ロールを追加", exact: true })).toBeVisible();
+  await expect(page.getByText("シーズン券・前売り券の販売計画（閲覧）", { exact: true })).toHaveCount(2);
+  await expect(page.getByText("シーズン券・前売り券の販売計画（編集）", { exact: true })).toHaveCount(2);
+  await expect(page.getByText("来場者数予測（閲覧）", { exact: true })).toHaveCount(2);
+  await expect(page.getByText("来場者数予測（編集）", { exact: true })).toHaveCount(2);
 });
 
 test("a non-permitted account has no season-plan menu item or direct-url content", async ({ page }, testInfo) => {

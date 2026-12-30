@@ -225,13 +225,18 @@ describe("HomePage landing screen", () => {
   });
 
   it.each([
-    { name: "released", userReleasedScreens: releasedScreens, visible: true },
+    { name: "released", userReleasedScreens: ["season-pass-sales-plan", "area-visitor-forecast"] as ReleasableScreenKey[], visible: true },
     { name: "not released", userReleasedScreens: [] as ReleasableScreenKey[], visible: false },
   ])("passes the $name screen release set through home to role management", async ({ userReleasedScreens, visible }) => {
     window.history.replaceState({}, "", `${APP_BASE_PATH}/settings/roles`);
     render(<HomePage user={{ ...user(roles.superAdmin), releasedScreens: userReleasedScreens }} onLoggedOut={() => undefined} />);
-    await waitFor(() => expect(screen.getByRole("heading", { name: "権限管理" })).toBeTruthy());
-    expect(screen.queryByText("シーズン券・前売り券の販売計画（閲覧）") !== null).toBe(visible);
-    expect(screen.queryByText("来場者数予測（編集）") !== null).toBe(visible);
+    await waitFor(() => expect(screen.getByRole("heading", { name: "ロールを追加" })).toBeTruthy());
+    if (visible) {
+      await waitFor(() => expect(screen.queryAllByText("シーズン券・前売り券の販売計画（閲覧）")).toHaveLength(2));
+      await waitFor(() => expect(screen.queryAllByText("来場者数予測（編集）")).toHaveLength(2));
+    } else {
+      expect(screen.queryAllByText("シーズン券・前売り券の販売計画（閲覧）")).toHaveLength(0);
+      expect(screen.queryAllByText("来場者数予測（編集）")).toHaveLength(0);
+    }
   });
 });
