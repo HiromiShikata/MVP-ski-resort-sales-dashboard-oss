@@ -27,14 +27,21 @@ export function useSeasonPassSalesPlan(
   const [error, setError] = useState<string | null>(null);
   const [csvErrors, setCsvErrors] = useState<CsvError[]>([]);
   const reload = useCallback(async () => {
-    if (!facilityId) {
-      setRecords([]);
-      setMarket(null);
-      return;
-    }
     setLoading(true);
     setError(null);
     try {
+      if (!facilityId) {
+        const marketResponse = await fetch(
+          `${APP_BASE_PATH}/api/market-ticket-price`,
+          { credentials: "same-origin" },
+        );
+        if (!marketResponse.ok) throw new Error("データを取得できません");
+        const parsed = parseMarketTicketPrice(await marketResponse.json());
+        if (!parsed.ok) throw new Error(parsed.reason);
+        setRecords([]);
+        setMarket(parsed.value);
+        return;
+      }
       const [salesResponse, marketResponse] = await Promise.all([
         fetch(
           `${APP_BASE_PATH}/api/ticket-tier-sales?facilityId=${encodeURIComponent(facilityId)}`,

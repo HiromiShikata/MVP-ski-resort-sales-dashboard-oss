@@ -12,7 +12,7 @@ export function MarketTicketPriceMonthlyTable({
       </caption>
       <thead>
         <tr className="border-b border-slate-200 text-right">
-          <th className="p-1 text-left">月</th>
+          <th className="whitespace-nowrap p-1 text-left">月</th>
           <th className="p-1">件数</th>
           <th className="p-1">割引あり</th>
           <th className="p-1">中央値</th>
@@ -24,7 +24,7 @@ export function MarketTicketPriceMonthlyTable({
       <tbody>
         {months.map((item) => (
           <tr key={item.month} className="border-b border-slate-100 text-right">
-            <th className="p-1 text-left font-medium">{item.month}</th>
+            <th className="whitespace-nowrap p-1 text-left font-medium">{item.month}</th>
             <td className="p-1">{item.listCount}</td>
             <td className="p-1">{item.listWithDiscountCount}</td>
             <td className="p-1">{item.discountMedianPercent ?? ""}</td>

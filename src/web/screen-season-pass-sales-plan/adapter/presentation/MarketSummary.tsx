@@ -1,5 +1,9 @@
 import type { MarketTicketPrice } from "../../../../domain/market-ticket-price/market-ticket-price";
 import type { MonthlyVisitorAverage } from "../../../../domain/area-visitor-forecast/monthly-visitor-average";
+import {
+  discountMedianTrend,
+  fewDiscountListMonths,
+} from "../../../../domain/market-ticket-price/discount-median-trend";
 
 type Product = MarketTicketPrice["products"][keyof MarketTicketPrice["products"]];
 export type MarketSummaryProps = {
@@ -22,9 +26,44 @@ export function MarketSummary({
     .filter((value): value is number => value !== null);
   const minMedian = medians.length ? Math.min(...medians) : null;
   const maxMedian = medians.length ? Math.max(...medians) : null;
+  const trend = discountMedianTrend(product.months);
+  const fewMonths = fewDiscountListMonths(product.months);
   const [firstPeak, secondPeak] = visitorAverages;
+  const formatMonth = (value: string) => {
+    const [year, month] = value.split("-");
+    return { year, month: Number(month) };
+  };
+  const trendParagraph =
+    trend.kind === "fall"
+      ? (() => {
+          const highUntil = formatMonth(trend.highUntil);
+          const falling = trend.falling
+            .map((entry) => {
+              const month = formatMonth(entry.month);
+              const label =
+                month.year === highUntil.year
+                  ? `${month.month}月`
+                  : `${month.year}年${month.month}月`;
+              return `${label}${entry.medianPercent}%`;
+            })
+            .join("、");
+          return `割引率の中央値は${highUntil.year}年${highUntil.month}月まで20%以上で、${falling}と下がります。`;
+        })()
+      : trend.kind === "other"
+        ? `割引率の中央値が20%以上の月は${trend.highMonthCount}か月、20%未満の月は${trend.lowMonthCount}か月です。`
+        : null;
+  const fewMonthsParagraph = fewMonths.length
+    ? `件数の少ない月（割引の掲載が10件未満）: ${fewMonths
+        .map((entry) => {
+          const month = formatMonth(entry.month);
+          return `${month.year}年${month.month}月 ${entry.discountListCount}件`;
+        })
+        .join("、")}。`
+    : null;
   return (
     <section className="space-y-2 text-sm">
+      {trendParagraph !== null && <p>{trendParagraph}</p>}
+      {fewMonthsParagraph !== null && <p>{fewMonthsParagraph}</p>}
       <h3 className="font-semibold">分かること</h3>
       <ul className="list-disc space-y-1 pl-5">
         <li>
