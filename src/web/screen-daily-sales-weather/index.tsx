@@ -28,7 +28,7 @@ export default function DailySalesWeatherScreen({
   facilitiesLoaded?: boolean; onOpen?: (screen: import("../home/domain/screens").ScreenKey) => void; onExampleQuestionsChange?: (questions: readonly string[]) => void; role?: Role;
 }) {
   const [granularity, setGranularity] = useState<Granularity>("daily");
-  const { records, isLoading: salesLoading, loadError: salesLoadError } = useSalesRecordList(facilityId);
+  const { records, isLoading: salesLoading, loadError: salesLoadError, loadedFacilityId: salesLoadedFacilityId } = useSalesRecordList(facilityId);
   const weatherState = useDailySalesWeather(facilityId, periodDays);
   const currentWeather =
     weatherState?.facilityId === facilityId &&
@@ -60,16 +60,17 @@ export default function DailySalesWeatherScreen({
   const summary = useMemo(() => summarizeSales(dailyRows), [dailyRows]);
   const facilityName = facilities?.find((facility) => facility.id === facilityId)?.name ?? "";
   const examples = useMemo(() => {
-    if (summary.totalTenThousandYen === null) return [];
+    if (summary.totalTenThousandYen === null || salesLoadedFacilityId !== facilityId || salesLoading || salesLoadError !== null) return [];
     const numberFormat = new Intl.NumberFormat("ja-JP");
-    const row = dailyRows.find((item) => item.salesTenThousandYen !== null) ?? dailyRows[0];
-    if (!row) return [];
+    const salesRow = summary.bestRow;
+    const weatherRow = dailyRows.at(-1);
+    if (!salesRow || salesRow.salesTenThousandYen === null || !weatherRow || weatherRow.weather === null) return [];
     return [
       `「期間の売上合計」の「${numberFormat.format(summary.totalTenThousandYen)} 万円」について教えて`,
-      `「${row.label}」の「${row.salesTenThousandYen === null ? "0" : numberFormat.format(row.salesTenThousandYen)} 万円」について教えて`,
-      `「${row.label}」の「${weatherLabel(row.weather)}」について教えて`,
+      `「${salesRow.label}」の「${numberFormat.format(salesRow.salesTenThousandYen)} 万円」について教えて`,
+      `「${weatherRow.label}」の「${weatherLabel(weatherRow.weather)}」について教えて`,
     ];
-  }, [dailyRows, summary]);
+  }, [dailyRows, facilityId, salesLoadError, salesLoadedFacilityId, salesLoading, summary]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   const emptyFacilities = facilitiesLoaded && (facilities?.length ?? 0) === 0;
   const actionTarget = emptyFacilities ? "facility-registration" : "sales-registration";
@@ -97,7 +98,7 @@ export default function DailySalesWeatherScreen({
       dailyRows={dailyRows}
       chartRows={chartRows}
       summary={summary}
-      guidance={facilitiesLoaded && !salesLoading && salesLoadError === null && (emptyFacilities || records.length === 0) ? { message: emptyFacilities ? "施設と売上を登録すると、日別・週別の売上と天気の関係を表示できます。" : "売上を登録すると、日別・週別の売上と天気の関係を表示できます。", action } : null}
+      guidance={facilitiesLoaded && !salesLoading && salesLoadError === null && (emptyFacilities || (salesLoadedFacilityId === facilityId && records.length === 0)) ? { message: emptyFacilities ? "施設と売上を登録すると、日別・週別の売上と天気の関係を表示できます。" : "売上を登録すると、日別・週別の売上と天気の関係を表示できます。", action } : null}
     />
   );
 }

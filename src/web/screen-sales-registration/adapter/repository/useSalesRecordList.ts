@@ -2,8 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { APP_BASE_PATH } from "../../../../shared/app-path";
 import type { RegisteredRecord } from "../../domain/sales-registration";
 
-const emptyRecords: RegisteredRecord[] = [];
-
 export type SalesRecordListState = {
   records: RegisteredRecord[];
   loadError: string | null;
@@ -18,7 +16,7 @@ async function readErrorLines(response: Response): Promise<string[]> {
   return [`登録に失敗しました（HTTP ${response.status}）`];
 }
 
-export function useSalesRecordList(facilityId: string): SalesRecordListState & { isLoading: boolean; reload: () => Promise<void> } {
+export function useSalesRecordList(facilityId: string): SalesRecordListState & { isLoading: boolean; loadedFacilityId: string | null; reload: () => Promise<void> } {
   const [records, setRecords] = useState<RegisteredRecord[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -28,7 +26,7 @@ export function useSalesRecordList(facilityId: string): SalesRecordListState & {
     if (!facilityId) {
       setRecords([]);
       setLoadError(null);
-      setIsLoading(true);
+      setIsLoading(false);
       return;
     }
     try {
@@ -57,11 +55,11 @@ export function useSalesRecordList(facilityId: string): SalesRecordListState & {
     void reload();
   }, [reload]);
 
-  const selectedFacilityLoaded = facilityId !== "" && loadedFacilityId === facilityId;
   return {
-    records: selectedFacilityLoaded ? records : emptyRecords,
-    loadError: selectedFacilityLoaded ? loadError : null,
-    isLoading: isLoading || (facilityId !== "" && loadedFacilityId !== facilityId),
+    records,
+    loadError,
+    isLoading,
+    loadedFacilityId,
     reload,
   };
 }

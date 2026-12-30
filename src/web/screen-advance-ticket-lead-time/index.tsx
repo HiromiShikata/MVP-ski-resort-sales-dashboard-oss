@@ -56,12 +56,12 @@ export default function AdvanceTicketLeadTimeScreen({
     const point = data.cumulative.find((item) => item.thisSeasonTickets !== null || item.lastSeasonTickets !== null);
     if (!bucket || !point) return [];
     const share = bucket.sharePercent === null ? "" : `${bucket.sharePercent}%`;
-    const current = point.thisSeasonTickets === null ? "" : point.thisSeasonTickets.toLocaleString("ja-JP");
-    const previous = point.lastSeasonTickets === null ? "" : point.lastSeasonTickets.toLocaleString("ja-JP");
+    const current = point.thisSeasonTickets === null ? "" : String(point.thisSeasonTickets);
+    const previous = point.lastSeasonTickets === null ? "" : String(point.lastSeasonTickets);
     return [
       `「${bucket.label}」の「${share}」について教えて`,
-      `「今シーズン」の「${current}枚」について教えて`,
-      `「昨年」の「${previous}枚」について教えて`,
+      `「今シーズン」の「${current}」について教えて`,
+      `「昨年」の「${previous}」について教えて`,
     ];
   }, [data, facilityId, loadStatus, loadedFacilityId, records.length]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);

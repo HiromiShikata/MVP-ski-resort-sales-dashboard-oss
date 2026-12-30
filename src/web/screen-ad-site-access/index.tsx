@@ -28,7 +28,7 @@ export default function AdSiteAccessScreen({
   facilities?: WebFacility[]; facilitiesLoaded?: boolean; onOpen?: (screen: import("../home/domain/screens").ScreenKey) => void; onExampleQuestionsChange?: (questions: readonly string[]) => void; role?: Role;
 }) {
   const [channelFilter, setChannelFilter] = useState<ChannelFilter>("all");
-  const { records: salesRecords } = useSalesRecordList(facilityId);
+  const { records: salesRecords, loadedFacilityId: salesLoadedFacilityId, isLoading: salesLoading, loadError: salesLoadError } = useSalesRecordList(facilityId);
   const [adRecords, setAdRecords] = useState<RegisteredAdSiteAccess[]>([]);
   const [advanceTickets, setAdvanceTickets] = useState<
     RegisteredAdvanceTicket[]
@@ -130,7 +130,7 @@ export default function AdSiteAccessScreen({
   const sessionsLabel = channelFilter === "all" ? "サイト訪問（全体）" : `サイト訪問（${selectedName}経由）`;
   const salesLabel = channelFilter === "all" ? "前売り購入（全体）" : `前売り購入（${selectedName}経由）`;
   const examples = useMemo(() => {
-    if (loadStatus !== "loaded" || loadedFacilityId !== facilityId || (adRecords.length === 0 && advanceTickets.length === 0)) return [];
+    if (loadStatus !== "loaded" || loadedFacilityId !== facilityId || salesLoadedFacilityId !== facilityId || salesLoading || salesLoadError !== null || (adRecords.length === 0 && advanceTickets.length === 0)) return [];
     const row = rows.find((item) => item.cost !== null || item.siteVisits !== null || item.advancePurchases !== null);
     if (!row) return [];
     const numberFormat = new Intl.NumberFormat("ja-JP");
@@ -142,7 +142,7 @@ export default function AdSiteAccessScreen({
       `「サイト訪問」の「${visits}」について教えて`,
       `「前売り購入」の「${purchases}」について教えて`,
     ];
-  }, [adRecords.length, advanceTickets.length, facilityId, loadedFacilityId, loadStatus, rows]);
+  }, [adRecords.length, advanceTickets.length, facilityId, loadedFacilityId, loadStatus, rows, salesLoadError, salesLoadedFacilityId, salesLoading]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   return (
     <AdSiteAccessView
