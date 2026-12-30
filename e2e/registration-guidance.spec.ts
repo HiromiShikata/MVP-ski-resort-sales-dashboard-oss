@@ -9,8 +9,8 @@ const guidanceByScreen = {
   "広告・サイトアクセスと売上": { message: "広告・サイトアクセスを入力すると、広告費・サイト訪問・前売り購入の推移を表示できます。", action: "広告・サイトアクセスの入力" },
 } as const;
 
-async function signIn(page: Page): Promise<void> {
-  await page.goto(`${APP_BASE_PATH}/`);
+async function signIn(page: Page, serverBaseURL: string): Promise<void> {
+  await page.goto(`${serverBaseURL}${APP_BASE_PATH}/`);
   await page.getByLabel("ID").fill(E2E_LOGIN_ID);
   await page.getByLabel("パスワード").fill(requiredEnv("E2E_PASSWORD"));
   await page.getByRole("button", { name: "ログイン" }).click();
@@ -29,9 +29,18 @@ async function openScreen(page: Page, label: string): Promise<void> {
   await page.getByRole("button", { name: label, exact: true }).click();
 }
 
+async function openRegistrationScreen(page: Page, label: "施設の登録" | "アカウント発行"): Promise<void> {
+  if (label === "施設の登録") {
+    await page.locator("#facility-select").selectOption("facility-registration");
+    return;
+  }
+  await openScreen(page, "設定");
+  await page.getByRole("heading", { name: label, exact: true }).locator("../..").getByRole("button", { name: "開く", exact: true }).click();
+}
+
 async function createEmptyFacility(page: Page, testInfo: { project: { name: string }; testId: string }): Promise<void> {
-  const facilityName = `registration-guidance-${testInfo.project.name}-${testInfo.testId}`;
-  await openScreen(page, "施設の登録");
+  const facilityName = `rg-${testInfo.project.name.endsWith("-on") ? "on" : "off"}-${testInfo.testId}`;
+  await openRegistrationScreen(page, "施設の登録");
   await page.getByLabel("施設名").fill(facilityName);
   await page.getByLabel("予報区").selectOption({ index: 1 });
   await page.getByRole("button", { name: "登録", exact: true }).click();
@@ -41,7 +50,8 @@ async function createEmptyFacility(page: Page, testInfo: { project: { name: stri
 
 test("the four analysis screens follow the registration guidance release switch", async ({ page }, testInfo) => {
   const guidanceReleased = testInfo.project.name.endsWith("-on");
-  await signIn(page);
+  const serverBaseURL = guidanceReleased ? "http://127.0.0.1:18790" : "http://127.0.0.1:18789";
+  await signIn(page, serverBaseURL);
   await createEmptyFacility(page, testInfo);
   for (const [label, message] of Object.entries(guidanceByScreen)) {
     await openScreen(page, label);
@@ -53,7 +63,7 @@ test("the four analysis screens follow the registration guidance release switch"
       const action = main.getByRole("button", { name: message.action, exact: true });
       await expect(guidance).toBeVisible();
       await expect(action).toBeVisible();
-      await expect(examples).toHaveCount(3);
+      await expect(examples).toHaveCount(0);
     } else {
       await expect(main.getByText(message.message, { exact: true })).toHaveCount(0);
       await expect(main.getByRole("button", { name: message.action, exact: true })).toHaveCount(0);
@@ -65,10 +75,11 @@ test("the four analysis screens follow the registration guidance release switch"
 
 test("the facility and account registration screens follow the registration guidance release switch", async ({ page }, testInfo) => {
   const guidanceReleased = testInfo.project.name.endsWith("-on");
-  await signIn(page);
+  const serverBaseURL = guidanceReleased ? "http://127.0.0.1:18790" : "http://127.0.0.1:18789";
+  await signIn(page, serverBaseURL);
   await createEmptyFacility(page, testInfo);
 
-  await openScreen(page, "施設の登録");
+  await openRegistrationScreen(page, "施設の登録");
   const facilityMain = page.getByRole("main");
   if (guidanceReleased) {
     await expect(facilityMain.getByRole("columnheader", { name: "見出し" })).toBeVisible();
@@ -78,7 +89,7 @@ test("the facility and account registration screens follow the registration guid
     await expect(facilityMain.getByRole("columnheader", { name: "見出し" })).toHaveCount(0);
   }
 
-  await openScreen(page, "アカウント発行");
+  await openRegistrationScreen(page, "アカウント発行");
   const accountMain = page.getByRole("main");
   if (guidanceReleased) {
     await expect(accountMain.getByRole("columnheader", { name: "見出し" })).toBeVisible();
