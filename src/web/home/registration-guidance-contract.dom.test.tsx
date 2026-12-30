@@ -190,6 +190,15 @@ describe("registration guidance through HomePage", () => {
     await waitFor(() => expect(screen.getAllByRole("heading", { name: target }).length).toBeGreaterThan(0));
   });
 
+  it.each(guidanceCases)("keeps first-visit empty guidance after settling for $screen", async ({ screen: screenKey, message, action }) => {
+    const fetchMock = stubApi({ facilities: [], sales: [] });
+    renderHome(screenKey, owner, null);
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/facilities"))).toBe(true));
+    await flushAsyncEffects();
+    expect(within(mainContent()).getByText(message)).toBeTruthy();
+    expect(within(mainContent()).getByRole("button", { name: action })).toBeTruthy();
+  });
+
   it.each(guidanceCases)("hides the empty-state action when the registration screen is not permitted for $screen", async ({ screen: screenKey, message }) => {
     const role: Role = { id: "role-analysis", name: "分析担当", kind: "custom", facilityScope: "all", permissions: [{ area: screenKey as Role["permissions"][number]["area"], operation: "read" }] };
     stubApi({ facilities: [], sales: [] });
