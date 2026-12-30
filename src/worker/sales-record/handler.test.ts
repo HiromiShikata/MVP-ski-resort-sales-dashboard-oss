@@ -38,6 +38,10 @@ vi.mock("../../adapter/d1/D1UserFacilityAssignmentRepository", () => ({
 
 vi.mock("../../adapter/d1/D1FacilityRepository", () => ({
   D1FacilityRepository: class {
+    async findAll(): Promise<Facility[]> {
+      return state.facilityIds.map((facilityId) => ({ id: facilityId, tenantId: "tenant-1", name: facilityId, facilityType: "ski_resort", jmaAreaCode: "140000", createdAtIso: "2026-12-01T00:00:00.000Z" }));
+    }
+
     async findById(facilityId: string): Promise<Facility | null> {
       return state.facilityIds.includes(facilityId) ? { id: facilityId, tenantId: "tenant-1", name: facilityId, facilityType: "ski_resort", jmaAreaCode: "140000", createdAtIso: "2026-12-01T00:00:00.000Z" } : null;
     }

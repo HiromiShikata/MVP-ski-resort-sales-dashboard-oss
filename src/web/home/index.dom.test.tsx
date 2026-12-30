@@ -1,6 +1,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Role } from "../../domain/auth/permission";
+import type { ReleasableScreenKey } from "../../domain/screen-release/screen-release";
 import { APP_BASE_PATH } from "../../shared/app-path";
 import { HomePage } from "./index";
 
@@ -39,7 +40,7 @@ function user(role?: Role) {
   return { id: "user-1", loginId: "login-1", displayName: "利用者", role };
 }
 
-const releasedScreens = ["season-pass-sales-plan"] as const;
+const releasedScreens: ReleasableScreenKey[] = ["season-pass-sales-plan"];
 
 function renderHome(role: Role | undefined, path = `${APP_BASE_PATH}/`) {
   window.history.replaceState({}, "", path);
