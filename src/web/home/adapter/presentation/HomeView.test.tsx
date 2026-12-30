@@ -317,6 +317,109 @@ describe("HomeView", () => {
     expect(html).not.toContain("fixed bottom-0");
   });
 
+  it("renders no current menu item while the landing screen is undetermined", () => {
+    const html = renderToStaticMarkup(
+      <HomeView
+        user={{ id: "user-1", loginId: "login-1", displayName: "利用者" }}
+        onLogout={() => undefined}
+        logoutFailure={null}
+        facilitiesError={null}
+        salesRegistrationError={null}
+        facilities={[]}
+        selectedFacilityId=""
+        onFacilityChange={() => undefined}
+        facilityTypes={facilityTypeOptions}
+        selectedFacilityTypeId="ski_resort"
+        onFacilityTypeChange={() => undefined}
+        screens={screenEntries}
+        activeScreenKey={null}
+        onSelectScreen={() => undefined}
+        periodDays={7}
+        onPeriodChange={() => undefined}
+        content={<p>読み込み中</p>}
+      />,
+    );
+
+    expect(html).not.toContain('aria-current="page"');
+    expect(html).toContain("読み込み中");
+  });
+
+  it("marks the active screen as the current page", () => {
+    const html = renderToStaticMarkup(
+      <HomeView
+        user={{ id: "user-1", loginId: "login-1", displayName: "利用者" }}
+        onLogout={() => undefined}
+        logoutFailure={null}
+        facilities={[]}
+        selectedFacilityId=""
+        onFacilityChange={() => undefined}
+        facilityTypes={facilityTypeOptions}
+        selectedFacilityTypeId="ski_resort"
+        onFacilityTypeChange={() => undefined}
+        screens={screenEntries}
+        activeScreenKey="facility-comparison"
+        onSelectScreen={() => undefined}
+        periodDays={7}
+        onPeriodChange={() => undefined}
+        content={null}
+      />,
+    );
+
+    expect(html).toContain('aria-current="page"');
+  });
+
+  it("shows the facility list failure as an alert", () => {
+    const html = renderToStaticMarkup(
+      <HomeView
+        user={{ id: "user-1", loginId: "login-1", displayName: "利用者" }}
+        onLogout={() => undefined}
+        logoutFailure={null}
+        facilitiesError="登録済みの施設を読み込めませんでした"
+        facilities={[]}
+        selectedFacilityId=""
+        onFacilityChange={() => undefined}
+        facilityTypes={facilityTypeOptions}
+        selectedFacilityTypeId="ski_resort"
+        onFacilityTypeChange={() => undefined}
+        screens={screenEntries}
+        activeScreenKey="facility-comparison"
+        onSelectScreen={() => undefined}
+        periodDays={7}
+        onPeriodChange={() => undefined}
+        content={null}
+      />,
+    );
+
+    expect(html).toContain('<p role="alert"');
+    expect(html).toContain("登録済みの施設を読み込めませんでした");
+  });
+
+  it("shows the sales registration status failure as an alert", () => {
+    const html = renderToStaticMarkup(
+      <HomeView
+        user={{ id: "user-1", loginId: "login-1", displayName: "利用者" }}
+        onLogout={() => undefined}
+        logoutFailure={null}
+        salesRegistrationError="売上の登録状況を読み込めませんでした"
+        facilities={[]}
+        selectedFacilityId=""
+        onFacilityChange={() => undefined}
+        facilityTypes={facilityTypeOptions}
+        selectedFacilityTypeId="ski_resort"
+        onFacilityTypeChange={() => undefined}
+        screens={screenEntries}
+        activeScreenKey="facility-comparison"
+        onSelectScreen={() => undefined}
+        periodDays={7}
+        onPeriodChange={() => undefined}
+        content={null}
+      />,
+    );
+
+    expect(html).toContain('<p role="alert"');
+    expect(html).toContain("売上の登録状況を読み込めませんでした");
+  });
+
   it("AC-menu-internal renders the mobile menu toggle without menu props", () => {
     const html = renderToStaticMarkup(
       <HomeView

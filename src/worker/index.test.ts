@@ -179,3 +179,37 @@ describe("worker fetch routing with the prototype flag not enabled", () => {
     expect(assets.requestedPaths).toEqual([]);
   });
 });
+
+describe("sales registration status release gate", () => {
+  it("returns 404 without requesting the status when the season-pass screen is not released", async () => {
+    const assets = new FakeAssets();
+    const response = await worker.fetch(
+      new Request(`https://example.test${APP_BASE_PATH}/api/sales-registration-status`, { method: "GET" }),
+      buildEnv(assets, { PROTOTYPE_ENABLED: "true" }),
+    );
+
+    expect(response.status).toBe(404);
+    expect(assets.requestedPaths).toEqual([]);
+  });
+
+  it("routes the status endpoint when the season-pass screen is released", async () => {
+    const assets = new FakeAssets();
+    const response = await worker.fetch(
+      new Request(`https://example.test${APP_BASE_PATH}/api/sales-registration-status`, { method: "GET" }),
+      { ...buildEnv(assets, { PROTOTYPE_ENABLED: "true" }), SEASON_PASS_SALES_PLAN_RELEASED: "true" },
+    );
+
+    expect(response.status).toBe(401);
+    expect(assets.requestedPaths).toEqual([]);
+  });
+
+  it("returns 405 for a non-GET status request when the screen is released", async () => {
+    const assets = new FakeAssets();
+    const response = await worker.fetch(
+      new Request(`https://example.test${APP_BASE_PATH}/api/sales-registration-status`, { method: "POST" }),
+      { ...buildEnv(assets, { PROTOTYPE_ENABLED: "true" }), SEASON_PASS_SALES_PLAN_RELEASED: "true" },
+    );
+
+    expect(response.status).toBe(405);
+  });
+});

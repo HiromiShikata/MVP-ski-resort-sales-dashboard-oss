@@ -45,6 +45,8 @@ describe("screen release switches", () => {
       { path: "/api/ticket-tier-sales", settings: screensNotReleased, released: false },
       { path: "/api/ticket-tier-sales/csv", settings: screensNotReleased, released: false },
       { path: "/api/ticket-tier-sales/csv", settings: bothReleased, released: true },
+      { path: "/api/sales-registration-status", settings: screensNotReleased, released: false },
+      { path: "/api/sales-registration-status", settings: bothReleased, released: true },
       { path: "/api/facilities", settings: screensNotReleased, released: true },
       { path: "/api/auth/session", settings: screensNotReleased, released: true },
     ];

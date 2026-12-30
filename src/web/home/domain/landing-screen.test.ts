@@ -7,15 +7,11 @@ import {
 
 describe("landing screen", () => {
   it.each([
-    { facilityRecordCounts: [], expected: "none" },
-    { facilityRecordCounts: [0, 0], expected: "none" },
-    { facilityRecordCounts: [0, 3], expected: "registered" },
-    { facilityRecordCounts: [null, 2], expected: "registered" },
-    { facilityRecordCounts: [null, 0], expected: "unknown" },
-    { facilityRecordCounts: [null], expected: "unknown" },
-    { facilityRecordCounts: [0], expected: "none" },
-  ] as const)("returns $expected for facility record counts $facilityRecordCounts", ({ facilityRecordCounts, expected }) => {
-    expect(salesRegistrationStatus(facilityRecordCounts)).toBe(expected);
+    { registered: true, expected: "registered" },
+    { registered: false, expected: "none" },
+    { registered: null, expected: "unknown" },
+  ] as const)("returns $expected for registration status $registered", ({ registered, expected }) => {
+    expect(salesRegistrationStatus(registered)).toBe(expected);
   });
 
   it.each([

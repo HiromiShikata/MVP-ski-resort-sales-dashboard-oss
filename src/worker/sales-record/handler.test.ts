@@ -3,7 +3,7 @@ import type { Facility } from "../../domain/facility/facility";
 import type { SalesRecord, SalesRecordRepository, UpsertSalesRecordsOutcome } from "../../domain/sales-record/sales-record";
 import type { Env } from "../index";
 import type { Role } from "../../domain/auth/permission";
-import { handleGetSalesRecords, handlePostSalesRecords } from "./handler";
+import { handleGetSalesRecords, handleGetSalesRegistrationStatus, handlePostSalesRecords } from "./handler";
 
 const state = vi.hoisted(() => ({
   authenticated: true,
@@ -12,6 +12,8 @@ const state = vi.hoisted(() => ({
   facilityIds: ["facility-a", "facility-b"],
   assignedFacilityIds: ["facility-a"] as string[],
   invalidatedFacilityIds: [] as string[],
+  status: false,
+  statusFacilityIds: [] as string[],
 }));
 
 vi.mock("../session/find-authenticated-user", () => ({
@@ -64,6 +66,11 @@ vi.mock("../../adapter/d1/D1SalesRecordRepository", () => ({
     async findByFacilityId(facilityId: string): Promise<SalesRecord[]> {
       return state.records.filter((record) => record.facilityId === facilityId);
     }
+
+    async existsForFacilityIds(facilityIds: string[]): Promise<boolean> {
+      state.statusFacilityIds = [...facilityIds];
+      return state.status;
+    }
   },
 }));
 
@@ -90,6 +97,8 @@ describe("sales record handlers", () => {
     state.role = { id: "super_admin", name: "SuperAdmin", kind: "super_admin", facilityScope: "all", permissions: [] };
     state.records = [];
     state.assignedFacilityIds = ["facility-a"];
+    state.status = false;
+    state.statusFacilityIds = [];
     vi.stubGlobal("crypto", { randomUUID: () => "generated-id" });
   });
 
@@ -208,4 +217,35 @@ describe("sales record facility scope", () => {
     const response = await handleGetSalesRecords(request("GET", undefined, "?facilityId=facility-b"), env());
     expect(response.status).toBe(200);
   });
+});
+
+describe("sales registration status handler", () => {
+  it("returns whether a visible facility has a sales record", async () => {
+    state.role = { id: "staff", name: "担当", kind: "custom", facilityScope: "assigned", permissions: [{ area: "season-pass-sales-plan", operation: "read" }] };
+    state.assignedFacilityIds = ["facility-a"];
+    state.status = true;
+
+    const response = await handleGetSalesRegistrationStatus(request("GET"), env());
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ registered: true });
+    expect(state.statusFacilityIds).toEqual(["facility-a"]);
+  });
+
+  it("returns 401 without an authenticated user", async () => {
+    state.authenticated = false;
+
+    const response = await handleGetSalesRegistrationStatus(request("GET"), env());
+
+    expect(response.status).toBe(401);
+  });
+
+  it("returns 403 when the role cannot read the season-pass sales plan", async () => {
+    state.role = { id: "viewer", name: "閲覧", kind: "custom", facilityScope: "assigned", permissions: [] };
+
+    const response = await handleGetSalesRegistrationStatus(request("GET"), env());
+
+    expect(response.status).toBe(403);
+  });
+
 });
