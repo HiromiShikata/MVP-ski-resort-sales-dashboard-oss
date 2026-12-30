@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { MarketTicketPrice } from "../../../../domain/market-ticket-price/market-ticket-price";
-import type { MonthlyVisitorAverage } from "../../../../domain/area-visitor-forecast/monthly-visitor-average";
+import type { MarketTicketPrice } from "../../../domain/market-ticket-price/market-ticket-price";
+import type { MonthlyVisitorAverage } from "../../../domain/area-visitor-forecast/monthly-visitor-average";
 import { buildSeasonPassSalesPlanExamples } from "./season-pass-sales-plan-examples";
 
 type Product = MarketTicketPrice["products"]["season_pass"];
