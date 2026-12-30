@@ -191,6 +191,7 @@ describe("prepare-production-deploy", () => {
     expect(dryRun.status).toBe(0);
     expect(dryRun.output).toContain('SEASON_PASS_SALES_PLAN_RELEASED: "true"');
     expect(dryRun.output).toContain('AREA_VISITOR_FORECAST_RELEASED: "true"');
+    expect(dryRun.output).toContain('REGISTRATION_GUIDANCE_RELEASED: "true"');
   });
 
   it("rejects an unknown mode without changing files", () => {

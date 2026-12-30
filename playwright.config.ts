@@ -18,6 +18,7 @@ type ScreenReleaseValue = "true" | "false";
 const screensNotReleased = {
   SEASON_PASS_SALES_PLAN_RELEASED: "false" as const,
   AREA_VISITOR_FORECAST_RELEASED: "false" as const,
+  REGISTRATION_GUIDANCE_RELEASED: "false" as const,
 };
 
 function localWorker(port: number, prototypeEnabled: "true" | "false", screenReleaseVars: Record<string, ScreenReleaseValue>): string {
@@ -41,12 +42,17 @@ export default defineConfig({
       command: localWorker(screensReleasedPort, "true", {
         SEASON_PASS_SALES_PLAN_RELEASED: "true",
         AREA_VISITOR_FORECAST_RELEASED: "true",
+        REGISTRATION_GUIDANCE_RELEASED: "false",
       }),
       port: screensReleasedPort,
       reuseExistingServer: false,
     },
     {
-      command: localWorker(registrationGuidanceReleasedPort, "true", ["REGISTRATION_GUIDANCE_RELEASED"]),
+      command: localWorker(registrationGuidanceReleasedPort, "true", {
+        SEASON_PASS_SALES_PLAN_RELEASED: "true",
+        AREA_VISITOR_FORECAST_RELEASED: "true",
+        REGISTRATION_GUIDANCE_RELEASED: "true",
+      }),
       port: registrationGuidanceReleasedPort,
       reuseExistingServer: false,
     },
