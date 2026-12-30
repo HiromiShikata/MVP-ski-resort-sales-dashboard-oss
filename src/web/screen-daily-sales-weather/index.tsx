@@ -90,7 +90,7 @@ export default function DailySalesWeatherScreen({
       dailyRows={dailyRows}
       chartRows={chartRows}
       summary={summary}
-      guidance={facilitiesLoaded && !salesLoading && salesLoadError === null && (emptyFacilities || (salesLoadedFacilityId === facilityId && records.length === 0)) ? { message: emptyFacilities ? "施設と売上を登録すると、日別・週別の売上と天気の関係を表示できます。" : "売上を登録すると、日別・週別の売上と天気の関係を表示できます。", action } : null}
+      guidance={facilitiesLoaded && !salesLoading && salesLoadError === null && (!facilityId || currentWeather?.status === "loaded") && (emptyFacilities || (salesLoadedFacilityId === facilityId && records.length === 0)) ? { message: emptyFacilities ? "施設と売上を登録すると、日別・週別の売上と天気の関係を表示できます。" : "売上を登録すると、日別・週別の売上と天気の関係を表示できます。", action } : null}
     />
   );
 }

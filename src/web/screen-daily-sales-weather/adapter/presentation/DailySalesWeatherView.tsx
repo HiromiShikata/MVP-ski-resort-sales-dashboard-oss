@@ -175,10 +175,12 @@ export function DailySalesWeatherView({
       </CardHeader>
       <CardContent>
         {guidance ? (
-          <RegistrationGuidance
-            message={guidance.message}
-            action={guidance.action}
-          />
+          <div className="mb-5">
+            <RegistrationGuidance
+              message={guidance.message}
+              action={guidance.action}
+            />
+          </div>
         ) : null}
         <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <KpiCard
