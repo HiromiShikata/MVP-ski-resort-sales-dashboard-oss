@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SeasonPassSalesPlanView, type SeasonPassSalesPlanViewProps } from "./SeasonPassSalesPlanView";
