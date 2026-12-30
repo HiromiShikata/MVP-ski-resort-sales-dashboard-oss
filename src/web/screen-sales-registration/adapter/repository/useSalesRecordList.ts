@@ -26,8 +26,7 @@ export function useSalesRecordList(facilityId: string): SalesRecordListState & {
     if (!facilityId) {
       setRecords([]);
       setLoadError(null);
-      setIsLoading(true);
-      setLoadedFacilityId(null);
+      setIsLoading(false);
       return;
     }
     try {
@@ -53,10 +52,6 @@ export function useSalesRecordList(facilityId: string): SalesRecordListState & {
   }, [facilityId]);
 
   useEffect(() => {
-    setRecords([]);
-    setLoadError(null);
-    setLoadedFacilityId(null);
-    setIsLoading(true);
     void reload();
   }, [reload]);
 
