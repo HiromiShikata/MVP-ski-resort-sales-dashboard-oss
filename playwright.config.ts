@@ -12,8 +12,17 @@ const screensReleasedPort = 18789;
 const desktopViewport = { width: 1280, height: 800 };
 const phoneViewport = { width: 390, height: 844 };
 
-function localWorker(port: number, prototypeEnabled: "true" | "false", screenReleaseVars: string[] = []): string {
-  const releaseArgs = screenReleaseVars.map((name) => `--var ${name}:true`).join(" ");
+type ScreenReleaseValue = "true" | "false";
+
+const screensNotReleased = {
+  SEASON_PASS_SALES_PLAN_RELEASED: "false" as const,
+  AREA_VISITOR_FORECAST_RELEASED: "false" as const,
+};
+
+function localWorker(port: number, prototypeEnabled: "true" | "false", screenReleaseVars: Record<string, ScreenReleaseValue>): string {
+  const releaseArgs = Object.entries(screenReleaseVars)
+    .map(([name, value]) => `--var ${name}:${value}`)
+    .join(" ");
   return `node_modules/.bin/wrangler dev -c ${wranglerConfig} --local --ip 127.0.0.1 --port ${port} --persist-to ${stateDirectory} --var PROTOTYPE_ENABLED:${prototypeEnabled} ${releaseArgs}`.trimEnd();
 }
 
@@ -25,10 +34,13 @@ export default defineConfig({
   reporter: "list",
   use: { trace: "retain-on-failure" },
   webServer: [
-    { command: localWorker(flagOnPort, "true"), port: flagOnPort, reuseExistingServer: false },
-    { command: localWorker(flagOffPort, "false"), port: flagOffPort, reuseExistingServer: false },
+    { command: localWorker(flagOnPort, "true", screensNotReleased), port: flagOnPort, reuseExistingServer: false },
+    { command: localWorker(flagOffPort, "false", screensNotReleased), port: flagOffPort, reuseExistingServer: false },
     {
-      command: localWorker(screensReleasedPort, "true", ["SEASON_PASS_SALES_PLAN_RELEASED", "AREA_VISITOR_FORECAST_RELEASED"]),
+      command: localWorker(screensReleasedPort, "true", {
+        SEASON_PASS_SALES_PLAN_RELEASED: "true",
+        AREA_VISITOR_FORECAST_RELEASED: "true",
+      }),
       port: screensReleasedPort,
       reuseExistingServer: false,
     },

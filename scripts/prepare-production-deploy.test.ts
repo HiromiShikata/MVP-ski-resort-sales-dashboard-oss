@@ -40,6 +40,14 @@ function runPrepareProductionDeploy(mode: string, directory: string, values: Rec
   return { ...result, output: `${result.stdout ?? ""}${result.stderr ?? ""}` };
 }
 
+function runWranglerDryRun(configurationPath: string, outputDirectory: string) {
+  const result = spawnSync(process.execPath, ["node_modules/wrangler/bin/wrangler.js", "deploy", "--dry-run", "--config", configurationPath, "--outdir", outputDirectory], {
+    cwd: process.cwd(),
+    encoding: "utf8",
+  });
+  return { ...result, output: `${result.stdout ?? ""}${result.stderr ?? ""}` };
+}
+
 function readFixture(paths: ReturnType<typeof createFixture>["paths"]) {
   return Object.fromEntries(Object.entries(paths).map(([name, path]) => [name, readFileSync(path, "utf8")]));
 }
@@ -156,6 +164,33 @@ describe("prepare-production-deploy", () => {
     expect(readFileSync(fixture.paths.wrangler, "utf8")).toContain('database_id = "22222222-2222-4222-8222-222222222222"');
     expect(readFileSync(fixture.paths.migration, "utf8")).toContain("WHERE login_id = 'demo-super-admin';");
     expect(readFileSync(unrelatedPath, "utf8")).toBe("unchanged\n");
+  });
+
+  it("prepares a production configuration with both released screens", () => {
+    const fixture = createFixture({
+      wrangler: readFileSync(join(process.cwd(), "wrangler.toml"), "utf8"),
+    });
+    const outputDirectory = join(fixture.directory, "dist");
+    mkdirSync(outputDirectory);
+    const mainPath = join(fixture.directory, "worker.ts");
+    writeFileSync(mainPath, "export default { fetch() { return new Response('ok'); } };\n");
+    const configuration = readFileSync(fixture.paths.wrangler, "utf8")
+      .replace('main = "src/worker/index.ts"', `main = "${mainPath}"`)
+      .replace('directory = "./dist"', `directory = "${outputDirectory}"`);
+    writeFileSync(fixture.paths.wrangler, configuration);
+
+    const result = runPrepareProductionDeploy("apply", fixture.directory, {
+      DEPLOY_TARGET: "production",
+      APP_PATH_ID: "11111111-1111-4111-8111-111111111111",
+      D1_DATABASE_ID: "22222222-2222-4222-8222-222222222222",
+      SUPER_ADMIN_LOGIN_ID: "demo-super-admin",
+    });
+    expect(result.status).toBe(0);
+
+    const dryRun = runWranglerDryRun(fixture.paths.wrangler, join(fixture.directory, "out"));
+    expect(dryRun.status).toBe(0);
+    expect(dryRun.output).toContain('SEASON_PASS_SALES_PLAN_RELEASED: "true"');
+    expect(dryRun.output).toContain('AREA_VISITOR_FORECAST_RELEASED: "true"');
   });
 
   it("rejects an unknown mode without changing files", () => {
