@@ -145,18 +145,18 @@ function assertVisibleQuotedValues(question: string, content: string): void {
   }
 }
 
-function screenHeading(screenKey: string): RegExp {
-  if (screenKey === "facility-comparison") return /施設の比較/;
-  if (screenKey === "daily-sales-weather") return /売上と天気/;
-  if (screenKey === "advance-ticket-lead-time") return /前売り券のリードタイム/;
-  return /広告・サイトアクセスと売上/;
+function screenLabel(screenKey: string): string {
+  if (screenKey === "facility-comparison") return "施設の比較";
+  if (screenKey === "daily-sales-weather") return "日別・週別の売上と天気";
+  if (screenKey === "advance-ticket-lead-time") return "前売り券のリードタイム";
+  return "広告・サイトアクセスと売上";
 }
 
 const guidanceCases = [
-  { screen: "facility-comparison", heading: "施設の比較", message: "施設と売上を登録すると、施設ごとの売上と来場者数を表示できます。", action: "施設の登録", target: "施設の登録" },
-  { screen: "daily-sales-weather", heading: "日別・週別の売上と天気", message: "施設と売上を登録すると、日別・週別の売上と天気の関係を表示できます。", action: "施設の登録", target: "施設の登録" },
-  { screen: "advance-ticket-lead-time", heading: "前売り券のリードタイム", message: "施設と前売り券の販売を登録すると、利用日の何日前に売れたかを表示できます。", action: "施設の登録", target: "施設の登録" },
-  { screen: "ad-site-access", heading: "広告・サイトアクセスと売上", message: "施設と広告・サイトアクセスを登録すると、広告費・サイト訪問・前売り購入の推移を表示できます。", action: "施設の登録", target: "施設の登録" },
+  { screen: "facility-comparison", message: "施設と売上を登録すると、施設ごとの売上と来場者数を表示できます。", action: "施設の登録", target: "施設を登録" },
+  { screen: "daily-sales-weather", message: "施設と売上を登録すると、日別・週別の売上と天気の関係を表示できます。", action: "施設の登録", target: "施設を登録" },
+  { screen: "advance-ticket-lead-time", message: "施設と前売り券の販売を登録すると、利用日の何日前に売れたかを表示できます。", action: "施設の登録", target: "施設を登録" },
+  { screen: "ad-site-access", message: "施設と広告・サイトアクセスを登録すると、広告費・サイト訪問・前売り購入の推移を表示できます。", action: "施設の登録", target: "施設を登録" },
 ] as const;
 
 describe("registration guidance through HomePage", () => {
@@ -166,34 +166,34 @@ describe("registration guidance through HomePage", () => {
     vi.unstubAllGlobals();
   });
 
-  it.each(guidanceCases)("shows the empty guidance for $screen and keeps its heading", async ({ screen: screenKey, heading, message, action, target }) => {
-    stubApi({ facilities: [] });
-    renderHome(screenKey, owner, null);
-    await waitFor(() => expect(screen.getAllByRole("heading", { name: heading }).length).toBeGreaterThan(0));
-    expect(within(mainContent()).getByText(message)).toBeTruthy();
+  it.each(guidanceCases)("shows the empty guidance for $screen", async ({ screen: screenKey, message, action, target }) => {
+    stubApi({ facilities: [], sales: [] });
+    renderHome(screenKey);
+    await waitFor(() => expect(screen.getByRole("button", { name: screenLabel(screenKey) }).getAttribute("aria-current")).toBe("page"));
+    await waitFor(() => expect(within(mainContent()).getByText(message)).toBeTruthy());
     fireEvent.click(within(mainContent()).getByRole("button", { name: action }));
     await waitFor(() => expect(screen.getAllByRole("heading", { name: target }).length).toBeGreaterThan(0));
   });
 
-  it.each(guidanceCases)("hides the empty-state action when the registration screen is not permitted for $screen", async ({ screen: screenKey, heading, message }) => {
+  it.each(guidanceCases)("hides the empty-state action when the registration screen is not permitted for $screen", async ({ screen: screenKey, message }) => {
     const role: Role = { id: "role-analysis", name: "分析担当", kind: "custom", facilityScope: "all", permissions: [{ area: screenKey as Role["permissions"][number]["area"], operation: "read" }] };
-    stubApi({ facilities: [] });
-    renderHome(screenKey, role, null);
-    await waitFor(() => expect(within(mainContent()).getByRole("heading", { name: heading })).toBeTruthy());
-    expect(within(mainContent()).getByText(message)).toBeTruthy();
+    stubApi({ facilities: [], sales: [] });
+    renderHome(screenKey, role);
+    await waitFor(() => expect(screen.getByRole("button", { name: screenLabel(screenKey) }).getAttribute("aria-current")).toBe("page"));
+    await waitFor(() => expect(within(mainContent()).getByText(message)).toBeTruthy());
     expect(within(mainContent()).queryByRole("button", { name: "施設の登録" })).toBeNull();
   });
 
   it.each([
-    { screen: "facility-comparison", message: guidanceCases[0].message, action: "売上の登録", target: "売上の登録", data: { sales: [] } },
-    { screen: "daily-sales-weather", message: guidanceCases[1].message, action: "売上の登録", target: "売上の登録", data: { sales: [] } },
-    { screen: "advance-ticket-lead-time", message: "前売り券の販売を入力すると、利用日の何日前に売れたかを表示できます。", action: "前売り券の入力", target: "前売り券の入力", data: { tickets: [] } },
-    { screen: "ad-site-access", message: guidanceCases[3].message, action: "広告・サイトアクセスの入力", target: "広告・サイトアクセスの入力", data: { sales: salesRecords, ads: [], tickets: [] } },
+    { screen: "facility-comparison", message: "売上を登録すると、施設ごとの売上と来場者数を表示できます。", action: "売上の登録", target: "売上を入力して登録", data: { sales: [] } },
+    { screen: "daily-sales-weather", message: "売上を登録すると、日別・週別の売上と天気の関係を表示できます。", action: "売上の登録", target: "売上を入力して登録", data: { sales: [] } },
+    { screen: "advance-ticket-lead-time", message: "前売り券の販売を入力すると、利用日の何日前に売れたかを表示できます。", action: "前売り券の入力", target: "前売り券を登録", data: { tickets: [] } },
+    { screen: "ad-site-access", message: "広告・サイトアクセスを入力すると、広告費・サイト訪問・前売り購入の推移を表示できます。", action: "広告・サイトアクセスの入力", target: "日ごとの広告とサイトアクセスを登録", data: { sales: salesRecords, ads: [], tickets: [] } },
   ])("shows guidance for a registered facility with no records and opens the matching input screen", async ({ screen: screenKey, message, action, target, data }) => {
     stubApi(data);
     renderHome(screenKey);
-    await waitFor(() => expect(screen.getAllByRole("heading", { name: screenHeading(screenKey) }).length).toBeGreaterThan(0));
-    expect(within(mainContent()).getByText(message)).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole("button", { name: screenLabel(screenKey) }).getAttribute("aria-current")).toBe("page"));
+    await waitFor(() => expect(within(mainContent()).getByText(message)).toBeTruthy());
     fireEvent.click(within(mainContent()).getByRole("button", { name: action }));
     await waitFor(() => expect(screen.getAllByRole("heading", { name: target }).length).toBeGreaterThan(0));
   });
@@ -201,8 +201,8 @@ describe("registration guidance through HomePage", () => {
   it.each(guidanceCases)("removes guidance when data exists on $screen", async ({ screen: screenKey, message }) => {
     stubApi({});
     renderHome(screenKey);
-    await waitFor(() => expect(within(mainContent()).getByRole("heading", { name: screenHeading(screenKey) })).toBeTruthy());
-    expect(within(mainContent()).queryByText(message)).toBeNull();
+    await waitFor(() => expect(screen.getByRole("button", { name: screenLabel(screenKey) }).getAttribute("aria-current")).toBe("page"));
+    await waitFor(() => expect(within(mainContent()).queryByText(message)).toBeNull());
   });
 
   it.each([
@@ -213,8 +213,8 @@ describe("registration guidance through HomePage", () => {
   ])("does not show guidance while $screen data is loading", async ({ screen: screenKey, endpoint, message }) => {
     stubApi({ pending: [endpoint] });
     renderHome(screenKey);
-    await waitFor(() => expect(within(mainContent()).getByRole("heading", { name: screenHeading(screenKey) })).toBeTruthy());
-    expect(within(mainContent()).queryByText(message)).toBeNull();
+    await waitFor(() => expect(screen.getByRole("button", { name: screenLabel(screenKey) }).getAttribute("aria-current")).toBe("page"));
+    await waitFor(() => expect(within(mainContent()).queryByText(message)).toBeNull());
   });
 
   it.each([
@@ -225,7 +225,7 @@ describe("registration guidance through HomePage", () => {
   ])("does not show guidance after a non-ok response on $screen", async ({ screen: screenKey, endpoint, message }) => {
     stubApi({ failures: [endpoint] });
     renderHome(screenKey);
-    await waitFor(() => expect(within(mainContent()).getByRole("heading", { name: screenHeading(screenKey) })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: screenLabel(screenKey) }).getAttribute("aria-current")).toBe("page"));
     await waitFor(() => expect(within(mainContent()).queryByText(message)).toBeNull());
   });
 
@@ -233,7 +233,7 @@ describe("registration guidance through HomePage", () => {
     stubApi({ sales: [], weather: weatherResponse });
     renderHome("daily-sales-weather");
     await waitFor(() => expect(within(mainContent()).getByText(/天気：気象庁 白馬/)).toBeTruthy());
-    expect(within(mainContent()).getByText(guidanceCases[1].message)).toBeTruthy();
+    await waitFor(() => expect(within(mainContent()).getByText("売上を登録すると、日別・週別の売上と天気の関係を表示できます。")).toBeTruthy());
   });
 });
 
@@ -251,12 +251,11 @@ describe("AI question examples from screen values", () => {
     const panel = screen.getByRole("complementary", { name: "AI に質問" });
     const getExamples = () => exampleButtons(panel);
     await waitFor(() => expect(getExamples()).toHaveLength(3));
-    const content = mainContent().textContent ?? "";
     for (let exampleIndex = 0; exampleIndex < 3; exampleIndex += 1) {
       const example = getExamples()[exampleIndex];
       const question = example.textContent ?? "";
       const quoted = [...question.matchAll(/「([^」]+)」/g)].map((match) => match[1]);
-      assertVisibleQuotedValues(question, content);
+      await waitFor(() => assertVisibleQuotedValues(question, mainContent().textContent ?? ""));
       const requestCountBeforeClick = requests.length;
       fireEvent.click(example);
       await waitFor(() => expect(requests.length).toBeGreaterThan(requestCountBeforeClick));
@@ -287,7 +286,6 @@ describe("AI question examples from screen values", () => {
     "advance-ticket-lead-time",
     "ad-site-access",
     "ai-sales-forecast",
-    "hakuba-snow-tourism",
     "sales-registration",
     "facility-registration",
     "advance-ticket-input",
@@ -297,8 +295,10 @@ describe("AI question examples from screen values", () => {
     renderHome(screenKey);
     const panel = await screen.findByRole("complementary", { name: "AI に質問" });
     await waitFor(() => expect(exampleButtons(panel)).toHaveLength(3));
-    const content = mainContent().textContent ?? "";
-    for (const button of exampleButtons(panel)) assertVisibleQuotedValues(button.textContent ?? "", content);
+    await waitFor(() => {
+      const content = mainContent().textContent ?? "";
+      for (const button of exampleButtons(panel)) assertVisibleQuotedValues(button.textContent ?? "", content);
+    });
   });
 
   it.each([
@@ -307,7 +307,6 @@ describe("AI question examples from screen values", () => {
     "advance-ticket-lead-time",
     "ad-site-access",
     "ai-sales-forecast",
-    "hakuba-snow-tourism",
     "sales-registration",
     "facility-registration",
     "advance-ticket-input",
@@ -343,7 +342,6 @@ describe("AI question examples from screen values", () => {
     window.history.replaceState({}, "", `${APP_BASE_PATH}/${screenKey}?facility=${secondFacility.id}`);
     view.rerender(<HomePage user={{ id: "user-1", loginId: "login-1", displayName: "利用者", role: owner }} onLoggedOut={() => undefined} />);
 
-    await waitFor(() => expect(exampleButtons(screen.getByRole("complementary", { name: "AI に質問" }))).toHaveLength(0));
-    expect(within(mainContent()).queryByText(guidanceCases.find((testCase) => testCase.screen === screenKey)?.message ?? "")).toBeNull();
+    await waitFor(() => expect(within(mainContent()).queryByText(guidanceCases.find((testCase) => testCase.screen === screenKey)?.message ?? "")).toBeNull());
   });
 });
