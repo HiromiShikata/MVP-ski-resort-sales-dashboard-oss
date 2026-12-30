@@ -51,8 +51,8 @@ vi.mock("../../adapter/d1/D1UserFacilityAssignmentRepository", () => ({
 const north: Facility = { id: "facility-1", tenantId: "tenant-1", name: "北の森スキー場", facilityType: "ski_resort", jmaAreaCode: "200000", createdAtIso: "2026-12-01T00:00:00.000Z" };
 const south: Facility = { id: "facility-2", tenantId: "tenant-1", name: "南の丘ゴルフ場", facilityType: "golf_course", jmaAreaCode: "150000", createdAtIso: "2026-12-02T00:00:00.000Z" };
 
-function env(): Env {
-  return { DB: {} as D1Database, ASSETS: {} as Fetcher };
+function env(release: Partial<Pick<Env, "SEASON_PASS_SALES_PLAN_RELEASED" | "AREA_VISITOR_FORECAST_RELEASED">> = {}): Env {
+  return { DB: {} as D1Database, ASSETS: {} as Fetcher, ...release };
 }
 
 function postRequest(body: unknown): Request {
@@ -158,5 +158,36 @@ describe("facility handlers", () => {
     const response = await handleGetFacilities(getRequest(), env());
 
     expect(response.status).toBe(401);
+  });
+
+  it.each([
+    ["season-pass-sales-plan", "SEASON_PASS_SALES_PLAN_RELEASED", "season-pass-sales-plan"],
+    ["area-visitor-forecast", "AREA_VISITOR_FORECAST_RELEASED", "area-visitor-forecast"],
+  ] as const)("lists only assigned facilities when %s read permission is released", async (_name, releaseVariable, area) => {
+    state.role = { id: "role-custom", name: "担当", kind: "custom", facilityScope: "assigned", permissions: [{ area, operation: "read" }] };
+    state.assignedFacilityIds = ["facility-2"];
+    const response = await handleGetFacilities(getRequest(), env({ [releaseVariable]: "true" }));
+
+    expect(response.status).toBe(200);
+    expect((await response.json() as { facilities: Facility[] }).facilities.map((facility) => facility.id)).toEqual(["facility-2"]);
+  });
+
+  it.each([
+    ["season-pass-sales-plan", "SEASON_PASS_SALES_PLAN_RELEASED", "season-pass-sales-plan"],
+    ["area-visitor-forecast", "AREA_VISITOR_FORECAST_RELEASED", "area-visitor-forecast"],
+  ] as const)("keeps %s read permission forbidden when its release switch is off", async (_name, releaseVariable, area) => {
+    state.role = { id: "role-custom", name: "担当", kind: "custom", facilityScope: "assigned", permissions: [{ area, operation: "read" }] };
+    state.assignedFacilityIds = ["facility-2"];
+    const response = await handleGetFacilities(getRequest(), env({ [releaseVariable]: "false" }));
+
+    expect(response.status).toBe(403);
+  });
+
+  it("keeps GET facilities forbidden for a role with neither released screen permission", async () => {
+    state.role = { id: "role-custom", name: "担当", kind: "custom", facilityScope: "assigned", permissions: [] };
+
+    const response = await handleGetFacilities(getRequest(), env({ SEASON_PASS_SALES_PLAN_RELEASED: "true", AREA_VISITOR_FORECAST_RELEASED: "true" }));
+
+    expect(response.status).toBe(403);
   });
 });
