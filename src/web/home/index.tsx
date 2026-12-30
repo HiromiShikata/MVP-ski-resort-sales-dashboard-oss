@@ -20,6 +20,15 @@ import { facilityTypeOptions, type WebFacility } from "../domain/facility";
 import { buildScreenUrl, parseScreenRoute, urlNamesScreen } from "./domain/route";
 import { canReadScreen, permissionAreaOf } from "./domain/screen-access";
 import { landingScreenKey } from "./domain/landing-screen";
+import { isReleasableScreenKey } from "../../domain/screen-release/screen-release";
+
+function isReleasedScreenPath(
+  screen: ScreenKey,
+  releasedScreens: AuthUserView["releasedScreens"],
+): boolean {
+  return !isReleasableScreenKey(screen) || releasedScreens?.includes(screen) === true;
+}
+
 export function HomePage({
   user,
   onLoggedOut,
@@ -29,6 +38,7 @@ export function HomePage({
 }) {
   const { logout, failure } = useLogout(onLoggedOut);
   const { facilities, loaded: facilitiesLoaded, error: facilitiesError, addFacility } = useFacilities();
+  const releasedScreens = user.releasedScreens;
   const initialRoute =
     typeof window === "undefined"
       ? {
@@ -40,12 +50,15 @@ export function HomePage({
       : parseScreenRoute(window.location.pathname, window.location.search);
   const initialUrlNamesScreen =
     typeof window !== "undefined" && urlNamesScreen(window.location.pathname);
+  const initialUrlScreen =
+    initialUrlNamesScreen &&
+    isReleasedScreenPath(initialRoute.screen, releasedScreens)
+      ? initialRoute.screen
+      : null;
   const [selectedFacilityId, setSelectedFacilityId] = useState(
     initialRoute.facilityId ?? "",
   );
-  const [urlScreen, setUrlScreen] = useState<ScreenKey | null>(
-    initialUrlNamesScreen ? initialRoute.screen : null,
-  );
+  const [urlScreen, setUrlScreen] = useState<ScreenKey | null>(initialUrlScreen);
   const [periodDays, setPeriodDays] = useState<PeriodDays>(
     initialRoute.periodDays,
   );
@@ -76,14 +89,19 @@ export function HomePage({
         window.location.pathname,
         window.location.search,
       );
-      setUrlScreen(urlNamesScreen(window.location.pathname) ? route.screen : null);
+      setUrlScreen(
+        urlNamesScreen(window.location.pathname) &&
+          isReleasedScreenPath(route.screen, releasedScreens)
+          ? route.screen
+          : null,
+      );
       setSelectedFacilityId(route.facilityId ?? "");
       setPeriodDays(route.periodDays);
       setTenantId(route.tenantId);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, []);
+  }, [releasedScreens]);
   useEffect(() => {
     if (
       facilities.length > 0 &&

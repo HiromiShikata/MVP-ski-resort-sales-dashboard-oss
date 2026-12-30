@@ -114,6 +114,35 @@ describe("HomePage landing screen", () => {
   });
 
   it.each([
+    { name: "season pass sales plan direct URL", path: "season-pass-sales-plan", releasedScreens: ["season-pass-sales-plan"] as ReleasableScreenKey[], navigation: "direct", role: roles.superAdmin, denied: false },
+    { name: "season pass sales plan popstate", path: "season-pass-sales-plan", releasedScreens: ["season-pass-sales-plan"] as ReleasableScreenKey[], navigation: "popstate", role: roles.superAdmin, denied: false },
+    { name: "area visitor forecast direct URL", path: "area-visitor-forecast", releasedScreens: ["area-visitor-forecast"] as ReleasableScreenKey[], navigation: "direct", role: roles.superAdmin, denied: false },
+    { name: "area visitor forecast popstate", path: "area-visitor-forecast", releasedScreens: ["area-visitor-forecast"] as ReleasableScreenKey[], navigation: "popstate", role: roles.superAdmin, denied: false },
+    { name: "released season pass sales plan without permission", path: "season-pass-sales-plan", releasedScreens: ["season-pass-sales-plan"] as ReleasableScreenKey[], navigation: "direct", role: roles.empty, denied: true },
+    { name: "released area visitor forecast without permission", path: "area-visitor-forecast", releasedScreens: ["area-visitor-forecast"] as ReleasableScreenKey[], navigation: "direct", role: roles.empty, denied: true },
+  ])("falls back to facility comparison when $name is unreleased or inaccessible", async ({ path, releasedScreens: userReleasedScreens, navigation, role, denied }) => {
+    const releasedScreensForUser = denied ? userReleasedScreens : undefined;
+    if (navigation === "direct") {
+      window.history.replaceState({}, "", `${APP_BASE_PATH}/${path}`);
+      render(<HomePage user={{ ...user(role), releasedScreens: releasedScreensForUser }} onLoggedOut={() => undefined} />);
+    } else {
+      render(<HomePage user={{ ...user(role), releasedScreens: releasedScreensForUser }} onLoggedOut={() => undefined} />);
+      window.history.pushState({}, "", `${APP_BASE_PATH}/${path}`);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+
+    if (denied) {
+      await waitFor(() => expect(screen.getByText("権限がありません")).toBeTruthy());
+      return;
+    }
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "施設の比較" }).getAttribute("aria-current")).toBe("page"));
+    expect(screen.queryByText("権限がありません")).toBeNull();
+    expect(screen.queryByRole("heading", { name: /^シーズン券・前売り券の販売計画$/ })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /^白馬エリアの来場者数予測$/ })).toBeNull();
+  });
+
+  it.each([
     { name: "release is off", role: roles.superAdmin, releasedScreens: undefined },
     { name: "role has no permission", role: { ...roles.empty, permissions: [{ area: "facility-comparison" as const, operation: "read" as const }] }, releasedScreens },
   ])("does not request sales registration status when $name", ({ role, releasedScreens: userReleasedScreens }) => {
