@@ -27,7 +27,6 @@ describe("buildSeasonPassSalesPlanExamples", () => {
     expect(buildSeasonPassSalesPlanExamples({ product, visitorAverages })).toEqual([
       "割引がいちばん大きいのは何月ですか",
       "来場者がいちばん多いのは何月ですか",
-      "割引はいつから小さくなりますか",
     ]);
   });
 

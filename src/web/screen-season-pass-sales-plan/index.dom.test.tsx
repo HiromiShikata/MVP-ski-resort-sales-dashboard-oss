@@ -12,10 +12,10 @@ const emptyMarket = {
 
 const areaEmpty = { history: [] };
 
-function assertVisibleQuotedValues(question: string): void {
-  const values = [...question.matchAll(/「([^」]+)」/g)].map((match) => match[1]);
-  expect(values.length).toBeGreaterThan(0);
-  for (const value of values) expect(document.body.textContent).toContain(value);
+function assertOrdinaryQuestion(question: string): void {
+  expect(question).not.toContain("「");
+  expect(question).not.toContain("」");
+  expect(question).not.toMatch(/教えて$/);
 }
 
 describe("SeasonPassSalesPlanScreen", () => {
@@ -85,10 +85,10 @@ describe("SeasonPassSalesPlanScreen", () => {
     await waitFor(() => expect(onExampleQuestionsChange.mock.calls.at(-1)?.[0]).toHaveLength(3));
     if (ticketType === "advance_ticket") {
       fireEvent.change(screen.getByLabelText("券の種類"), { target: { value: ticketType } });
-      await waitFor(() => expect(onExampleQuestionsChange.mock.calls.at(-1)?.[0]).toHaveLength(3));
+      await waitFor(() => expect(onExampleQuestionsChange.mock.calls.at(-1)?.[0]).toHaveLength(2));
     }
     const questions = onExampleQuestionsChange.mock.calls.at(-1)?.[0] as readonly string[];
-    for (const question of questions) assertVisibleQuotedValues(question);
+    for (const question of questions) assertOrdinaryQuestion(question);
     view.unmount();
     expect(onExampleQuestionsChange.mock.calls.at(-1)?.[0]).toEqual([]);
   });

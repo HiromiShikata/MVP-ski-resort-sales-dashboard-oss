@@ -23,6 +23,7 @@ describe("buildAreaVisitorForecastExamples", () => {
   it("reports one example for a single numbered month without a total", () => {
     expect(buildAreaVisitorForecastExamples({ season: "2026-27", createdAt: "2026-12-28T00:00:00Z", method: "visitors_only", months: [{ month: 12, meanThousand: 165.2, lowThousand: 100, highThousand: 200, actualThousand: null }] })).toEqual([
       "来場者がいちばん多いと予測しているのは何月ですか",
+      "12月の予測は何人ですか",
     ]);
   });
 });

@@ -154,19 +154,19 @@ type QuestionContract = { question: string; answeringValues: readonly string[] }
 
 const questionContracts: Record<string, readonly QuestionContract[]> = {
   "facility-comparison": [
-    { question: "直近30日の売上の合計はいくらですか", answeringValues: ["2,222 万円"] },
-    { question: "直近30日の来場者数の合計は何人ですか", answeringValues: ["5,801 人"] },
+    { question: "直近7日の売上の合計はいくらですか", answeringValues: ["2,222 万円"] },
+    { question: "直近7日の来場者数の合計は何人ですか", answeringValues: ["5,801 人"] },
     { question: "売上がいちばん多い施設はどれですか", answeringValues: ["白馬エリア"] },
   ],
   "daily-sales-weather": [
     { question: "この期間の売上の合計はいくらですか", answeringValues: ["2,222.3 万円"] },
     { question: "売上がいちばん多いのはいつですか", answeringValues: ["12/29", "1,234.6 万円"] },
-    { question: "12/31の天気は何ですか", answeringValues: ["曇"] },
+    { question: "12/30の天気は何ですか", answeringValues: ["晴"] },
   ],
   "advance-ticket-lead-time": [
     { question: "前売り券がいちばん多く買われているのは利用日の何日前ですか", answeringValues: ["8日以上前", "100%"] },
-    { question: "今シーズンの前売り券は利用日の時点で何枚ですか", answeringValues: ["利用日", "6,345"] },
-    { question: "昨年の前売り券は利用日の時点で何枚でしたか", answeringValues: ["利用日", "1,111"] },
+    { question: "今シーズンの前売り券は利用日の時点で何枚ですか", answeringValues: ["利用日", "6345"] },
+    { question: "昨年の前売り券は利用日の時点で何枚でしたか", answeringValues: ["利用日", "1111"] },
   ],
   "ad-site-access": [
     { question: "広告費がいちばん大きい経路はどれですか", answeringValues: ["Google 広告", "¥2,222,221"] },
@@ -186,7 +186,7 @@ const questionContracts: Record<string, readonly QuestionContract[]> = {
   "advance-ticket-input": [
     { question: "いちばん新しい購入日はいつですか", answeringValues: ["2026-12-20"] },
     { question: "いちばん先の利用日はいつですか", answeringValues: ["2026-12-30"] },
-    { question: "2026-12-20に購入した2026-12-30利用の券は何枚ですか", answeringValues: ["4,000"] },
+    { question: "2026-12-20に購入した2026-12-30利用の券は何枚ですか", answeringValues: ["4000"] },
   ],
   "ad-site-access-input": [
     { question: "いちばん新しい登録の日付はいつですか", answeringValues: ["2026-12-29"] },

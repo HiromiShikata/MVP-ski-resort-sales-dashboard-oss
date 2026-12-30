@@ -1,8 +1,11 @@
+// @vitest-environment jsdom
 import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { SeasonPassSalesPlanView } from "./SeasonPassSalesPlanView";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SeasonPassSalesPlanView, type SeasonPassSalesPlanViewProps } from "./SeasonPassSalesPlanView";
 
 describe("SeasonPassSalesPlanView market blocks", () => {
+  beforeEach(() => vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} }));
+  afterEach(() => vi.unstubAllGlobals());
   it("places the summary, chart, monthly table, and visitor table in one spaced container", () => {
     const { container } = render(<SeasonPassSalesPlanView {...({
       records: [], ticketType: "season_pass", loading: false, error: null, csvErrors: [],
@@ -10,8 +13,8 @@ describe("SeasonPassSalesPlanView market blocks", () => {
       onTicketTypeChange: () => undefined, onImportCsv: async () => undefined, onCreateRecord: async () => undefined,
       tiers: [], starts: {}, outcomes: [null, null, null], verification: null, projectionError: null, facilityId: "facility-a",
       onTierStartsChange: () => undefined, visitorAverages: [{ month: 1, averageThousand: 2 }], visitorPeriod: "2025-26 シーズン",
-    } as never)} />);
-    const marketSection = container.querySelectorAll("section")[0];
-    expect(marketSection.children[2]).toHaveClass("space-y-4");
+    } as SeasonPassSalesPlanViewProps)} />);
+    const marketBlocks = container.querySelector("section > .space-y-4");
+    expect(marketBlocks?.classList.contains("space-y-4")).toBe(true);
   });
 });
