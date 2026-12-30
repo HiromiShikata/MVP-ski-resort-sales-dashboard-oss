@@ -9,7 +9,6 @@ afterEach(() => {
   for (const database of openDatabases.splice(0)) database.close();
 });
 
-// The tenants table and the operator seed exactly as applied by a database created before the SaaS change.
 const LEGACY_TENANT_SEED_SQL = `
 CREATE TABLE tenants (id TEXT PRIMARY KEY, name TEXT NOT NULL, created_at TEXT NOT NULL);
 INSERT INTO tenants (id, name, created_at) VALUES ('tenant-umino', '海野制作株式会社', CURRENT_TIMESTAMP);
@@ -24,7 +23,6 @@ describe("tenant list order with the SaaS flag unset", () => {
     const opened = openMigratedDatabase(["0001_init_auth.sql", "0002_create_sales_record.sql"]);
     openDatabases.push(opened.database);
     opened.database.exec(LEGACY_TENANT_SEED_SQL);
-    // A tenant with the same created_at as the seed sorts by id, so the operator must be placed first explicitly.
     opened.database.exec(
       "INSERT INTO tenants (id, name, created_at) SELECT 'tenant-0001', 'Second tenant', created_at FROM tenants WHERE id = 'tenant-umino'",
     );
