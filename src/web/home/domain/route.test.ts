@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { APP_BASE_PATH } from "../../../shared/app-path";
-import { buildScreenUrl, parseScreenRoute } from "./route";
+import { buildScreenUrl, parseScreenRoute, urlNamesScreen } from "./route";
 import { screenEntries } from "./screens";
 import type { ScreenRoute } from "./route";
 
@@ -48,5 +48,19 @@ describe("screen route state", () => {
       periodDays: 30,
       tenantId: "t-1",
     });
+  });
+
+  it.each([
+    ...screenEntries.map(({ key }) => [
+      `names ${key}`,
+      `${APP_BASE_PATH}/${key}`,
+      true,
+    ] as const),
+    ["does not name the base path", APP_BASE_PATH, false],
+    ["does not name the base path with a trailing slash", `${APP_BASE_PATH}/`, false],
+    ["does not name an unknown path", `${APP_BASE_PATH}/unknown`, false],
+    ["does not name the root path", "/", false],
+  ])("%s", (_description, pathname, expected) => {
+    expect(urlNamesScreen(pathname)).toBe(expected);
   });
 });

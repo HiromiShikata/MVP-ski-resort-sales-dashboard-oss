@@ -78,6 +78,20 @@ async function buildStore(): Promise<MemoryStore> {
   ]);
 }
 
+async function buildRoleStore(role: Role): Promise<MemoryStore> {
+  return new MemoryStore([
+    {
+      id: "u1",
+      loginId: "demo",
+      displayName: "デモ",
+      tenantId: "tenant-umino",
+      tenantName: "海野制作株式会社",
+      role,
+      passwordHash: await hashPassword("pw-1"),
+    },
+  ]);
+}
+
 function loginRequest(body: unknown): Request {
   return new Request("https://example.test/api/auth/login", {
     method: "POST",
@@ -231,5 +245,64 @@ describe("screen release switches in the auth responses", () => {
       );
       expect(((await session.json()) as { user: { releasedScreens: string[] } }).user.releasedScreens).toEqual(released);
     }
+  });
+});
+
+describe("screen release and role gates on forecast APIs", () => {
+  it.each([
+    {
+      description: "season pass API is refused when its screen is not released",
+      path: "/api/market-ticket-price",
+      role: { id: "super-admin", name: "Super Admin", kind: "super_admin", facilityScope: "all", permissions: [] },
+      releasedScreens: screensNotReleased,
+    },
+    {
+      description: "ticket tier sales API is refused when its screen is not released",
+      path: "/api/ticket-tier-sales",
+      role: { id: "super-admin", name: "Super Admin", kind: "super_admin", facilityScope: "all", permissions: [] },
+      releasedScreens: screensNotReleased,
+    },
+    {
+      description: "area visitor forecast API is refused when its screen is not released",
+      path: "/api/area-visitor-forecast",
+      role: { id: "super-admin", name: "Super Admin", kind: "super_admin", facilityScope: "all", permissions: [] },
+      releasedScreens: screensNotReleased,
+    },
+    {
+      description: "season pass API is refused for a role without permission",
+      path: "/api/market-ticket-price",
+      role: { id: "custom-none", name: "No Permission", kind: "custom", facilityScope: "all", permissions: [] },
+      releasedScreens: { "season-pass-sales-plan": true, "area-visitor-forecast": true },
+    },
+    {
+      description: "area visitor forecast API is refused for a role without permission",
+      path: "/api/area-visitor-forecast",
+      role: { id: "custom-none", name: "No Permission", kind: "custom", facilityScope: "all", permissions: [] },
+      releasedScreens: { "season-pass-sales-plan": true, "area-visitor-forecast": true },
+    },
+  ] as const)("$description", async ({ path, role, releasedScreens }) => {
+    const store = await buildRoleStore(role);
+    const login = await handleApiRequest(
+      loginRequest({ loginId: "demo", password: "pw-1" }),
+      "/api/auth/login",
+      store,
+      NOW_MS,
+      undefined,
+      "",
+      releasedScreens,
+    );
+    const token = /sid=([^;]+)/.exec(login.headers.get("Set-Cookie") ?? "")?.[1] ?? "";
+    const response = await handleApiRequest(
+      new Request(`https://example.test${path}`, {
+        headers: { Cookie: `${SESSION_COOKIE_NAME}=${token}` },
+      }),
+      path,
+      store,
+      NOW_MS,
+      undefined,
+      "",
+      releasedScreens,
+    );
+    expect(response.status).toBe(403);
   });
 });
