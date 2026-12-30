@@ -138,8 +138,8 @@ describe("HomePage landing screen", () => {
 
     await waitFor(() => expect(screen.getByRole("button", { name: "施設の比較" }).getAttribute("aria-current")).toBe("page"));
     expect(screen.queryByText("権限がありません")).toBeNull();
-    expect(screen.queryByRole("heading", { name: "シーズン券・前売り券の販売計画", exact: true })).toBeNull();
-    expect(screen.queryByRole("heading", { name: "白馬エリアの来場者数予測", exact: true })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /^シーズン券・前売り券の販売計画$/ })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /^白馬エリアの来場者数予測$/ })).toBeNull();
   });
 
   it.each([
