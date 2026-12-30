@@ -422,4 +422,74 @@ describe("AI question examples from screen values", () => {
 
     await waitFor(() => expect(within(mainContent()).queryByText(guidanceCases.find((testCase) => testCase.screen === screenKey)?.message ?? "")).toBeNull());
   });
+
+  it("never inserts comparison record guidance before or after delayed registered sales settle", async () => {
+    const message = recordEmptyMessages["facility-comparison"];
+    const fetchMock = stubApi({ facilities: [facility], sales: salesRecords });
+    const defaultFetch = fetchMock.getMockImplementation();
+    if (!defaultFetch) throw new Error("stubApi did not provide a fetch implementation");
+    let resolveSales: (response: Response) => void = () => undefined;
+    const delayedSales = new Promise<Response>((resolve) => { resolveSales = resolve; });
+    fetchMock.mockImplementation((url, request) => url.includes("/api/sales-records") ? delayedSales : defaultFetch(url, request));
+    const sightings: string[] = [];
+    const observer = new MutationObserver(() => {
+      if (document.body.textContent?.includes(message)) sightings.push(message);
+    });
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+
+    renderHome("facility-comparison");
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/sales-records"))).toBe(true));
+    await flushAsyncEffects();
+    expect(document.body.textContent).not.toContain(message);
+
+    resolveSales(Response.json({ records: salesRecords }));
+    const panel = await screen.findByRole("complementary", { name: "AI に質問" });
+    await waitFor(() => expect(exampleButtons(panel)).toHaveLength(3));
+    observer.disconnect();
+    expect(sightings).toHaveLength(0);
+    expect(mainContent().textContent).not.toContain(message);
+  });
+
+  it("does not show ad-site guidance while sales are pending", async () => {
+    const fetchMock = stubApi({ ads: [], tickets: [], pending: ["sales-records"] });
+    renderHome("ad-site-access");
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/sales-records"))).toBe(true));
+    await flushAsyncEffects();
+    expect(mainContent().textContent).not.toContain(recordEmptyMessages["ad-site-access"]);
+  });
+
+  it("does not show ad-site guidance when sales loading fails", async () => {
+    const fetchMock = stubApi({ ads: [], tickets: [], failures: ["sales-records"] });
+    renderHome("ad-site-access");
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/sales-records"))).toBe(true));
+    await flushAsyncEffects();
+    expect(mainContent().textContent).not.toContain(recordEmptyMessages["ad-site-access"]);
+  });
+
+  it("keeps every forecast example label and value visible in the forecast screen", async () => {
+    const forecastSales = [
+      { ...salesRecords[0], salesYen: 1234567 },
+      { ...salesRecords[1], id: "sales-3", date: "2026-12-27", salesYen: 1456789 },
+      { ...salesRecords[1], id: "sales-4", date: "2026-12-26", salesYen: 1496298 },
+    ];
+    const fetchMock = stubApi({ sales: forecastSales });
+    const defaultFetch = fetchMock.getMockImplementation();
+    if (!defaultFetch) throw new Error("stubApi did not provide a fetch implementation");
+    fetchMock.mockImplementation((url, request) => url.includes("/api/forecast")
+      ? Promise.resolve(Response.json({
+        areaName: "白馬エリア",
+        days: [{ date: "2026-12-31", expectedYen: 4187654, lowYen: 3900123, highYen: 4456789 }],
+        factors: [],
+      }))
+      : defaultFetch(url, request));
+    renderHome("ai-sales-forecast");
+    const panel = await screen.findByRole("complementary", { name: "AI に質問" });
+    await waitFor(() => expect(exampleButtons(panel)).toHaveLength(3));
+    const content = mainContent().textContent ?? "";
+    for (const button of exampleButtons(panel)) {
+      const question = button.textContent ?? "";
+      expect(question).toMatch(/^「[^」]+」の「[^」]+」について教えて$/);
+      assertVisibleQuotedValues(question, content);
+    }
+  });
 });
