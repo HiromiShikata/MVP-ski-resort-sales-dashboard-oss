@@ -36,14 +36,18 @@ test("the four analysis screens follow the registration guidance release switch"
   for (const [label, message] of Object.entries(guidanceByScreen)) {
     await openScreen(page, label);
     const main = page.getByRole("main");
+    const panel = page.getByRole("complementary", { name: "AI に質問" });
+    const examples = panel.getByRole("button").filter({ hasText: /.+/ }).filter({ hasNotText: "送信" });
     if (guidanceReleased) {
       await expect(main.getByText(message, { exact: true })).toHaveCount(1);
       await expect(main.getByText(message, { exact: true })).toBeVisible();
       await expect(main.getByRole("button", { name: "施設の登録", exact: true })).toHaveCount(1);
       await expect(main.getByRole("button", { name: "施設の登録", exact: true })).toBeVisible();
+      await expect(examples).toHaveCount(3);
     } else {
       await expect(main.getByText(message, { exact: true })).toHaveCount(0);
       await expect(main.getByRole("button", { name: "施設の登録", exact: true })).toHaveCount(0);
+      await expect(examples).toHaveCount(0);
     }
   }
 });
