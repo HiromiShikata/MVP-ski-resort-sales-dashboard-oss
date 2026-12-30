@@ -165,8 +165,8 @@ const questionContracts: Record<string, readonly QuestionContract[]> = {
   ],
   "advance-ticket-lead-time": [
     { question: "前売り券がいちばん多く買われているのは利用日の何日前ですか", answeringValues: ["8日以上前", "100%"] },
-    { question: "今シーズンの前売り券は利用日の時点で何枚ですか", answeringValues: ["利用日", "6345"] },
-    { question: "昨年の前売り券は利用日の時点で何枚でしたか", answeringValues: ["利用日", "1111"] },
+    { question: "今シーズンの前売り券の累計は何枚ですか", answeringValues: ["利用日", "6345"] },
+    { question: "昨年の前売り券の累計は何枚でしたか", answeringValues: ["利用日", "1111"] },
   ],
   "ad-site-access": [
     { question: "広告費がいちばん大きい経路はどれですか", answeringValues: ["Google 広告", "¥2,222,221"] },

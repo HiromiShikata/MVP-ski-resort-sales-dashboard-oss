@@ -8,8 +8,8 @@ describe("buildAdvanceTicketLeadTimeExamples", () => {
       cumulative: [{ label: "12月30日", thisSeasonTickets: 12, lastSeasonTickets: 9 }],
     } as never)).toEqual([
       "前売り券がいちばん多く買われているのは利用日の何日前ですか",
-      "今シーズンの前売り券は12月30日の時点で何枚ですか",
-      "昨年の前売り券は12月30日の時点で何枚でしたか",
+      "今シーズンの前売り券の累計は何枚ですか",
+      "昨年の前売り券の累計は何枚でしたか",
     ]);
   });
 
