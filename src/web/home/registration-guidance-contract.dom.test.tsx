@@ -265,6 +265,7 @@ describe("AI question examples from screen values", () => {
 
   it.each(["advance-ticket-input", "ad-site-access-input"])("publishes three examples from displayed records on %s", async (screenKey) => {
     stubApi({ sales: salesRecords, tickets: advanceTickets, ads: adRecords });
+    renderHome(screenKey);
     const panel = within(await screen.findByRole("complementary", { name: "AI に質問" }));
     await waitFor(() => expect(panel.getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる")).toHaveLength(3));
   });
