@@ -16,7 +16,7 @@ export function buildExplanationMessages(input: {
   sampleDays: number;
   days: AdjustedForecastDay[];
   jma: JmaForecastSummary[] | null;
-  adjustment: WeatherAdjustment | { applied: true; reason: string; sampleDays: number };
+  adjustment: WeatherAdjustment;
 }): ExplanationMessage[] {
   const system = `あなたは売上分析の説明役です。与えられた統計の結果と気象庁の予報だけを根拠に、翌週の売上予測の要因を日本語の業務文で説明します。
 書き方の規則は次のとおりです。
