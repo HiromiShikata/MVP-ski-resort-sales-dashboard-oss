@@ -85,7 +85,8 @@ describe("auth api contract", () => {
   ])("POST /api/auth/login delivers registrationGuidanceReleased=$expected ($name)", async ({ screenReleases, expected }) => {
     const response = await handleApiRequest(jsonRequest("POST", "/api/auth/login", { loginId: "demo", password: "pw-1" }), "/api/auth/login", await buildStore(), NOW_MS, undefined, "", screenReleases);
     expect(response.status).toBe(200);
-    expect((await response.json()).user.registrationGuidanceReleased).toBe(expected);
+    const body = (await response.json()) as { user: { registrationGuidanceReleased: boolean } };
+    expect(body.user.registrationGuidanceReleased).toBe(expected);
   });
 
   it("GET /api/auth/session returns 401 without a cookie and 200 with the user for a valid session", async () => {

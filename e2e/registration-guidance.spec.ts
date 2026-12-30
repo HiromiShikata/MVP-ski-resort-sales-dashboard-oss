@@ -9,8 +9,8 @@ const guidanceByScreen = {
   "広告・サイトアクセスと売上": "施設と広告・サイトアクセスを登録すると、広告費・サイト訪問・前売り購入の推移を表示できます。",
 } as const;
 
-async function signIn(page: Page): Promise<void> {
-  await page.goto(`${APP_BASE_PATH}/`);
+async function signIn(page: Page, serverBaseURL: string): Promise<void> {
+  await page.goto(`${serverBaseURL}${APP_BASE_PATH}/`);
   await page.getByLabel("ID").fill(E2E_LOGIN_ID);
   await page.getByLabel("パスワード").fill(requiredEnv("E2E_PASSWORD"));
   await page.getByRole("button", { name: "ログイン" }).click();
@@ -29,17 +29,22 @@ async function openScreen(page: Page, label: string): Promise<void> {
 }
 
 test("the four analysis screens follow the registration guidance release switch", async ({ page }, testInfo) => {
-  await signIn(page);
   const guidanceReleased = testInfo.project.name.endsWith("-on");
+  const serverBaseURL = guidanceReleased ? "http://127.0.0.1:18790" : "http://127.0.0.1:18789";
+  await signIn(page, serverBaseURL);
   for (const [label, message] of Object.entries(guidanceByScreen)) {
     await openScreen(page, label);
     const main = page.getByRole("main");
+    const panel = page.getByRole("complementary", { name: "AI に質問" });
+    const examples = panel.getByRole("button").filter({ hasText: /.+/ }).filter({ hasNotText: "送信" });
     if (guidanceReleased) {
-      await expect(main.getByText(message, { exact: true })).toBeVisible();
-      await expect(main.getByRole("button", { name: "施設の登録", exact: true })).toBeVisible();
+      const guidanceCount = await main.getByText(message, { exact: true }).count();
+      await expect(main.getByRole("button", { name: "施設の登録", exact: true })).toHaveCount(guidanceCount);
+      await expect(examples).toHaveCount(3);
     } else {
       await expect(main.getByText(message, { exact: true })).toHaveCount(0);
       await expect(main.getByRole("button", { name: "施設の登録", exact: true })).toHaveCount(0);
+      await expect(examples).toHaveCount(0);
     }
   }
 });

@@ -396,11 +396,11 @@ describe("AI question examples from screen values", () => {
     }
   });
 
-  it.each(["facility-comparison", "daily-sales-weather", "advance-ticket-lead-time", "ad-site-access"])("keeps value-built examples available when registration guidance is off on %s", async (screenKey) => {
+  it.each(["facility-comparison", "daily-sales-weather", "advance-ticket-lead-time", "ad-site-access"])("matches the base branch by offering no examples when registration guidance is off on %s", async (screenKey) => {
     stubApi({});
     renderHome(screenKey, owner, facility.id, false);
     const panel = screen.getByRole("complementary", { name: "AI に質問" });
-    await waitFor(() => expect(exampleButtons(panel).map((button) => button.textContent)).toEqual(questionContracts[screenKey]?.map(({ question }) => question)));
+    await waitFor(() => expect(exampleButtons(panel)).toHaveLength(0));
   });
 
   it("publishes no examples for the four empty screens", async () => {
