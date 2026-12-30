@@ -40,7 +40,7 @@ export type AccountIssuanceViewModel = {
   facilities: AccountIssuanceFacility[];
   loading: boolean;
   error: string | null;
-  issued: AccountIssuanceRecord | null;
+  issued: AccountIssuanceRecord[];
   csvResults: AccountIssuanceResult[];
   issue: (input: AccountIssuanceInput) => Promise<boolean>;
   importCsv: (text: string) => Promise<void>;
@@ -73,7 +73,7 @@ export function AccountIssuanceView({
   facilities = [],
   loading = false,
   error = null,
-  issued = null,
+  issued = [],
   csvResults = [],
   issue = async () => false,
   importCsv = async () => undefined,
@@ -218,20 +218,53 @@ export function AccountIssuanceView({
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
           <div className="rounded-lg border bg-white p-5 shadow-sm">
             <h3 className="mb-3 text-lg font-semibold">初期パスワード</h3>
-            {issued ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <code className="rounded bg-slate-100 px-3 py-2">
-                  {issued.initialPassword}
-                </code>
-                <button
-                  type="button"
-                  onClick={() =>
-                    void navigator.clipboard?.writeText(issued.initialPassword)
-                  }
-                  className="rounded-md border px-3 py-2 text-sm"
-                >
-                  コピー
-                </button>
+            {issued.length > 0 ? (
+              <div className="grid min-w-0 gap-3">
+                <div className="min-w-0 overflow-x-auto">
+                  <table className="w-full table-fixed text-left text-sm">
+                    <thead>
+                      <tr className="border-b text-gray-600">
+                        <th className="w-1/3 py-2">ログインID</th>
+                        <th className="w-1/3 py-2">初期パスワード</th>
+                        <th className="w-1/3 py-2" />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {issued.map((account) => (
+                        <tr key={account.loginId} className="border-b">
+                          <td className="break-all py-2">{account.loginId}</td>
+                          <td className="break-all py-2">{account.initialPassword}</td>
+                          <td className="py-2 text-right">
+                            <button
+                              type="button"
+                              aria-label={`${account.loginId}の初期パスワードをコピー`}
+                              onClick={() =>
+                                void navigator.clipboard?.writeText(account.initialPassword)
+                              }
+                              className="rounded-md border px-3 py-2 text-sm"
+                            >
+                              コピー
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="flex flex-wrap justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void navigator.clipboard?.writeText(
+                        issued
+                          .map((account) => `${account.loginId}\t${account.initialPassword}`)
+                          .join("\n"),
+                      )
+                    }
+                    className="rounded-md border px-3 py-2 text-sm"
+                  >
+                    すべてコピー
+                  </button>
                 <button
                   type="button"
                   onClick={clearIssued}
@@ -239,6 +272,7 @@ export function AccountIssuanceView({
                 >
                   閉じる
                 </button>
+                </div>
               </div>
             ) : (
               <p className="text-sm text-gray-500">1回だけ表示されます</p>

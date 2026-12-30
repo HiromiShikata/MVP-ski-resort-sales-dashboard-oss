@@ -30,7 +30,7 @@ export function useAccountIssuance(tenantId: string | null) {
   const [issued, setIssued] = useState<{
     loginId: string;
     initialPassword: string;
-  } | null>(null);
+  }[]>([]);
   const [csvResults, setCsvResults] = useState<Result[]>([]);
   const query =
     tenantId === null ? "" : `?tenantId=${encodeURIComponent(tenantId)}`;
@@ -85,12 +85,16 @@ export function useAccountIssuance(tenantId: string | null) {
   useEffect(() => {
     void load();
   }, [load]);
-  const issue = async (input: {
+  const issueAccount = async (
+    input: {
     loginId: string;
     displayName: string;
     roleId: string;
     facilityIds: string[];
-  }) => {
+    },
+    reloadAccounts: boolean,
+    setScreenError: boolean,
+  ) => {
     try {
       const response = await fetch(`${APP_BASE_PATH}/api/accounts`, {
         method: "POST",
@@ -103,23 +107,33 @@ export function useAccountIssuance(tenantId: string | null) {
       });
       const body = (await response.json().catch(() => null)) as {
         initialPassword?: string;
+        messages?: unknown;
       } | null;
       if (!response.ok) {
-        setError(message("アカウントを発行できませんでした", body));
-        return false;
+        const failureMessage = message("アカウントを発行できませんでした", body);
+        if (setScreenError) setError(failureMessage);
+        return { ok: false, message: failureMessage };
       }
-      setIssued({
+      setIssued((current) => [...current, {
         loginId: input.loginId,
         initialPassword: body?.initialPassword ?? "",
-      });
-      await load();
-      return true;
+      }]);
+      if (reloadAccounts) await load();
+      return { ok: true, message: "登録しました" };
     } catch {
-      setError("通信に失敗しました。時間をおいて再度お試しください");
-      return false;
+      const failureMessage = "通信に失敗しました。時間をおいて再度お試しください";
+      if (setScreenError) setError(failureMessage);
+      return { ok: false, message: failureMessage };
     }
   };
+  const issue = async (input: {
+    loginId: string;
+    displayName: string;
+    roleId: string;
+    facilityIds: string[];
+  }) => (await issueAccount(input, true, true)).ok;
   const importCsv = async (text: string) => {
+    setError("");
     const parsed = parseAccountCsv(text);
     if (parsed.errors.length) {
       setCsvResults([
@@ -128,6 +142,7 @@ export function useAccountIssuance(tenantId: string | null) {
       return;
     }
     const results: Result[] = [];
+    let accountsReloaded = false;
     for (const row of parsed.rows) {
       const role = roles.find((item) => item.name === row.roleName);
       const selected = row.facilityNames.map((name) =>
@@ -149,16 +164,21 @@ export function useAccountIssuance(tenantId: string | null) {
         });
         continue;
       }
-      const ok = await issue({
+      const result = await issueAccount({
         loginId: row.loginId,
         displayName: row.displayName,
         roleId: role.id,
         facilityIds: selected.map((facility) => facility!.id),
-      });
+      }, false, false);
+      if (result.ok && !accountsReloaded) {
+        await load();
+        setError("");
+        accountsReloaded = true;
+      }
       results.push({
         loginId: row.loginId,
-        ok,
-        message: ok ? "登録しました" : (error ?? "登録できませんでした"),
+        ok: result.ok,
+        message: result.message,
       });
     }
     setCsvResults(results);
@@ -173,7 +193,7 @@ export function useAccountIssuance(tenantId: string | null) {
     csvResults,
     issue,
     importCsv,
-    clearIssued: () => setIssued(null),
+    clearIssued: () => setIssued([]),
     reload: load,
   };
 }
