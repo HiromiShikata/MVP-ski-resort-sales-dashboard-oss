@@ -81,12 +81,7 @@ type AdSiteAccessViewProps = {
   sessionsLabel: string;
   totalSpend: number | null;
   visibleChannels: readonly { id: AdChannelId; name: string }[];
-  registrationAction?: { label: string; onClick: () => void } | null;
-  isLoading?: boolean;
-  hasLoadError?: boolean;
-  hasRegisteredData?: boolean;
-  showGuidance?: boolean;
-  guidanceMessage?: string;
+  guidance?: { message: string; action: { label: string; onClick: () => void } | null } | null;
 };
 
 export function AdSiteAccessView({
@@ -99,11 +94,7 @@ export function AdSiteAccessView({
   sessionsLabel,
   totalSpend,
   visibleChannels,
-  registrationAction = null,
-  isLoading = false,
-  hasLoadError = false,
-  showGuidance = false,
-  guidanceMessage = "",
+  guidance = null,
 }: AdSiteAccessViewProps) {
   return (
     <div className="flex min-w-0 flex-col gap-5 text-[#1B2A41]">
@@ -136,10 +127,10 @@ export function AdSiteAccessView({
           })}
         </div>
       </div>
-      {showGuidance && !isLoading && !hasLoadError ? (
+      {guidance ? (
         <RegistrationGuidance
-          message={guidanceMessage}
-          action={registrationAction}
+          message={guidance.message}
+          action={guidance.action}
         />
       ) : null}
 

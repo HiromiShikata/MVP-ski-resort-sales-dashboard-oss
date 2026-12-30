@@ -17,7 +17,6 @@ import {
 import type { WebFacility } from "../domain/facility";
 import type { Role } from "../../domain/auth/permission";
 import { canReadScreen } from "../home/domain/screen-access";
-import { buildAiQuestionExamples } from "../ai-question/domain/ai-question-examples";
 
 export default function AdSiteAccessScreen({
   facilityId,
@@ -35,11 +34,13 @@ export default function AdSiteAccessScreen({
     RegisteredAdvanceTicket[]
   >([]);
   const [loadStatus, setLoadStatus] = useState<"loading" | "loaded" | "failed">("loading");
+  const [loadedFacilityId, setLoadedFacilityId] = useState<string | null>(null);
   useEffect(() => {
     if (!facilityId) {
       setAdRecords([]);
       setAdvanceTickets([]);
       setLoadStatus("loading");
+      setLoadedFacilityId(null);
       return;
     }
     setLoadStatus("loading");
@@ -65,10 +66,12 @@ export default function AdSiteAccessScreen({
       setAdRecords(adBody.records ?? []);
       setAdvanceTickets(ticketBody.records ?? []);
       setLoadStatus("loaded");
+      setLoadedFacilityId(facilityId);
     };
     void load().catch(() => {
       setAdRecords([]);
       setAdvanceTickets([]);
+      setLoadedFacilityId(facilityId);
       if (!controller.signal.aborted) setLoadStatus("failed");
     });
     return () => controller.abort();
@@ -126,11 +129,20 @@ export default function AdSiteAccessScreen({
     adChannels.find((option) => option.id === channelFilter)?.name ?? "";
   const sessionsLabel = channelFilter === "all" ? "サイト訪問（全体）" : `サイト訪問（${selectedName}経由）`;
   const salesLabel = channelFilter === "all" ? "前売り購入（全体）" : `前売り購入（${selectedName}経由）`;
-  const examples = useMemo(() => adRecords.length === 0 && advanceTickets.length === 0 ? [] : buildAiQuestionExamples("ad-site-access", [
-    { label: "広告費（万円・週別）", value: totalSpend === null ? "—" : `${Math.round(totalSpend / 1000) / 10}万円` },
-    { label: "サイト訪問", value: chartData[chartData.length - 1]?.sessions === null || chartData.length === 0 ? "—" : String(chartData[chartData.length - 1]?.sessions) },
-    { label: "前売り購入", value: chartData[chartData.length - 1]?.advanceTicketSales === null || chartData.length === 0 ? "—" : String(chartData[chartData.length - 1]?.advanceTicketSales) },
-  ]), [adRecords, advanceTickets, totalSpend, chartData]);
+  const examples = useMemo(() => {
+    if (loadStatus !== "loaded" || loadedFacilityId !== facilityId || (adRecords.length === 0 && advanceTickets.length === 0)) return [];
+    const row = rows.find((item) => item.cost !== null || item.siteVisits !== null || item.advancePurchases !== null);
+    if (!row) return [];
+    const numberFormat = new Intl.NumberFormat("ja-JP");
+    const cost = row.cost === null ? "" : `¥${numberFormat.format(row.cost)}`;
+    const visits = row.siteVisits === null ? "" : numberFormat.format(row.siteVisits);
+    const purchases = row.advancePurchases === null ? "" : numberFormat.format(row.advancePurchases);
+    return [
+      `「費用」の「${cost}」について教えて`,
+      `「サイト訪問」の「${visits}」について教えて`,
+      `「前売り購入」の「${purchases}」について教えて`,
+    ];
+  }, [adRecords.length, advanceTickets.length, facilityId, loadedFacilityId, loadStatus, rows]);
   useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   return (
     <AdSiteAccessView
@@ -143,12 +155,7 @@ export default function AdSiteAccessScreen({
       sessionsLabel={sessionsLabel}
       totalSpend={totalSpend}
       visibleChannels={visibleChannels}
-      showGuidance={facilitiesLoaded && loadStatus === "loaded" && (facilities.length === 0 || (adRecords.length === 0 && advanceTickets.length === 0))}
-      guidanceMessage={facilities.length === 0 ? "施設と広告・サイトアクセスを登録すると、広告費・サイト訪問・前売り購入の推移を表示できます。" : "広告・サイトアクセスを入力すると、広告費・サイト訪問・前売り購入の推移を表示できます。"}
-      registrationAction={canReadScreen({ role, releasedScreens: undefined, key: facilities.length === 0 ? "facility-registration" : "ad-site-access-input" }) ? { label: facilities.length === 0 ? "施設の登録" : "広告・サイトアクセスの入力", onClick: () => onOpen?.(facilities.length === 0 ? "facility-registration" : "ad-site-access-input") } : null}
-      isLoading={loadStatus === "loading"}
-      hasLoadError={loadStatus === "failed"}
-      hasRegisteredData={adRecords.length > 0 || advanceTickets.length > 0}
+      guidance={facilitiesLoaded && (facilities.length === 0 || (facilityId !== "" && loadedFacilityId === facilityId && loadStatus === "loaded" && adRecords.length === 0 && advanceTickets.length === 0)) ? { message: facilities.length === 0 ? "施設と広告・サイトアクセスを登録すると、広告費・サイト訪問・前売り購入の推移を表示できます。" : "広告・サイトアクセスを入力すると、広告費・サイト訪問・前売り購入の推移を表示できます。", action: canReadScreen({ role, releasedScreens: undefined, key: facilities.length === 0 ? "facility-registration" : "ad-site-access-input" }) ? { label: facilities.length === 0 ? "施設の登録" : "広告・サイトアクセスの入力", onClick: () => onOpen?.(facilities.length === 0 ? "facility-registration" : "ad-site-access-input") } : null } : null}
     />
   );
 }

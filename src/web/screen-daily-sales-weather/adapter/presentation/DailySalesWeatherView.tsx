@@ -101,11 +101,7 @@ type DailySalesWeatherViewProps = {
   dailyRows: SalesWeatherRow[];
   chartRows: SalesWeatherRow[];
   summary: SalesSummary;
-  registrationAction?: { label: string; onClick: () => void } | null;
-  isLoading?: boolean;
-  hasLoadError?: boolean;
-  showGuidance?: boolean;
-  guidanceMessage?: string;
+  guidance?: { message: string; action: { label: string; onClick: () => void } | null } | null;
 };
 
 export function DailySalesWeatherView({
@@ -117,11 +113,7 @@ export function DailySalesWeatherView({
   dailyRows,
   chartRows,
   summary,
-  registrationAction = null,
-  isLoading = false,
-  hasLoadError = false,
-  showGuidance = false,
-  guidanceMessage = "",
+  guidance = null,
 }: DailySalesWeatherViewProps) {
   const rowsByKey = new Map(chartRows.map((row) => [row.key, row]));
   const bestChartKey =
@@ -182,10 +174,10 @@ export function DailySalesWeatherView({
         </div>
       </CardHeader>
       <CardContent>
-        {showGuidance && !isLoading && !hasLoadError ? (
+        {guidance ? (
           <RegistrationGuidance
-            message={guidanceMessage}
-            action={registrationAction}
+            message={guidance.message}
+            action={guidance.action}
           />
         ) : null}
         <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-3">

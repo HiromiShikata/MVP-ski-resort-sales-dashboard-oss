@@ -16,24 +16,19 @@ const formatTickets = (value: number | null): string => (value === null ? "—" 
 
 type AdvanceTicketLeadTimeViewProps = {
   data: AdvanceTicketLeadTimeData;
-  registrationAction?: { label: string; onClick: () => void } | null;
-  isLoading?: boolean;
-  hasLoadError?: boolean;
-  showGuidance?: boolean;
-  guidanceMessage?: string;
+  guidance?: { message: string; action: { label: string; onClick: () => void } | null } | null;
 };
 
-export function AdvanceTicketLeadTimeView({ data, registrationAction = null, isLoading = false, hasLoadError = false, showGuidance = false, guidanceMessage = "" }: AdvanceTicketLeadTimeViewProps) {
+export function AdvanceTicketLeadTimeView({ data, guidance = null }: AdvanceTicketLeadTimeViewProps) {
   const largestShare = Math.max(...data.buckets.map((bucket) => bucket.sharePercent ?? 0));
   const yearOverYearText = data.yearOverYearPercent === null ? "—" : formatYearOverYearPercent(data.yearOverYearPercent);
 
   return (
     <div className="grid gap-4 text-[#1B2A41]">
-      <h1 className="font-serif text-xl font-semibold">前売り券のリードタイム</h1>
-      {showGuidance && !isLoading && !hasLoadError ? (
+      {guidance ? (
         <RegistrationGuidance
-          message={guidanceMessage}
-          action={registrationAction}
+          message={guidance.message}
+          action={guidance.action}
         />
       ) : null}
       {data.isBelowLastSeason ? (

@@ -3,11 +3,15 @@ import { hakubaAreaTourismVisitors } from "../../domain/tourism/hakuba-area-tour
 import { HakubaSnowTourismView } from "./adapter/presentation/HakubaSnowTourismView";
 import { summarizeSeasons } from "./domain/hakuba-snow-tourism";
 import { useEffect, useMemo } from "react";
-import { buildAiQuestionExamples } from "../ai-question/domain/ai-question-examples";
+
+
+function buildHakubaSnowTourismExamples(values: readonly { label: string; value: string }[]): string[] {
+  return values.length === 3 ? values.map(({ label, value }) => `「${label}」の「${value}」について教えて`) : [];
+}
 
 export default function HakubaSnowTourismScreen({ onExampleQuestionsChange }: { onExampleQuestionsChange?: (questions: readonly string[]) => void }) {
   const seasons = useMemo(() => summarizeSeasons(hakubaObservationMonths), []);
-  const examples = useMemo(() => buildAiQuestionExamples("hakuba-snow-tourism", [
+  const examples = useMemo(() => buildHakubaSnowTourismExamples([
     { label: "平均気温", value: `${seasons[0]?.meanTemperatureCelsius.value ?? "—"}℃` },
     { label: "降雪量", value: `${seasons[0]?.totalSnowfallCentimeters.value ?? "—"}cm` },
     { label: "最大積雪深", value: `${seasons[0]?.maxSnowDepthCentimeters.value ?? "—"}cm` },

@@ -181,15 +181,14 @@ function FacilityComparisonSalesCategoryChart({ comparison }: { comparison: Faci
   );
 }
 
-export function FacilityComparisonView({ comparison, registrationAction = null, showGuidance = false, guidanceMessage = "" }: { comparison: FacilityComparison; registrationAction?: { label: string; onClick: () => void } | null; showGuidance?: boolean; guidanceMessage?: string }) {
+export function FacilityComparisonView({ comparison, guidance = null }: { comparison: FacilityComparison; guidance?: { message: string; action: { label: string; onClick: () => void } | null } | null }) {
   const { summary } = comparison;
   return (
     <section className="flex flex-col gap-5 text-[#1B2A41]" aria-label="施設の比較">
-      <h1 className="font-serif text-xl font-semibold">施設の比較</h1>
-      {showGuidance ? (
+      {guidance ? (
         <RegistrationGuidance
-          message={guidanceMessage}
-          action={registrationAction}
+          message={guidance.message}
+          action={guidance.action}
         />
       ) : null}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

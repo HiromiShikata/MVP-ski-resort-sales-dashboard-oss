@@ -2,7 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import type { WebFacility } from "../domain/facility";
 import { AdSiteAccessInputView } from "./adapter/presentation/AdSiteAccessInputView";
 import { useAdSiteAccessInput } from "./adapter/repository/useAdSiteAccessInput";
-import { buildAiQuestionExamples } from "../ai-question/domain/ai-question-examples";
+
+
+function buildAdSiteAccessInputExamples(values: readonly { label: string; value: string }[]): string[] {
+  return values.length === 3 ? values.map(({ label, value }) => `「${label}」の「${value}」について教えて`) : [];
+}
 
 export default function AdSiteAccessInputScreen({
   facilityId,
@@ -16,7 +20,7 @@ export default function AdSiteAccessInputScreen({
   const [selectedFacilityId, setSelectedFacilityId] = useState(facilityId);
   useEffect(() => setSelectedFacilityId(facilityId), [facilityId]);
   const form = useAdSiteAccessInput(selectedFacilityId);
-  const examples = useMemo(() => form.records.length === 0 ? [] : buildAiQuestionExamples("ad-site-access-input", [
+  const examples = useMemo(() => form.records.length === 0 ? [] : buildAdSiteAccessInputExamples([
     { label: "日付", value: form.records[0].recordDate },
     { label: "広告費（円）", value: new Intl.NumberFormat("ja-JP").format(form.records[0].adCostYen) },
     { label: "サイト訪問数", value: new Intl.NumberFormat("ja-JP").format(form.records[0].siteSessionCount) },

@@ -28,7 +28,7 @@ export function HomePage({
   onLoggedOut: () => void;
 }) {
   const { logout, failure } = useLogout(onLoggedOut);
-  const { facilities, error: facilitiesError, addFacility } = useFacilities();
+  const { facilities, loaded: facilitiesLoaded, error: facilitiesError, addFacility } = useFacilities();
   const initialRoute =
     typeof window === "undefined"
       ? {
@@ -136,14 +136,14 @@ export function HomePage({
       facilityId={selectedFacilityId}
       periodDays={periodDays}
       facilities={facilities}
-        facilitiesLoaded={facilitiesLoaded}
+      facilitiesLoaded={facilitiesLoaded}
       onRegistered={onRegistered}
       onOpen={(screen) => {
         setUrlScreen(screen);
         navigate({ screen });
       }}
       role={role}
-        onExampleQuestionsChange={setExampleQuestions}
+      onExampleQuestionsChange={setExampleQuestions}
     />
   ) : (
     <p className="rounded-lg border bg-white p-6 text-sm">
@@ -179,7 +179,7 @@ export function HomePage({
       }}
       content={<div ref={screenContentRef} className="min-w-0">{content}</div>}
       aiQuestionPanel={
-      <AiQuestionPanelView
+        <AiQuestionPanelView
         areas={aiQuestionAreas}
         open={aiQuestionOpen}
         state={aiQuestion.state}
@@ -190,14 +190,14 @@ export function HomePage({
           void aiQuestion.submit({
             areas: [...areas],
             question,
-                screenTitle: activeEntry.label,
+            screenTitle: activeEntry.label,
             screenContext:
-                sendsScreenContext(panelScreenKey) && screenContentRef.current
+              sendsScreenContext(panelScreenKey) && screenContentRef.current
                 ? readScreenContext(screenContentRef.current)
                 : "",
           })
         }
-      />
+        />
       }
     />
   );

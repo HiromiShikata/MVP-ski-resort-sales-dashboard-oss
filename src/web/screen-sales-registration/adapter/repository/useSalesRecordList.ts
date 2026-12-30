@@ -28,7 +28,7 @@ export function useSalesRecordList(facilityId: string): SalesRecordListState & {
     if (!facilityId) {
       setRecords([]);
       setLoadError(null);
-      setIsLoading(false);
+      setIsLoading(true);
       return;
     }
     try {
@@ -57,7 +57,7 @@ export function useSalesRecordList(facilityId: string): SalesRecordListState & {
     void reload();
   }, [reload]);
 
-  const selectedFacilityLoaded = facilityId === "" || loadedFacilityId === facilityId;
+  const selectedFacilityLoaded = facilityId !== "" && loadedFacilityId === facilityId;
   return {
     records: selectedFacilityLoaded ? records : emptyRecords,
     loadError: selectedFacilityLoaded ? loadError : null,

@@ -195,7 +195,7 @@ export function AdvanceTicketInputView({
                   </td>
                   <td>{record.ticketCount}</td>
                   <td>{yen.format(record.amountYen)}</td>
-                  <td>{(record.createdAtIso ?? record.usageDate).slice(0, 10)}</td>
+                  <td>{record.createdAtIso.slice(0, 10)}</td>
                 </tr>
               ))
             )}
