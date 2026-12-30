@@ -46,8 +46,23 @@ describe("ticket tier sales plan outcomes", () => {
   });
 
   it("rejects tier starts that are not strictly increasing in tier order", () => {
-    expect(() => projectByDayOutcome(cappedRecords, { 早割: "2026-10-04", 通常: "2026-10-04" })).toThrow(Error);
-    expect(() => projectByTierOutcome(cappedRecords, { 早割: "2026-10-04", 通常: "2026-10-04" })).toThrow(Error);
+    const message = "段階の開始日は、前の段階より後の日にしてください";
+    expect(() => projectByDayOutcome(cappedRecords, { 早割: "2026-10-04", 通常: "2026-10-04" })).toThrow(message);
+    expect(() => projectByTierOutcome(cappedRecords, { 早割: "2026-10-04", 通常: "2026-10-04" })).toThrow(message);
+  });
+
+  it("accepts recorded tiers that share their first sale date", () => {
+    const records = [
+      record({ id: "adult", tierName: "大人", saleDate: "2026-10-01", ticketCount: 2, priceYen: 100, quantityLimit: null }),
+      record({ id: "child", tierName: "子供", saleDate: "2026-10-01", ticketCount: 3, priceYen: 80, quantityLimit: null }),
+      record({ id: "adult-later", tierName: "大人", saleDate: "2026-10-02", ticketCount: 1, priceYen: 100, quantityLimit: null }),
+    ];
+    const outcome = recordedSalesOutcome(records);
+
+    expect(outcome).toEqual({ soldOutDate: null, totalCount: 6, salesYen: 540 });
+    expect(outcome.unitsPerDayByTier).toEqual({ 大人: 1.5, 子供: 3 });
+    expect(projectByDayOutcome(records, {})).toEqual(outcome);
+    expect(projectByTierOutcome(records, {})).toEqual(outcome);
   });
 
   it("uses unrounded averages before rounding the tier projection", () => {
@@ -85,6 +100,19 @@ describe("ticket tier sales plan outcomes", () => {
   });
 
   it("returns null when fewer than two seasons are present", () => expect(verifyProjection(cappedRecords)).toBeNull());
+
+  it.each(["latest", "previous"] as const)("returns null when the %s season has tiers sharing a first sale date", (sharedSeason) => {
+    const previous = [
+      record({ id: "p-adult", season: "2025-26", tierName: "大人", saleDate: sharedSeason === "previous" ? "2025-10-01" : "2025-10-01", ticketCount: 2 }),
+      record({ id: "p-child", season: "2025-26", tierName: "子供", saleDate: sharedSeason === "previous" ? "2025-10-01" : "2025-10-02", ticketCount: 1 }),
+    ];
+    const latest = [
+      record({ id: "l-adult", tierName: "大人", saleDate: "2026-10-01", ticketCount: 2 }),
+      record({ id: "l-child", tierName: "子供", saleDate: sharedSeason === "latest" ? "2026-10-01" : "2026-10-02", ticketCount: 1 }),
+    ];
+
+    expect(verifyProjection([...previous, ...latest])).toBeNull();
+  });
 
   it("partitions a tier window before the next tier starts in both projection modes", () => {
     const records = [

@@ -59,11 +59,12 @@ function buildTiers(
         left.name.localeCompare(right.name),
     );
 
-  for (let index = 1; index < result.length; index += 1) {
-    if (ordinal(result[index - 1].start) >= ordinal(result[index].start)) {
-      throw new Error("tier starts must be strictly increasing");
+  if (Object.keys(starts).length > 0)
+    for (let index = 1; index < result.length; index += 1) {
+      if (ordinal(result[index - 1].start) >= ordinal(result[index].start)) {
+        throw new Error("段階の開始日は、前の段階より後の日にしてください");
+      }
     }
-  }
   return result;
 }
 
@@ -122,24 +123,20 @@ function applyCap(
 export function recordedSalesOutcome(
   records: readonly TicketTierSalesRecord[],
 ): SalesOutcome {
-  const daily = new Map<number, { count: number; price: number }>();
-  [...records]
-    .sort(
-      (left, right) =>
-        left.saleDate.localeCompare(right.saleDate) ||
-        left.tierName.localeCompare(right.tierName),
-    )
-    .forEach((record) => {
-      const key = ordinal(record.saleDate);
-      const current = daily.get(key);
-      daily.set(key, {
-        count: (current?.count ?? 0) + record.ticketCount,
-        price: record.priceYen,
-      });
+  const daily = new Map<string, DailySales>();
+  records.forEach((record) => {
+    const dateOrdinal = ordinal(record.saleDate);
+    const key = `${dateOrdinal}|${record.priceYen}`;
+    const current = daily.get(key);
+    daily.set(key, {
+      dateOrdinal,
+      count: (current?.count ?? 0) + record.ticketCount,
+      price: record.priceYen,
     });
+  });
   return applyCap(
     records,
-    [...daily].map(([dateOrdinal, value]) => ({ dateOrdinal, ...value })),
+    [...daily.values()],
   );
 }
 
@@ -214,6 +211,15 @@ export function verifyProjection(
   const previous = records.filter((record) => record.season === seasons[1]);
   const latestTiers = buildTiers(latest, {});
   const previousTiers = buildTiers(previous, {});
+  if (
+    latestTiers.some(
+      (tier, index) => index > 0 && tier.start === latestTiers[index - 1].start,
+    ) ||
+    previousTiers.some(
+      (tier, index) => index > 0 && tier.start === previousTiers[index - 1].start,
+    )
+  )
+    return null;
   const actualCount = latest.reduce(
     (sum, record) => sum + record.ticketCount,
     0,

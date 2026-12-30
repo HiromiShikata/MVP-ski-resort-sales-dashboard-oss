@@ -4,10 +4,38 @@ import { jsonResponse } from "../http/json-response";
 import type { Env } from "../index";
 import { authorizationErrorResponse, authorizeRequest } from "../session/authorize";
 import { findVisibleFacilities } from "../session/find-visible-facilities";
+import { readScreenReleaseSettings } from "../../domain/screen-release/screen-release";
 
 /** Lists the facilities the session user may see: every facility for roles that see all, otherwise the assigned ones. */
 export async function handleGetFacilities(request: Request, env: Env): Promise<Response> {
-  const authorization = await authorizeRequest(request, env.DB, Date.now(), { area: "daily-sales-weather", operation: "read" }, env.SUPER_ADMIN_LOGIN_ID ?? "");
+  const releaseSettings = readScreenReleaseSettings(env);
+  const requirements = [
+    { area: "daily-sales-weather" as const, operation: "read" as const },
+    ...(releaseSettings["season-pass-sales-plan"]
+      ? [{ area: "season-pass-sales-plan" as const, operation: "read" as const }]
+      : []),
+    ...(releaseSettings["area-visitor-forecast"]
+      ? [{ area: "area-visitor-forecast" as const, operation: "read" as const }]
+      : []),
+  ];
+  let authorization = await authorizeRequest(
+    request,
+    env.DB,
+    Date.now(),
+    requirements[0],
+    env.SUPER_ADMIN_LOGIN_ID ?? "",
+  );
+  for (const requirement of requirements.slice(1)) {
+    if (authorization.kind === "unauthenticated") break;
+    if (authorization.kind === "permitted") break;
+    authorization = await authorizeRequest(
+      request,
+      env.DB,
+      Date.now(),
+      requirement,
+      env.SUPER_ADMIN_LOGIN_ID ?? "",
+    );
+  }
   if (authorization.kind !== "permitted") return authorizationErrorResponse(authorization);
   const visible = await findVisibleFacilities(env.DB, authorization.user);
   return jsonResponse({ facilities: visible.map(toFacilityResponse) }, 200);
