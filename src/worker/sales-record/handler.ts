@@ -1,6 +1,8 @@
 import { D1AiExplanationCacheRepository } from "../../adapter/d1/D1AiExplanationCacheRepository";
 import { D1FacilityRepository } from "../../adapter/d1/D1FacilityRepository";
 import { D1SalesRecordRepository } from "../../adapter/d1/D1SalesRecordRepository";
+import { D1UserFacilityAssignmentRepository } from "../../adapter/d1/D1UserFacilityAssignmentRepository";
+import { canViewAllFacilities } from "../../domain/auth/permission";
 import { parseSalesCsv } from "../../domain/sales-record/parse-sales-csv";
 import {
   registerSalesRecords,
@@ -66,6 +68,25 @@ export async function handleGetSalesRecords(request: Request, env: Env): Promise
     },
     200,
   );
+}
+
+export async function handleGetSalesRegistrationStatus(request: Request, env: Env): Promise<Response> {
+  const authorization = await authorizeRequest(request, env.DB, Date.now(), { area: "season-pass-sales-plan", operation: "read" }, env.SUPER_ADMIN_LOGIN_ID ?? "");
+  if (authorization.kind !== "permitted") return authorizationErrorResponse(authorization);
+  const facilityRepository = new D1FacilityRepository(env.DB);
+  const visibleFacilities = canViewAllFacilities(authorization.user.role)
+    ? (authorization.user.role.kind === "super_admin"
+      ? await facilityRepository.findAll()
+      : (await facilityRepository.findAll()).filter((facility) => facility.tenantId === authorization.user.tenantId))
+    : await visibleAssignedFacilities(env.DB, authorization.user.id, authorization.user.tenantId, facilityRepository);
+  const registered = await new D1SalesRecordRepository(env.DB).existsForFacilityIds(visibleFacilities.map((facility) => facility.id));
+  return jsonResponse({ registered }, 200);
+}
+
+async function visibleAssignedFacilities(database: D1Database, userId: string, tenantId: string | undefined, repository: D1FacilityRepository): Promise<{ id: string }[]> {
+  const assignedIds = new Set(await new D1UserFacilityAssignmentRepository(database).findAssignedFacilityIds(userId));
+  const facilities = await Promise.all([...assignedIds].map((facilityId) => repository.findById(facilityId)));
+  return facilities.filter((facility) => facility !== null && (facility.tenantId === tenantId)).map((facility) => ({ id: facility.id }));
 }
 
 function validateCsv(body: string): SalesRecordValidation {

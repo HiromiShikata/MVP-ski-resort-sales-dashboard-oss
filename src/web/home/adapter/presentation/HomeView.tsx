@@ -13,8 +13,9 @@ type HomeViewProps = {
   onLogout: () => void;
   logoutFailure: LogoutFailure | null;
   facilitiesError?: string | null;
+  salesRegistrationError?: string | null;
   screens: readonly ScreenEntry[];
-  activeScreenKey: ScreenKey;
+  activeScreenKey: ScreenKey | null;
   onSelectScreen: (key: ScreenKey) => void;
   facilities: readonly { id: string; name: string }[];
   selectedFacilityId: string;
@@ -102,6 +103,7 @@ export function HomeView({
   onLogout,
   logoutFailure,
   facilitiesError = null,
+  salesRegistrationError = null,
   screens,
   activeScreenKey,
   onSelectScreen,
@@ -202,6 +204,11 @@ export function HomeView({
         {facilitiesError !== null && (
           <p role="alert" className="px-6 pt-4 text-[#B94A3B]">
             {facilitiesError}
+          </p>
+        )}
+        {salesRegistrationError !== null && (
+          <p role="alert" className="px-6 pt-4 text-[#B94A3B]">
+            {salesRegistrationError}
           </p>
         )}
         <section className="flex flex-wrap gap-4 px-4 pt-6 sm:px-6">

@@ -44,6 +44,7 @@ export function isScreenReleased(
 }
 
 export function releaseGatedApiScreen(path: string): ReleasableScreenKey | null {
+  if (path === "/api/sales-registration-status") return "season-pass-sales-plan";
   if (path === "/api/market-ticket-price" || path.startsWith("/api/ticket-tier-sales")) {
     return "season-pass-sales-plan";
   }

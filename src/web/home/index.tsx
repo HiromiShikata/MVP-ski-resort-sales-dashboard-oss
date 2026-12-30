@@ -20,16 +20,25 @@ import { facilityTypeOptions, type WebFacility } from "../domain/facility";
 import { buildScreenUrl, parseScreenRoute, urlNamesScreen } from "./domain/route";
 import { canReadScreen, permissionAreaOf } from "./domain/screen-access";
 import { landingScreenKey } from "./domain/landing-screen";
+import type { ReleasableScreenKey } from "../../domain/screen-release/screen-release";
+
+type HomePageUser = Omit<AuthUserView, "releasedScreens"> & {
+  releasedScreens?: readonly ReleasableScreenKey[];
+};
 
 export function HomePage({
   user,
   onLoggedOut,
 }: {
-  user: AuthUserView;
+  user: HomePageUser;
   onLoggedOut: () => void;
 }) {
+  const viewUser: AuthUserView = {
+    ...user,
+    releasedScreens: user.releasedScreens === undefined ? undefined : [...user.releasedScreens],
+  };
   const { logout, failure } = useLogout(onLoggedOut);
-  const { facilities, loaded: facilitiesLoaded, error: facilitiesError, addFacility } = useFacilities();
+  const { facilities, error: facilitiesError, addFacility } = useFacilities();
   const initialRoute =
     typeof window === "undefined"
       ? {
@@ -98,9 +107,7 @@ export function HomePage({
     key: "season-pass-sales-plan",
   });
   const registration = useSalesRegistrationStatus(
-    facilities,
     urlScreen === null && seasonPassPlanVisible,
-    facilitiesLoaded,
   );
   const effectiveKey = urlScreen ?? landingScreenKey({
     seasonPassPlanVisible,
@@ -152,12 +159,13 @@ export function HomePage({
   );
   return (
     <HomeView
-      user={user}
+      user={viewUser}
       onLogout={logout}
       logoutFailure={failure}
       facilitiesError={facilitiesError}
+      salesRegistrationError={registration === "unknown" ? "売上の登録状況を読み込めませんでした" : null}
       screens={visibleScreens}
-      activeScreenKey={panelScreenKey}
+      activeScreenKey={effectiveKey}
       onSelectScreen={(screen) => {
         setUrlScreen(screen);
         navigate({ screen });

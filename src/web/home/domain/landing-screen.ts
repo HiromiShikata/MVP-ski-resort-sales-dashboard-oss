@@ -3,12 +3,10 @@ import type { ScreenKey } from "./screens";
 export type SalesRegistrationStatus = "loading" | "registered" | "none" | "unknown";
 
 export function salesRegistrationStatus(
-  facilityRecordCounts: readonly (number | null)[],
+  registered: boolean | null,
 ): SalesRegistrationStatus {
-  if (facilityRecordCounts.some((count) => count !== null && count > 0)) return "registered";
-  if (facilityRecordCounts.length === 0 || facilityRecordCounts.every((count) => count === 0)) return "none";
-  if (facilityRecordCounts.some((count) => count === null)) return "unknown";
-  return "none";
+  if (registered === null) return "unknown";
+  return registered ? "registered" : "none";
 }
 
 export function landingScreenKey(input: {

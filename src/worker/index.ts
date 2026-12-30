@@ -6,7 +6,7 @@ import { handleGetAdSiteAccess, handlePostAdSiteAccess } from "./ad-site-access/
 import { handleGetFacilities, handlePostFacility } from "./facility/handler";
 import { handleGetForecast } from "./forecast/handler";
 import { handlePostAiQuestion } from "./ai-question/handler";
-import { handleGetSalesRecords, handlePostSalesRecords } from "./sales-record/handler";
+import { handleGetSalesRecords, handleGetSalesRegistrationStatus, handlePostSalesRecords } from "./sales-record/handler";
 import { handleGetWeather } from "./weather/handler";
 import {
   isApiPathReleased,
@@ -66,6 +66,10 @@ export default {
     const releaseSettings = readScreenReleaseSettings(env);
     if (!isApiPathReleased(stripped.path, releaseSettings)) {
       return new Response("Not Found", { status: 404 });
+    }
+    if (stripped.path === "/api/sales-registration-status") {
+      if (request.method === "GET") return handleGetSalesRegistrationStatus(request, env);
+      return new Response("Method Not Allowed", { status: 405 });
     }
     if (stripped.path === "/api/ticket-tier-sales/csv" && request.method === "POST") return handlePostTicketTierSalesCsv(request, env);
     if (stripped.path === "/api/ticket-tier-sales") {

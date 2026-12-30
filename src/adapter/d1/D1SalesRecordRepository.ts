@@ -61,4 +61,13 @@ export class D1SalesRecordRepository implements SalesRecordRepository {
       createdAtIso: row.created_at,
     }));
   }
+
+  async existsForFacilityIds(facilityIds: string[]): Promise<boolean> {
+    if (facilityIds.length === 0) return false;
+    const row = await this.database
+      .prepare("SELECT EXISTS(SELECT 1 FROM sales_record WHERE facility_id IN (SELECT value FROM json_each(?))) AS found")
+      .bind(JSON.stringify(facilityIds))
+      .first<{ found: number }>();
+    return row?.found === 1;
+  }
 }

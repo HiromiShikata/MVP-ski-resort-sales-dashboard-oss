@@ -35,6 +35,7 @@ export interface SalesRecordRepository {
   /** Stores the records. Returns unregistered_facility without storing anything when a facility is not registered. */
   upsertAll(records: SalesRecord[]): Promise<UpsertSalesRecordsOutcome>;
   findByFacilityId(facilityId: string): Promise<SalesRecord[]>;
+  existsForFacilityIds(facilityIds: string[]): Promise<boolean>;
 }
 
 export function isValidSalesDate(value: string): boolean {
