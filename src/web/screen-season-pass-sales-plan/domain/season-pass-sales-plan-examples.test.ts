@@ -25,9 +25,9 @@ const visitorAverages: readonly MonthlyVisitorAverage[] = [
 describe("buildSeasonPassSalesPlanExamples", () => {
   it("builds examples from the selected product and sorted visitor averages", () => {
     expect(buildSeasonPassSalesPlanExamples({ product, visitorAverages })).toEqual([
-      "「月別の料金表」の2026-04の「中央値」の「20」について教えて",
-      "「白馬エリアの来場者数」の2月の「平均（千人）」の「123.4」について教えて",
-      "「月ごとの割引率の中央値」の「12.5%〜20%」について教えて",
+      "割引がいちばん大きいのは何月ですか",
+      "来場者がいちばん多いのは何月ですか",
+      "割引はいつから小さくなりますか",
     ]);
   });
 

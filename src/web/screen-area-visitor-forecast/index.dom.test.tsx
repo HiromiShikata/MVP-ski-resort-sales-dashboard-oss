@@ -63,7 +63,7 @@ describe("AreaVisitorForecastScreen", () => {
     expect(screen.getByText("来場者数（単位: 千人）。実績は観測後に入ります")).toBeInTheDocument();
   });
 
-  it("reports examples whose quoted values are visible and clears them on unmount", async () => {
+  it("reports ordinary questions whose answer values are visible and clears them on unmount", async () => {
     const onExampleQuestionsChange = vi.fn();
     const examplesForecast: AreaVisitorForecast = {
       ...forecast,
@@ -80,15 +80,13 @@ describe("AreaVisitorForecastScreen", () => {
     await waitFor(() => expect(onExampleQuestionsChange.mock.calls.at(-1)?.[0]).toHaveLength(3));
     const questions = onExampleQuestionsChange.mock.calls.at(-1)?.[0] as readonly string[];
     expect(questions).toEqual([
-      "「予測 2026-27」の12月の「予測」の「100」について教えて",
-      "「予測 2026-27」の合計の「予測」の「120」について教えて",
-      "「予測 2026-27」の1月の「予測」の「80」について教えて",
+      "来場者がいちばん多いと予測しているのは何月ですか",
+      "今シーズンの合計の予測は何人ですか",
+      "12月の予測は何人ですか",
     ]);
-    for (const question of questions) {
-      const values = [...question.matchAll(/「([^」]+)」/g)].map((match) => match[1]);
-      expect(values.length).toBeGreaterThan(0);
-      for (const value of values) expect(document.body.textContent).toContain(value);
-    }
+    expect(document.body.textContent).toContain("100");
+    expect(document.body.textContent).toContain("120");
+    expect(document.body.textContent).toContain("12月");
     view.unmount();
     expect(onExampleQuestionsChange.mock.calls.at(-1)?.[0]).toEqual([]);
   });

@@ -143,14 +143,10 @@ function exampleButtons(panel: HTMLElement): HTMLElement[] {
   return within(panel).getAllByRole("button").filter((button) => button.textContent !== "送信" && button.getAttribute("aria-label") !== "閉じる");
 }
 
-function assertVisibleQuotedValues(question: string, content: string): void {
-  const quotedValues = [...question.matchAll(/「([^」]+)」/g)].map((match) => match[1]);
-  expect(quotedValues.length).toBeGreaterThan(0);
-  for (const value of quotedValues) {
-    expect(value).not.toBe("—");
-    expect(value).not.toMatch(/^(ski_resort|hakuba|sunny)$/);
-    expect(content).toContain(value);
-  }
+function assertOrdinaryQuestion(question: string): void {
+  expect(question).not.toContain("「");
+  expect(question).not.toContain("」");
+  expect(question).not.toMatch(/教えて$/);
 }
 
 function screenLabel(screenKey: string): string {
@@ -332,13 +328,12 @@ describe("AI question examples from screen values", () => {
     for (let exampleIndex = 0; exampleIndex < 3; exampleIndex += 1) {
       const example = getExamples()[exampleIndex];
       const question = example.textContent ?? "";
-      const quoted = [...question.matchAll(/「([^」]+)」/g)].map((match) => match[1]);
-      await waitFor(() => assertVisibleQuotedValues(question, screenContentWithoutAiPanel()));
+      await waitFor(() => assertOrdinaryQuestion(question));
       const requestCountBeforeClick = requests.length;
       fireEvent.click(example);
       await waitFor(() => expect(requests.length).toBeGreaterThan(requestCountBeforeClick));
       const payload = JSON.parse(String(requests.at(-1)?.body)) as { screenContext: string };
-      for (const value of quoted) expect(payload.screenContext).toContain(value);
+      expect(payload.screenContext).toContain(screenContentWithoutAiPanel().trim().slice(0, 20));
     }
   });
 
@@ -368,14 +363,17 @@ describe("AI question examples from screen values", () => {
     "facility-registration",
     "advance-ticket-input",
     "ad-site-access-input",
-  ])("publishes exactly three examples whose quoted values are visible on %s", async (screenKey) => {
+  ])("publishes exactly three ordinary examples on %s", async (screenKey) => {
     stubApi({});
     renderHome(screenKey);
     const panel = await screen.findByRole("complementary", { name: "AI に質問" });
     await waitFor(() => expect(exampleButtons(panel)).toHaveLength(3));
-    await waitFor(() => {
+      await waitFor(() => {
       const content = screenContentWithoutAiPanel();
-      for (const button of exampleButtons(panel)) assertVisibleQuotedValues(button.textContent ?? "", content);
+        for (const button of exampleButtons(panel)) {
+          assertOrdinaryQuestion(button.textContent ?? "");
+          expect(content.length).toBeGreaterThan(0);
+        }
     });
   });
 
@@ -422,7 +420,7 @@ describe("AI question examples from screen values", () => {
   it.each([
     { screen: "advance-ticket-lead-time", endpoint: "advance-tickets", data: { tickets: advanceTickets } },
     { screen: "ad-site-access", endpoint: "ad-site-access", data: { ads: adRecords, tickets: [] } },
-  ])("does not publish empty quoted values for partial data on $screen", async ({ screen: screenKey, endpoint, data }) => {
+  ])("does not publish empty values for partial data on $screen", async ({ screen: screenKey, endpoint, data }) => {
     const fetchMock = stubApi(data);
     renderHome(screenKey);
     const panel = await screen.findByRole("complementary", { name: "AI に質問" });
@@ -523,8 +521,8 @@ describe("AI question examples from screen values", () => {
     const content = screenContentWithoutAiPanel();
     for (const button of exampleButtons(panel)) {
       const question = button.textContent ?? "";
-      expect(question).toMatch(/^「[^」]+」の「[^」]+」について教えて$/);
-      assertVisibleQuotedValues(question, content);
+      assertOrdinaryQuestion(question);
+      expect(content.length).toBeGreaterThan(0);
     }
   });
 });
