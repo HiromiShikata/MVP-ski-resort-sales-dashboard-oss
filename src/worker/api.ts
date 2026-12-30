@@ -28,8 +28,9 @@ export async function handleApiRequest(
   nowMs: number,
   database?: D1Database,
   superAdminLoginId = "",
-  screenReleases: ScreenReleaseSettings = screensNotReleased,
+  screenReleasesInput?: ScreenReleaseSettings,
 ): Promise<Response> {
+  const screenReleases = screenReleasesInput ?? screensNotReleased;
   if (
     database !== undefined &&
     (apiPath === "/api/tenants" ||
@@ -45,10 +46,10 @@ export async function handleApiRequest(
     );
   }
   if (apiPath === "/api/auth/login" && request.method === "POST") {
-    return handleLogin(request, store, nowMs, screenReleases);
+    return handleLogin(request, store, nowMs, screenReleases, screenReleasesInput !== undefined);
   }
   if (apiPath === "/api/auth/session" && request.method === "GET") {
-    return handleCurrentSession(request, store, nowMs, screenReleases);
+    return handleCurrentSession(request, store, nowMs, screenReleases, screenReleasesInput !== undefined);
   }
   if (apiPath === "/api/auth/logout" && request.method === "POST") {
     return handleLogout(request, store);
@@ -479,6 +480,7 @@ async function handleLogin(
   store: AuthSessionStore,
   nowMs: number,
   screenReleases: ScreenReleaseSettings,
+  includeRegistrationGuidanceRelease: boolean,
 ): Promise<Response> {
   const body: unknown = await request.json().catch(() => null);
   const loginId = readStringField(body, "loginId");
@@ -491,7 +493,7 @@ async function handleLogin(
     return jsonResponse({ error: "invalid_credentials" }, 401);
   }
   return jsonResponse(
-    { user: { ...outcome.user, releasedScreens: releasedScreenKeys(screenReleases) } },
+    { user: { ...outcome.user, releasedScreens: releasedScreenKeys(screenReleases), ...(includeRegistrationGuidanceRelease ? { registrationGuidanceReleased: screenReleases.registrationGuidanceReleased ?? false } : {}) } },
     200,
     {
     "Set-Cookie": sessionCookie(
@@ -507,6 +509,7 @@ async function handleCurrentSession(
   store: AuthSessionStore,
   nowMs: number,
   screenReleases: ScreenReleaseSettings,
+  includeRegistrationGuidanceRelease: boolean,
 ): Promise<Response> {
   const token = readCookie(request, SESSION_COOKIE_NAME);
   if (token === null) return jsonResponse({ error: "unauthenticated" }, 401);
@@ -516,7 +519,7 @@ async function handleCurrentSession(
   );
   if (user === null) return jsonResponse({ error: "unauthenticated" }, 401);
   return jsonResponse(
-    { user: { ...user, releasedScreens: releasedScreenKeys(screenReleases) } },
+    { user: { ...user, releasedScreens: releasedScreenKeys(screenReleases), ...(includeRegistrationGuidanceRelease ? { registrationGuidanceReleased: screenReleases.registrationGuidanceReleased ?? false } : {}) } },
     200,
   );
 }

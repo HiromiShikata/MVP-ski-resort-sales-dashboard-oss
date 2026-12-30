@@ -5,11 +5,14 @@ export const releasableScreenKeys = [
 
 export type ReleasableScreenKey = (typeof releasableScreenKeys)[number];
 
-export type ScreenReleaseSettings = Readonly<Record<ReleasableScreenKey, boolean>>;
+export type ScreenReleaseSettings = Readonly<Record<ReleasableScreenKey, boolean>> & {
+  registrationGuidanceReleased?: boolean;
+};
 
 export type ScreenReleaseVariables = {
   SEASON_PASS_SALES_PLAN_RELEASED?: string;
   AREA_VISITOR_FORECAST_RELEASED?: string;
+  REGISTRATION_GUIDANCE_RELEASED?: string;
 };
 
 export const screensNotReleased: ScreenReleaseSettings = {
@@ -23,6 +26,9 @@ export function readScreenReleaseSettings(
   return {
     "season-pass-sales-plan": variables.SEASON_PASS_SALES_PLAN_RELEASED === "true",
     "area-visitor-forecast": variables.AREA_VISITOR_FORECAST_RELEASED === "true",
+    ...(variables.REGISTRATION_GUIDANCE_RELEASED === undefined
+      ? {}
+      : { registrationGuidanceReleased: variables.REGISTRATION_GUIDANCE_RELEASED === "true" }),
   };
 }
 

@@ -9,6 +9,7 @@ if (stateDirectory === "" || wranglerConfig === "") {
 const flagOnPort = 18787;
 const flagOffPort = 18788;
 const screensReleasedPort = 18789;
+const registrationGuidanceReleasedPort = 18790;
 const desktopViewport = { width: 1280, height: 800 };
 const phoneViewport = { width: 390, height: 844 };
 
@@ -30,6 +31,11 @@ export default defineConfig({
     {
       command: localWorker(screensReleasedPort, "true", ["SEASON_PASS_SALES_PLAN_RELEASED", "AREA_VISITOR_FORECAST_RELEASED"]),
       port: screensReleasedPort,
+      reuseExistingServer: false,
+    },
+    {
+      command: localWorker(registrationGuidanceReleasedPort, "true", ["REGISTRATION_GUIDANCE_RELEASED"]),
+      port: registrationGuidanceReleasedPort,
       reuseExistingServer: false,
     },
   ],
@@ -58,6 +64,16 @@ export default defineConfig({
       name: "screens-released-phone",
       testMatch: /(season-pass-sales-plan|area-visitor-forecast)\.spec\.ts/,
       use: { baseURL: `http://127.0.0.1:${screensReleasedPort}`, viewport: phoneViewport },
+    },
+    {
+      name: "registration-guidance-on",
+      testMatch: /registration-guidance\.spec\.ts/,
+      use: { baseURL: `http://127.0.0.1:${registrationGuidanceReleasedPort}`, viewport: desktopViewport },
+    },
+    {
+      name: "registration-guidance-off",
+      testMatch: /registration-guidance\.spec\.ts/,
+      use: { baseURL: `http://127.0.0.1:${flagOffPort}`, viewport: desktopViewport },
     },
   ],
 });

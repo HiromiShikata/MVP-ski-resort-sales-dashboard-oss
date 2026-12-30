@@ -162,6 +162,7 @@ export function HomePage({
       }}
       role={role}
       onExampleQuestionsChange={setExampleQuestions}
+      registrationGuidanceReleased={user.registrationGuidanceReleased === true}
       {...({ releasedScreens: user.releasedScreens })}
     />
   ) : (
