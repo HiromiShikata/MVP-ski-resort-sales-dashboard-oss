@@ -9,20 +9,26 @@ import { useSeasonPassSalesPlan } from "./adapter/repository/useSeasonPassSalesP
 import { useAreaVisitorForecast } from "../screen-area-visitor-forecast/adapter/repository/useAreaVisitorForecast";
 import { averageVisitorsByMonth } from "../../domain/area-visitor-forecast/monthly-visitor-average";
 import { SeasonPassSalesPlanView } from "./adapter/presentation/SeasonPassSalesPlanView";
+import { buildSeasonPassSalesPlanExamples } from "./domain/season-pass-sales-plan-examples";
 
 type SeasonPassSalesPlanScreenProps = {
   facilityId: string;
   periodDays: number;
+  onExampleQuestionsChange?: (questions: readonly string[]) => void;
 };
 
 export default function SeasonPassSalesPlanScreen({
   facilityId,
   periodDays,
+  onExampleQuestionsChange,
 }: SeasonPassSalesPlanScreenProps) {
   void periodDays;
   const data = useSeasonPassSalesPlan(facilityId);
   const area = useAreaVisitorForecast(facilityId);
-  const visitorAverages = area === null ? [] : averageVisitorsByMonth(area.history);
+  const visitorAverages = useMemo(
+    () => (area === null ? [] : averageVisitorsByMonth(area.history)),
+    [area],
+  );
   const visitorPeriod =
     area === null || area.history.length === 0
       ? null
@@ -33,6 +39,14 @@ export default function SeasonPassSalesPlanScreen({
   const [starts, setStarts] = useState<Record<string, string>>({});
   const records = data.records.filter(
     (record) => record.ticketType === ticketType,
+  );
+  const examples = useMemo(
+    () =>
+      buildSeasonPassSalesPlanExamples({
+        product: data.market?.products[ticketType] ?? null,
+        visitorAverages,
+      }),
+    [data.market, ticketType, visitorAverages],
   );
   const tiers = useMemo(
     () =>
@@ -70,6 +84,11 @@ export default function SeasonPassSalesPlanScreen({
   useEffect(() => {
     setStarts({});
   }, [ticketType]);
+
+  useEffect(() => {
+    onExampleQuestionsChange?.(examples);
+    return () => onExampleQuestionsChange?.([]);
+  }, [examples, onExampleQuestionsChange]);
 
   return (
     <SeasonPassSalesPlanView

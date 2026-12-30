@@ -1,3 +1,4 @@
+import { useEffect, useMemo } from "react";
 import type { AreaVisitorForecast } from "../../domain/area-visitor-forecast/area-visitor-forecast";
 import { AccuracySection } from "./adapter/presentation/AccuracySection";
 import { ForecastSection } from "./adapter/presentation/ForecastSection";
@@ -5,11 +6,13 @@ import { RevenueCheckSection } from "./adapter/presentation/RevenueCheckSection"
 import { SavedForecastsSection } from "./adapter/presentation/SavedForecastsSection";
 import { SourcesSection } from "./adapter/presentation/SourcesSection";
 import { useAreaVisitorForecast } from "./adapter/repository/useAreaVisitorForecast";
+import { buildAreaVisitorForecastExamples } from "./domain/area-visitor-forecast-examples";
 
 type AreaVisitorForecastScreenProps = {
   facilityId: string;
   periodDays: number;
   data?: AreaVisitorForecast | null;
+  onExampleQuestionsChange?: (questions: readonly string[]) => void;
 };
 
 const areaLabels: Record<string, string> = {
@@ -20,12 +23,21 @@ const areaLabels: Record<string, string> = {
 export default function AreaVisitorForecastScreen({
   facilityId,
   data: storyData,
+  onExampleQuestionsChange,
 }: AreaVisitorForecastScreenProps) {
   const loadedData = useAreaVisitorForecast(
     facilityId,
     storyData === undefined,
   );
   const data = storyData === undefined ? loadedData : storyData;
+  const examples = useMemo(
+    () => (data === null || data === undefined ? [] : buildAreaVisitorForecastExamples(data.forecast)),
+    [data],
+  );
+  useEffect(() => {
+    onExampleQuestionsChange?.(examples);
+    return () => onExampleQuestionsChange?.([]);
+  }, [examples, onExampleQuestionsChange]);
   if (data === null || data === undefined) {
     return (
       <div className="mx-auto max-w-7xl bg-[#F6F7F9] p-4 text-[#1B2A41]" />
