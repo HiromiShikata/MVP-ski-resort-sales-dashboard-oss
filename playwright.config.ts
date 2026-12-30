@@ -91,7 +91,7 @@ export default defineConfig({
     {
       name: "registration-guidance-off",
       testMatch: /registration-guidance\.spec\.ts/,
-      use: { baseURL: `http://127.0.0.1:${flagOffPort}`, viewport: desktopViewport },
+      use: { baseURL: `http://127.0.0.1:${flagOnPort}`, viewport: desktopViewport },
     },
   ],
 });

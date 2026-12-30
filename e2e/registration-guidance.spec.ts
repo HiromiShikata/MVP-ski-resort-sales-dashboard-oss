@@ -30,14 +30,17 @@ async function openScreen(page: Page, label: string): Promise<void> {
 
 test("the four analysis screens follow the registration guidance release switch", async ({ page }, testInfo) => {
   const guidanceReleased = testInfo.project.name.endsWith("-on");
-  const serverBaseURL = guidanceReleased ? "http://127.0.0.1:18790" : "http://127.0.0.1:18789";
+  const serverBaseURL = testInfo.project.use.baseURL ?? "";
+  expect(serverBaseURL).not.toBe("");
   await signIn(page, serverBaseURL);
   for (const [label, message] of Object.entries(guidanceByScreen)) {
     await openScreen(page, label);
     const main = page.getByRole("main");
     if (guidanceReleased) {
-      const guidanceCount = await main.getByText(message, { exact: true }).count();
-      await expect(main.getByRole("button", { name: "施設の登録", exact: true })).toHaveCount(guidanceCount);
+      await expect(main.getByText(message, { exact: true })).toHaveCount(1);
+      await expect(main.getByText(message, { exact: true })).toBeVisible();
+      await expect(main.getByRole("button", { name: "施設の登録", exact: true })).toHaveCount(1);
+      await expect(main.getByRole("button", { name: "施設の登録", exact: true })).toBeVisible();
     } else {
       await expect(main.getByText(message, { exact: true })).toHaveCount(0);
       await expect(main.getByRole("button", { name: "施設の登録", exact: true })).toHaveCount(0);
