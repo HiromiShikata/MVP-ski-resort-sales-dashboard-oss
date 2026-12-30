@@ -181,14 +181,14 @@ function FacilityComparisonSalesCategoryChart({ comparison }: { comparison: Faci
   );
 }
 
-export function FacilityComparisonView({ comparison, registrationAction = null }: { comparison: FacilityComparison; registrationAction?: { label: string; onClick: () => void } | null }) {
+export function FacilityComparisonView({ comparison, registrationAction = null, showGuidance = false, guidanceMessage = "" }: { comparison: FacilityComparison; registrationAction?: { label: string; onClick: () => void } | null; showGuidance?: boolean; guidanceMessage?: string }) {
   const { summary } = comparison;
   return (
     <section className="flex flex-col gap-5 text-[#1B2A41]" aria-label="施設の比較">
       <h1 className="font-serif text-xl font-semibold">施設の比較</h1>
-      {comparison.rows.length === 0 ? (
+      {showGuidance ? (
         <RegistrationGuidance
-          message="施設を登録すると、施設別の売上や前年比を比較できます。"
+          message={guidanceMessage}
           action={registrationAction}
         />
       ) : null}
@@ -216,7 +216,6 @@ export function FacilityComparisonView({ comparison, registrationAction = null }
           <FacilityComparisonYoyChart comparison={comparison} />
         </Card>
       </div>
-      {comparison.rows.length === 0 && <p className="rounded-[10px] border border-[#BDBFC3] bg-white p-5 text-sm text-[#565960]">施設が登録されていません</p>}
       <Card className={panelClassName()}>
         <h2 className="mb-3 font-serif font-bold">売上の内訳（万円）</h2>
         <FacilityComparisonSalesCategoryChart comparison={comparison} />

@@ -19,19 +19,20 @@ type AdvanceTicketLeadTimeViewProps = {
   registrationAction?: { label: string; onClick: () => void } | null;
   isLoading?: boolean;
   hasLoadError?: boolean;
+  showGuidance?: boolean;
+  guidanceMessage?: string;
 };
 
-export function AdvanceTicketLeadTimeView({ data, registrationAction = null, isLoading = false, hasLoadError = false }: AdvanceTicketLeadTimeViewProps) {
+export function AdvanceTicketLeadTimeView({ data, registrationAction = null, isLoading = false, hasLoadError = false, showGuidance = false, guidanceMessage = "" }: AdvanceTicketLeadTimeViewProps) {
   const largestShare = Math.max(...data.buckets.map((bucket) => bucket.sharePercent ?? 0));
   const yearOverYearText = data.yearOverYearPercent === null ? "—" : formatYearOverYearPercent(data.yearOverYearPercent);
-  const isEmpty = data.buckets.every((bucket) => bucket.sharePercent === null);
 
   return (
     <div className="grid gap-4 text-[#1B2A41]">
       <h1 className="font-serif text-xl font-semibold">前売り券のリードタイム</h1>
-      {isEmpty && !isLoading && !hasLoadError ? (
+      {showGuidance && !isLoading && !hasLoadError ? (
         <RegistrationGuidance
-          message="前売り券を入力すると、購入タイミングと累計の推移を表示できます。"
+          message={guidanceMessage}
           action={registrationAction}
         />
       ) : null}

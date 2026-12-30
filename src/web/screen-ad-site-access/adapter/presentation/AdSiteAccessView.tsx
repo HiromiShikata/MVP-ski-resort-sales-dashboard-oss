@@ -85,6 +85,8 @@ type AdSiteAccessViewProps = {
   isLoading?: boolean;
   hasLoadError?: boolean;
   hasRegisteredData?: boolean;
+  showGuidance?: boolean;
+  guidanceMessage?: string;
 };
 
 export function AdSiteAccessView({
@@ -100,7 +102,8 @@ export function AdSiteAccessView({
   registrationAction = null,
   isLoading = false,
   hasLoadError = false,
-  hasRegisteredData = chartData.length > 0,
+  showGuidance = false,
+  guidanceMessage = "",
 }: AdSiteAccessViewProps) {
   return (
     <div className="flex min-w-0 flex-col gap-5 text-[#1B2A41]">
@@ -133,9 +136,9 @@ export function AdSiteAccessView({
           })}
         </div>
       </div>
-      {!hasRegisteredData && !isLoading && !hasLoadError ? (
+      {showGuidance && !isLoading && !hasLoadError ? (
         <RegistrationGuidance
-          message="広告・サイトアクセスを入力すると、広告費・サイト訪問・前売り購入を表示できます。"
+          message={guidanceMessage}
           action={registrationAction}
         />
       ) : null}

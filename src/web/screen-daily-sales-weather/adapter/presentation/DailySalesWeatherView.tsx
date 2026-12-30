@@ -104,6 +104,8 @@ type DailySalesWeatherViewProps = {
   registrationAction?: { label: string; onClick: () => void } | null;
   isLoading?: boolean;
   hasLoadError?: boolean;
+  showGuidance?: boolean;
+  guidanceMessage?: string;
 };
 
 export function DailySalesWeatherView({
@@ -118,6 +120,8 @@ export function DailySalesWeatherView({
   registrationAction = null,
   isLoading = false,
   hasLoadError = false,
+  showGuidance = false,
+  guidanceMessage = "",
 }: DailySalesWeatherViewProps) {
   const rowsByKey = new Map(chartRows.map((row) => [row.key, row]));
   const bestChartKey =
@@ -178,9 +182,9 @@ export function DailySalesWeatherView({
         </div>
       </CardHeader>
       <CardContent>
-        {summary.totalTenThousandYen === null && !isLoading && !hasLoadError ? (
+        {showGuidance && !isLoading && !hasLoadError ? (
           <RegistrationGuidance
-            message="売上を登録すると、日別・週別の売上と天気を表示できます。"
+            message={guidanceMessage}
             action={registrationAction}
           />
         ) : null}

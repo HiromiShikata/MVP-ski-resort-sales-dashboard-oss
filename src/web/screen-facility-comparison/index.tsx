@@ -1,8 +1,27 @@
 import { FacilityComparisonView } from "./adapter/presentation/FacilityComparisonView";
 import { useFacilityComparison } from "./adapter/repository/useFacilityComparison";
+import { facilityComparisonAggregate } from "./adapter/repository/facility-comparison-aggregation";
 import type { WebFacility } from "../domain/facility";
+import { canReadScreen } from "../home/domain/screen-access";
+import type { Role } from "../../domain/auth/permission";
+import { useEffect, useMemo } from "react";
+import { buildAiQuestionExamples } from "../ai-question/domain/ai-question-examples";
 
-export default function FacilityComparisonScreen({ facilityId, periodDays, facilities = [], registrationAction = null }: { facilityId: string; periodDays: number; facilities?: WebFacility[]; registrationAction?: { label: string; onClick: () => void } | null }) {
+export default function FacilityComparisonScreen({ facilityId, periodDays, facilities = [], facilitiesLoaded = false, onOpen, onExampleQuestionsChange, role }: { facilityId: string; periodDays: number; facilities?: WebFacility[]; facilitiesLoaded?: boolean; onOpen?: (screen: import("../home/domain/screens").ScreenKey) => void; onExampleQuestionsChange?: (questions: readonly string[]) => void; role?: Role }) {
   const comparison = useFacilityComparison(facilityId, periodDays, facilities);
-  return comparison === null ? null : <FacilityComparisonView comparison={comparison} registrationAction={registrationAction} />;
+  const examples = useMemo(() => comparison?.summary.salesManYen === null ? [] : comparison ? buildAiQuestionExamples("facility-comparison", [
+    { label: `直近${periodDays}日 売上 合計`, value: `${comparison.summary.salesManYen} 万円` },
+    { label: "来場者数 合計", value: `${comparison.summary.visitorCount} 人` },
+    { label: "前年比 平均", value: "—" },
+  ]) : [], [comparison, periodDays]);
+  useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
+  const emptyFacilities = facilitiesLoaded && facilities.length === 0;
+  const displayedComparison = comparison ?? (emptyFacilities ? facilityComparisonAggregate("", periodDays, [], []) : null);
+  if (displayedComparison === null) return null;
+  const noSales = displayedComparison.summary.salesManYen === null;
+  const actionTarget = emptyFacilities ? "facility-registration" : "sales-registration";
+  const action = canReadScreen({ role, releasedScreens: undefined, key: actionTarget })
+    ? { label: emptyFacilities ? "施設の登録" : "売上の登録", onClick: () => onOpen?.(emptyFacilities ? "facility-registration" : "sales-registration") }
+    : null;
+  return <FacilityComparisonView comparison={displayedComparison} showGuidance={facilitiesLoaded && (emptyFacilities || noSales)} guidanceMessage={emptyFacilities ? "施設と売上を登録すると、施設ごとの売上と来場者数を表示できます。" : "売上を登録すると、施設ごとの売上と来場者数を表示できます。"} registrationAction={action} />;
 }

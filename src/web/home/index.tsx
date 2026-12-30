@@ -51,6 +51,7 @@ export function HomePage({
   );
   const [tenantId, setTenantId] = useState(initialRoute.tenantId);
   const [aiQuestionOpen, setAiQuestionOpen] = useState(true);
+  const [exampleQuestions, setExampleQuestions] = useState<readonly string[]>([]);
   const screenContentRef = useRef<HTMLDivElement>(null);
   const navigate = (route: {
     screen?: ScreenKey;
@@ -135,12 +136,14 @@ export function HomePage({
       facilityId={selectedFacilityId}
       periodDays={periodDays}
       facilities={facilities}
+        facilitiesLoaded={facilitiesLoaded}
       onRegistered={onRegistered}
       onOpen={(screen) => {
         setUrlScreen(screen);
         navigate({ screen });
       }}
       role={role}
+        onExampleQuestionsChange={setExampleQuestions}
     />
   ) : (
     <p className="rounded-lg border bg-white p-6 text-sm">
@@ -182,6 +185,7 @@ export function HomePage({
         state={aiQuestion.state}
         onOpen={() => setAiQuestionOpen(true)}
         onClose={() => setAiQuestionOpen(false)}
+        examples={exampleQuestions}
         onSubmit={(question, areas) =>
           void aiQuestion.submit({
             areas: [...areas],

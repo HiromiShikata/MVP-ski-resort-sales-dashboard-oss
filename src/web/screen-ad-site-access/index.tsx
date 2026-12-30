@@ -14,15 +14,19 @@ import {
   type RegisteredAdSiteAccess,
   type RegisteredAdvanceTicket,
 } from "./domain/ad-site-access-data";
+import type { WebFacility } from "../domain/facility";
+import type { Role } from "../../domain/auth/permission";
+import { canReadScreen } from "../home/domain/screen-access";
+import { buildAiQuestionExamples } from "../ai-question/domain/ai-question-examples";
 
 export default function AdSiteAccessScreen({
   facilityId,
   periodDays,
-  registrationAction = null,
+  facilities = [], facilitiesLoaded = false, onOpen, onExampleQuestionsChange, role,
 }: {
   facilityId: string;
   periodDays: number;
-  registrationAction?: { label: string; onClick: () => void } | null;
+  facilities?: WebFacility[]; facilitiesLoaded?: boolean; onOpen?: (screen: import("../home/domain/screens").ScreenKey) => void; onExampleQuestionsChange?: (questions: readonly string[]) => void; role?: Role;
 }) {
   const [channelFilter, setChannelFilter] = useState<ChannelFilter>("all");
   const { records: salesRecords } = useSalesRecordList(facilityId);
@@ -35,21 +39,23 @@ export default function AdSiteAccessScreen({
     if (!facilityId) {
       setAdRecords([]);
       setAdvanceTickets([]);
-      setLoadStatus("loaded");
+      setLoadStatus("loading");
       return;
     }
     setLoadStatus("loading");
+    const controller = new AbortController();
     const load = async () => {
       const [adResponse, ticketResponse] = await Promise.all([
         fetch(
           `${APP_BASE_PATH}/api/ad-site-access?facilityId=${encodeURIComponent(facilityId)}`,
-          { credentials: "same-origin" },
+          { credentials: "same-origin", signal: controller.signal },
         ),
         fetch(
           `${APP_BASE_PATH}/api/advance-tickets?facilityId=${encodeURIComponent(facilityId)}`,
-          { credentials: "same-origin" },
+          { credentials: "same-origin", signal: controller.signal },
         ),
       ]);
+      if (!adResponse.ok || !ticketResponse.ok) throw new Error("load failed");
       const adBody = (await adResponse.json()) as {
         records?: RegisteredAdSiteAccess[];
       };
@@ -63,8 +69,9 @@ export default function AdSiteAccessScreen({
     void load().catch(() => {
       setAdRecords([]);
       setAdvanceTickets([]);
-      setLoadStatus("failed");
+      if (!controller.signal.aborted) setLoadStatus("failed");
     });
+    return () => controller.abort();
   }, [facilityId]);
   const weeks = useMemo(
     () =>
@@ -114,6 +121,14 @@ export default function AdSiteAccessScreen({
   );
   const selectedName =
     adChannels.find((option) => option.id === channelFilter)?.name ?? "";
+  const sessionsLabel = channelFilter === "all" ? "サイト訪問（全体）" : `サイト訪問（${selectedName}経由）`;
+  const salesLabel = channelFilter === "all" ? "前売り購入（全体）" : `前売り購入（${selectedName}経由）`;
+  const examples = useMemo(() => adRecords.length === 0 && advanceTickets.length === 0 ? [] : buildAiQuestionExamples("ad-site-access", [
+    { label: "広告費（万円・週別）", value: totalSpend === null ? "—" : `${Math.round(totalSpend / 1000) / 10}万円` },
+    { label: sessionsLabel, value: chartData[chartData.length - 1]?.sessions === null || chartData.length === 0 ? "—" : String(chartData[chartData.length - 1]?.sessions) },
+    { label: "前売り購入（全体）", value: chartData[chartData.length - 1]?.advanceTicketSales === null || chartData.length === 0 ? "—" : String(chartData[chartData.length - 1]?.advanceTicketSales) },
+  ]), [adRecords, advanceTickets, totalSpend, sessionsLabel, chartData]);
+  useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
   return (
     <AdSiteAccessView
       channelFilter={channelFilter}
@@ -121,22 +136,16 @@ export default function AdSiteAccessScreen({
       lowestCostPerPurchase={lowestCostPerPurchase}
       onChannelFilterChange={setChannelFilter}
       rows={rows}
-      salesLabel={
-        channelFilter === "all"
-          ? "前売り購入（全体）"
-          : `前売り購入（${selectedName}経由）`
-      }
-      sessionsLabel={
-        channelFilter === "all"
-          ? "サイト訪問（全体）"
-          : `サイト訪問（${selectedName}経由）`
-      }
+      salesLabel={salesLabel}
+      sessionsLabel={sessionsLabel}
       totalSpend={totalSpend}
       visibleChannels={visibleChannels}
-      registrationAction={registrationAction}
+      showGuidance={facilitiesLoaded && loadStatus === "loaded" && (facilities.length === 0 || (adRecords.length === 0 && advanceTickets.length === 0))}
+      guidanceMessage={facilities.length === 0 ? "施設と広告・サイトアクセスを登録すると、広告費・サイト訪問・前売り購入の推移を表示できます。" : "広告・サイトアクセスを入力すると、広告費・サイト訪問・前売り購入の推移を表示できます。"}
+      registrationAction={canReadScreen({ role, releasedScreens: undefined, key: facilities.length === 0 ? "facility-registration" : "ad-site-access-input" }) ? { label: facilities.length === 0 ? "施設の登録" : "広告・サイトアクセスの入力", onClick: () => onOpen?.(facilities.length === 0 ? "facility-registration" : "ad-site-access-input") } : null}
       isLoading={loadStatus === "loading"}
       hasLoadError={loadStatus === "failed"}
-      hasRegisteredData={adRecords.length > 0 || advanceTickets.length > 0 || salesRecords.length > 0}
+      hasRegisteredData={adRecords.length > 0 || advanceTickets.length > 0}
     />
   );
 }

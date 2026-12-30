@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   aggregateWeeklyRows,
   buildDailyRows,
@@ -10,6 +10,9 @@ import { useDailySalesWeather } from "./adapter/repository/useDailySalesWeather"
 import { japaneseBusinessDate } from "../../shared/business-date";
 import { useSalesRecordList } from "../screen-sales-registration/adapter/repository/useSalesRecordList";
 import type { WebFacility } from "../domain/facility";
+import { canReadScreen } from "../home/domain/screen-access";
+import type { Role } from "../../domain/auth/permission";
+import { buildAiQuestionExamples } from "../ai-question/domain/ai-question-examples";
 
 type Granularity = "daily" | "weekly";
 
@@ -17,12 +20,12 @@ export default function DailySalesWeatherScreen({
   facilityId,
   periodDays,
   facilities,
-  registrationAction = null,
+  facilitiesLoaded = false, onOpen, onExampleQuestionsChange, role,
 }: {
   facilityId: string;
   periodDays: number;
   facilities?: readonly WebFacility[];
-  registrationAction?: { label: string; onClick: () => void } | null;
+  facilitiesLoaded?: boolean; onOpen?: (screen: import("../home/domain/screens").ScreenKey) => void; onExampleQuestionsChange?: (questions: readonly string[]) => void; role?: Role;
 }) {
   const [granularity, setGranularity] = useState<Granularity>("daily");
   const weatherState = useDailySalesWeather(facilityId, periodDays);
@@ -56,6 +59,14 @@ export default function DailySalesWeatherScreen({
   );
   const summary = useMemo(() => summarizeSales(dailyRows), [dailyRows]);
   const facilityName = facilities?.find((facility) => facility.id === facilityId)?.name ?? "";
+  const examples = useMemo(() => summary.totalTenThousandYen === null ? [] : buildAiQuestionExamples("daily-sales-weather", [
+    { label: "期間の売上合計", value: `${summary.totalTenThousandYen} 万円` },
+    { label: "1日あたりの平均", value: `${summary.dailyAverageTenThousandYen} 万円` },
+    { label: "天気", value: weatherDays?.[0]?.weather ?? "—" },
+  ]), [summary, weatherDays]);
+  useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
+  const emptyFacilities = facilitiesLoaded && (facilities?.length ?? 0) === 0;
+  const action = canReadScreen({ role, releasedScreens: undefined, key: "facility-registration" }) ? { label: "施設の登録", onClick: () => onOpen?.("facility-registration") } : null;
 
   return (
     <DailySalesWeatherView
@@ -79,9 +90,11 @@ export default function DailySalesWeatherScreen({
       dailyRows={dailyRows}
       chartRows={chartRows}
       summary={summary}
-      registrationAction={registrationAction}
-      isLoading={salesLoading || currentWeather === null}
-      hasLoadError={salesLoadError !== null || currentWeather?.status === "failed"}
+      showGuidance={facilitiesLoaded && (emptyFacilities || records.length === 0) && salesLoadError === null && !salesLoading}
+      guidanceMessage={emptyFacilities ? "施設と売上を登録すると、日別・週別の売上と天気の関係を表示できます。" : "売上を登録すると、日別・週別の売上と天気の関係を表示できます。"}
+      registrationAction={emptyFacilities ? action : (canReadScreen({ role, releasedScreens: undefined, key: "sales-registration" }) ? { label: "売上の登録", onClick: () => onOpen?.("sales-registration") } : null)}
+      isLoading={salesLoading}
+      hasLoadError={salesLoadError !== null}
     />
   );
 }

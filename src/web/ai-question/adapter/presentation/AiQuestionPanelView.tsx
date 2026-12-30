@@ -1,6 +1,6 @@
 import { Sparkles, X } from "lucide-react";
 import type { Area } from "../../../../domain/auth/permission";
-import { aiQuestionExamples, type AiQuestionPanelState } from "../../domain/ai-question-panel-state";
+import type { AiQuestionPanelState } from "../../domain/ai-question-panel-state";
 
 /**
  * The panel is a block in the page flow, never an overlay: on a PC width it is the right column
@@ -28,7 +28,7 @@ export function AiQuestionPanelView({
   areas?: readonly Area[];
   examples?: readonly string[];
 }) {
-  const visibleExamples = examples ?? aiQuestionExamples;
+  const visibleExamples = examples ?? [];
   if (!open) {
     return (
       <button
