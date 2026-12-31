@@ -1,5 +1,5 @@
 import { screenEntries } from "../../domain/screens";
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { facilityTypeOptions } from "../../../domain/facility";
 import { HomeView } from "./HomeView";
 

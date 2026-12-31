@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AdSiteAccessInputView } from "./AdSiteAccessInputView";
 
 const meta = { title: "AdSiteAccessInput/AdSiteAccessInputView", component: AdSiteAccessInputView } satisfies Meta<typeof AdSiteAccessInputView>;

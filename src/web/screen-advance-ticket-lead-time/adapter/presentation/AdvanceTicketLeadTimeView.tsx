@@ -92,7 +92,7 @@ export function AdvanceTicketLeadTimeView({ data, guidance = null }: AdvanceTick
                     width={56}
                   />
                   <Tooltip
-                    formatter={(value: number) => formatTickets(value)}
+                    formatter={(value) => formatTickets(Number(value ?? 0))}
                     contentStyle={{ borderColor: colors.line, color: colors.text }}
                   />
                   <Legend wrapperStyle={{ fontSize: 12, color: colors.text }} />

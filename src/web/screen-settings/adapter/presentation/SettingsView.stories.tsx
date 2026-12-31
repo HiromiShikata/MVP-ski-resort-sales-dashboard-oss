@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SettingsView } from "./SettingsView";
 
 const meta = { title: "Settings/SettingsView", component: SettingsView } satisfies Meta<typeof SettingsView>;

@@ -43,6 +43,7 @@ function runPrepareProductionDeploy(mode: string, directory: string, values: Rec
 function runWranglerDryRun(configurationPath: string, outputDirectory: string) {
   const result = spawnSync(process.execPath, ["node_modules/wrangler/bin/wrangler.js", "deploy", "--dry-run", "--config", configurationPath, "--outdir", outputDirectory], {
     cwd: process.cwd(),
+    env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
     encoding: "utf8",
   });
   return { ...result, output: `${result.stdout ?? ""}${result.stderr ?? ""}` };
@@ -189,10 +190,10 @@ describe("prepare-production-deploy", () => {
 
     const dryRun = runWranglerDryRun(fixture.paths.wrangler, join(fixture.directory, "out"));
     expect(dryRun.status).toBe(0);
-    expect(dryRun.output).toContain('SEASON_PASS_SALES_PLAN_RELEASED: "true"');
-    expect(dryRun.output).toContain('AREA_VISITOR_FORECAST_RELEASED: "true"');
-    expect(dryRun.output).toContain('REGISTRATION_GUIDANCE_RELEASED: "true"');
-  });
+    expect(dryRun.output).toContain('env.SEASON_PASS_SALES_PLAN_RELEASED ("true")');
+    expect(dryRun.output).toContain('env.AREA_VISITOR_FORECAST_RELEASED ("true")');
+    expect(dryRun.output).toContain('env.REGISTRATION_GUIDANCE_RELEASED ("true")');
+  }, 30000);
 
   it("rejects an unknown mode without changing files", () => {
     const fixture = createFixture();

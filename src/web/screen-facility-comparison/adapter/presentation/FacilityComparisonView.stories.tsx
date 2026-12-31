@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { facilityComparisonAggregate } from "../repository/facility-comparison-aggregation";
 import { FacilityComparisonView } from "./FacilityComparisonView";
 

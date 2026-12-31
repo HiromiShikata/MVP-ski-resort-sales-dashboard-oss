@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createCsvSampleUrl } from "../../../shared/csv-sample-url";
 import { CsvImportGuide } from "./CsvImportGuide";
 

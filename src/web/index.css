@@ -1,8 +1,19 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
 
 @layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: rgb(229 231 235);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(156 163 175);
+    opacity: 1;
+  }
+
   :root {
     --background: 220 20.0% 97.1%;
     --foreground: 216 41.3% 18.0%;

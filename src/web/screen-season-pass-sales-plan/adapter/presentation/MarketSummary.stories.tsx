@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { MarketTicketPrice } from "../../../../domain/market-ticket-price/market-ticket-price";
 import publicMarket from "../../../../worker/public-data/market-ticket-price.json";
 import publicArea from "../../../../worker/public-data/area-visitor-forecast.json";

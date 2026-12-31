@@ -154,16 +154,16 @@ function FacilityComparisonSalesCategoryChart({ comparison }: { comparison: Faci
           width={128}
           tickLine={false}
           axisLine={false}
-          tick={({ x, y, payload }: { x: number; y: number; payload: { value: string } }) => {
+          tick={({ x, y, payload }: { x: string | number; y: string | number; payload: { value: string } }) => {
             const isSelected = chartRows.some((row) => row.facilityName === payload.value && row.isSelected);
             return (
-              <text x={x} y={y} dy={4} textAnchor="end" fill={textColor} fontSize={13} fontWeight={isSelected ? 700 : 400}>
+              <text x={Number(x)} y={Number(y)} dy={4} textAnchor="end" fill={textColor} fontSize={13} fontWeight={isSelected ? 700 : 400}>
                 {payload.value}
               </text>
             );
           }}
         />
-        <Tooltip formatter={(value: number) => `${integerFormatter.format(value)} 万円`} cursor={{ fill: surfaceColor }} />
+        <Tooltip formatter={(value) => `${integerFormatter.format(Number(value ?? 0))} 万円`} cursor={{ fill: surfaceColor }} />
         <Legend iconType="square" wrapperStyle={{ fontSize: 12, color: mutedColor }} />
         {salesCategories.map((category) => (
           <Bar

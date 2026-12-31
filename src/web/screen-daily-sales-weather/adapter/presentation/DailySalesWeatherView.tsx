@@ -66,15 +66,15 @@ function WeatherTick({
   payload,
   rowsByKey,
 }: {
-  x?: number;
-  y?: number;
+  x?: string | number;
+  y?: string | number;
   payload?: { value?: string };
   rowsByKey: ReadonlyMap<string, SalesWeatherRow>;
 }) {
   const row = payload?.value ? rowsByKey.get(payload.value) : undefined;
   if (!row || x === undefined || y === undefined) return null;
   return (
-    <g transform={`translate(${x},${y})`}>
+    <g transform={`translate(${Number(x)},${Number(y)})`}>
       <WeatherIcon weather={row.weather} size={18} x={-9} y={6} />
       <text y={40} textAnchor="middle" fontSize={12} fill="#1B2A41">
         {weatherLabel(row.weather)}
@@ -234,8 +234,8 @@ export function DailySalesWeatherView({
                     tickLine={false}
                     axisLine={{ stroke: "#BDBFC3" }}
                     tick={(props: {
-                      x?: number;
-                      y?: number;
+                      x?: string | number;
+                      y?: string | number;
                       payload?: { value?: string };
                     }) => <WeatherTick {...props} rowsByKey={rowsByKey} />}
                   />

@@ -24,7 +24,7 @@ export function TenantManagementView({
           {error}
         </p>
       )}
-      <div className="rounded-lg border bg-white p-5 shadow-sm">
+      <div className="rounded-lg border bg-white p-5 shadow-xs">
         <h3 className="mb-3 text-lg font-semibold">テナントを追加</h3>
         <form
           className="flex flex-wrap gap-3"
@@ -50,7 +50,7 @@ export function TenantManagementView({
           </button>
         </form>
       </div>
-      <div className="overflow-x-auto rounded-lg border bg-white p-5 shadow-sm">
+      <div className="overflow-x-auto rounded-lg border bg-white p-5 shadow-xs">
         <h3 className="mb-3 text-lg font-semibold">テナント一覧</h3>
         <table className="w-full whitespace-nowrap text-left text-sm">
           <thead>

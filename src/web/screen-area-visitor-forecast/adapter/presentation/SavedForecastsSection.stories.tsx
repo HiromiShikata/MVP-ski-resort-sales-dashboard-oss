@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { AreaVisitorForecast } from "../../../../domain/area-visitor-forecast/area-visitor-forecast";
 import { SavedForecastsSection } from "./SavedForecastsSection";
 const fixture = { savedForecasts: [{ key: "hakuba_december",
