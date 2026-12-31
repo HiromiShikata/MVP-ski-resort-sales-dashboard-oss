@@ -33,6 +33,7 @@ function facilityComparisonRowCreate(
   periodEnd: string,
   registeredSales: readonly RegisteredSales[],
   registeredAdvanceTickets: readonly RegisteredAdvanceTicket[],
+  advanceTicketUnavailable: boolean,
 ): FacilityComparisonRow {
   const facilityRecords = registeredSales.filter((record) => record.facilityId === facilityId);
   const periodRecords = facilityRecords.filter((record) => isInWindow(record, periodStart, periodEnd, "date"));
@@ -57,7 +58,7 @@ function facilityComparisonRowCreate(
     salesManYen,
     salesManYenByCategory,
     yoyPercent: periodRecords.length === 0 || priorRecords.length === 0 ? null : roundedPercent(periodSalesYen - priorSalesYen, priorSalesYen),
-    advanceTicketRatioPercent: periodRecords.length === 0 ? null : roundedPercent(periodTicketYen, periodSalesYen),
+    advanceTicketRatioPercent: periodRecords.length === 0 || advanceTicketUnavailable ? null : roundedPercent(periodTicketYen, periodSalesYen),
     visitorCount: visitorRecords.length === 0 ? null : visitorRecords.reduce((sum, record) => sum + (record.visitorCount ?? 0), 0),
     isSelected: facilityId === selectedFacilityId,
   };
@@ -74,13 +75,14 @@ export function facilityComparisonAggregate(
   registeredSales: readonly RegisteredSales[] = [],
   registeredFacilities?: readonly RegisteredFacility[],
   registeredAdvanceTickets: readonly RegisteredAdvanceTicket[] = [],
+  advanceTicketUnavailableFacilityIds: readonly string[] = [],
 ): FacilityComparison {
   const periodEnd = registeredSales.reduce<string | null>((latest, record) => (latest === null || record.date > latest ? record.date : latest), null);
   const periodStart = periodEnd === null ? "" : shiftDate(periodEnd, -Math.max(periodDays - 1, 0));
   const facilities = registeredFacilities ?? [...new Set(registeredSales.map((record) => record.facilityId))].map((facilityId) => ({ id: facilityId, name: facilityId }));
   const rows = periodEnd === null
-    ? facilities.map((facility) => facilityComparisonRowCreate(facility.id, facility.name, selectedFacilityId, "", "", [], []))
-    : facilities.map((facility) => facilityComparisonRowCreate(facility.id, facility.name, selectedFacilityId, periodStart, periodEnd, registeredSales, registeredAdvanceTickets));
+    ? facilities.map((facility) => facilityComparisonRowCreate(facility.id, facility.name, selectedFacilityId, "", "", [], [], false))
+    : facilities.map((facility) => facilityComparisonRowCreate(facility.id, facility.name, selectedFacilityId, periodStart, periodEnd, registeredSales, registeredAdvanceTickets, advanceTicketUnavailableFacilityIds.includes(facility.id)));
   const salesManYenByCategory = Object.fromEntries(
     salesCategories.map((category) => {
       const values = rows.map((row) => row.salesManYenByCategory[category.id]).filter((value): value is number => value !== null);

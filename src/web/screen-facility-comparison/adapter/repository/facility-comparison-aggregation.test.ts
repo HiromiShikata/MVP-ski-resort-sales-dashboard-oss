@@ -48,6 +48,16 @@ describe("facilityComparisonAggregate", () => {
     expect(rowC).toMatchObject({ salesManYen: null, yoyPercent: null, advanceTicketRatioPercent: null, visitorCount: null });
   });
 
+  it("returns null only for the advance-ticket ratio of a facility whose tickets are unavailable, keeping its sales", () => {
+    const comparison = facilityComparisonAggregate("facility-a", 7, sales, facilities, advanceTickets, ["facility-a"]);
+    const rowA = comparison.rows.find((row) => row.facilityId === "facility-a");
+    const rowB = comparison.rows.find((row) => row.facilityId === "facility-b");
+
+    expect(rowA).toMatchObject({ salesManYen: 15, advanceTicketRatioPercent: null });
+    expect(rowB).toMatchObject({ salesManYen: 20, advanceTicketRatioPercent: 5 });
+    expect(comparison.summary).toMatchObject({ salesManYen: 35, advanceTicketRatioAveragePercent: 5 });
+  });
+
   it("returns null summary values when nothing is registered", () => {
     const comparison = facilityComparisonAggregate("", 7, [], [], []);
 
