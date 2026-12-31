@@ -15,10 +15,50 @@ describe("weekCountForPeriod", () => {
   it.each([
     { periodDays: 1, expected: 1 },
     { periodDays: 7, expected: 1 },
-    { periodDays: 30, expected: 4 },
+    { periodDays: 30, expected: 5 },
     { periodDays: 56, expected: 8 },
   ])("returns $expected weeks for $periodDays days", ({ periodDays, expected }) => {
     expect(weekCountForPeriod(periodDays)).toBe(expected);
+  });
+});
+
+const dateDaysBefore = (date: string, daysBefore: number) => {
+  const value = new Date(`${date}T00:00:00Z`);
+  value.setUTCDate(value.getUTCDate() - daysBefore);
+  return value.toISOString().slice(0, 10);
+};
+
+const dailyAdRecords = (periodDays: number, omittedDaysBefore: readonly number[] = []) =>
+  Array.from({ length: periodDays }, (_, daysBefore) => ({
+    id: `daily-${daysBefore}`,
+    facilityId: "facility-a",
+    recordDate: dateDaysBefore("2026-12-31", daysBefore),
+    channel: "google",
+    adCostYen: 1,
+    impressionCount: 1,
+    clickCount: 1,
+    siteSessionCount: 1,
+    advancePurchaseCount: 1,
+  })).filter((_, daysBefore) => !omittedDaysBefore.includes(daysBefore));
+
+describe("selected period boundaries", () => {
+  it.each([
+    { periodDays: 7, expectedWeekDays: [7] },
+    { periodDays: 30, expectedWeekDays: [2, 7, 7, 7, 7] },
+    { periodDays: 90, expectedWeekDays: [6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7] },
+  ])("uses exactly $periodDays days ending at the newest record", ({ periodDays, expectedWeekDays }) => {
+    const weeks = buildAdWeeks("facility-a", periodDays, [], dailyAdRecords(periodDays), []);
+
+    expect(weeks.map((week) => week.channels.google.siteVisits)).toEqual(expectedWeekDays);
+    expect(weeks.reduce((sum, week) => sum + (week.channels.google.siteVisits ?? 0), 0)).toBe(periodDays);
+    expect(weeks.reduce((sum, week) => sum + (week.channels.google.advancePurchases ?? 0), 0)).toBe(periodDays);
+  });
+
+  it("keeps weekly totals equal to the period total when a day has no record", () => {
+    const weeks = buildAdWeeks("facility-a", 30, [], dailyAdRecords(30, [0]), []);
+
+    expect(weeks.map((week) => week.channels.google.siteVisits)).toEqual([1, 7, 7, 7, 7]);
+    expect(weeks.reduce((sum, week) => sum + (week.channels.google.siteVisits ?? 0), 0)).toBe(29);
   });
 });
 

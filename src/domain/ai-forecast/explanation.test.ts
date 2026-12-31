@@ -10,7 +10,7 @@ describe("buildExplanationMessages", () => {
         { date: "2026-12-20", expectedYen: 100, lowYen: 80, highYen: 120, weatherShiftYen: 0 },
         { date: "2026-12-21", expectedYen: 100, lowYen: 80, highYen: 120, weatherShiftYen: null },
       ],
-      expectedSentence: "翌週の売上は【翌週の額】円で横ばいと見込まれます。",
+      expectedSentence: "翌週の1日の売上は、最初の日も最後の日も【額】円で、横ばいと見込まれます。",
       expectedSalesDirection: "横ばい",
       expectedWeatherShiftDirection: null,
       expectedWeatherSentence: "気象による補正は0円です。",
@@ -34,6 +34,23 @@ describe("buildExplanationMessages", () => {
     expect(messages[0].content).toContain(expectedWeatherSentence);
     expect(payload.statisticalForecast.salesDirection).toBe(expectedSalesDirection);
     expect(payload.statisticalForecast.weatherShiftDirection).toBe(expectedWeatherShiftDirection);
+  });
+
+  it("instructs the model to describe each direction as one day's sales", () => {
+    const messages = buildExplanationMessages({
+      facilityName: "施設",
+      sampleDays: 28,
+      days: [
+        { date: "2026-12-20", expectedYen: 100, lowYen: 80, highYen: 120, weatherShiftYen: 0 },
+        { date: "2026-12-21", expectedYen: 200, lowYen: 180, highYen: 220, weatherShiftYen: null },
+      ],
+      jma: null,
+      adjustment: { applied: false, reason: "理由", sampleDays: 0 },
+    });
+
+    expect(messages[0].content).toContain("翌週の1日の売上は【最初の日の額】円から【最後の日の額】円へ増加すると見込まれます。");
+    expect(messages[0].content).toContain("翌週の1日の売上は【最初の日の額】円から【最後の日の額】円へ減少すると見込まれます。");
+    expect(messages[0].content).toContain("翌週の1日の売上は、最初の日も最後の日も【額】円で、横ばいと見込まれます。");
   });
 
   it("passes the computed sales and weather directions to the model", () => {
