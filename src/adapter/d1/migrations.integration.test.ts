@@ -1,0 +1,103 @@
+import { readdirSync } from "node:fs";
+import type { DatabaseSync } from "node:sqlite";
+import { afterEach, describe, expect, it } from "vitest";
+import { D1AuthSessionStore } from "./D1AuthSessionStore";
+import { openMigratedDatabase, readMigrationSql } from "./sqlite-d1-double";
+
+const openDatabases: DatabaseSync[] = [];
+
+afterEach(() => {
+  for (const database of openDatabases.splice(0)) database.close();
+});
+
+const postAuthMigrationNames = () =>
+  readdirSync("migrations")
+    .filter((name) => /^(000[3-9]|0010)_.*\.sql$/.test(name))
+    .sort();
+
+function openAllMigrations(): DatabaseSync {
+  const opened = openMigratedDatabase([
+    "0001_init_auth.sql",
+    "0002_create_sales_record.sql",
+  ]);
+  openDatabases.push(opened.database);
+  for (const migrationName of postAuthMigrationNames())
+    opened.database.exec(readMigrationSql(migrationName));
+  return opened.database;
+}
+
+describe("post-auth migrations", () => {
+  it("does not assign SuperAdmin when the committed migration has no production login input", () => {
+    const migration = readMigrationSql("0003_create_facilities.sql");
+    expect(migration).toContain("__SUPER_ADMIN_LOGIN_ID__");
+    const opened = openMigratedDatabase(["0001_init_auth.sql", "0002_create_sales_record.sql"]);
+    openDatabases.push(opened.database);
+    opened.database.exec(
+      "INSERT INTO users (id, login_id, display_name, password_hash, created_at) VALUES ('user-fictional', 'demo-super-admin', '管理者', 'dummy-hash', '2026-12-01T00:00:00.000Z')",
+    );
+    opened.database.exec(
+      "INSERT INTO users (id, login_id, display_name, password_hash, created_at) VALUES ('user-other', 'other-user', 'その他', 'dummy-hash', '2026-12-01T00:00:00.000Z')",
+    );
+    for (const migrationName of postAuthMigrationNames()) opened.database.exec(readMigrationSql(migrationName));
+    expect(opened.database.prepare("SELECT id, name FROM tenants ORDER BY id").all()).toEqual([
+      { id: "tenant-umino", name: "海野制作株式会社" },
+    ]);
+    expect(opened.database.prepare("SELECT id, tenant_id, name, kind, facility_scope FROM roles ORDER BY id").all()).toEqual([
+      { id: "role-owner-tenant-umino", tenant_id: "tenant-umino", name: "Owner", kind: "owner", facility_scope: "all" },
+      { id: "role-super-admin", tenant_id: "tenant-umino", name: "SuperAdmin", kind: "super_admin", facility_scope: "all" },
+    ]);
+    expect(opened.database.prepare("SELECT tenant_id, role_id FROM users WHERE login_id = 'demo-super-admin'").all()).toEqual([
+      { tenant_id: null, role_id: null },
+    ]);
+    expect(opened.database.prepare("SELECT login_id, tenant_id, role_id FROM users WHERE login_id = 'other-user'").all()).toEqual([
+      { login_id: "other-user", tenant_id: null, role_id: null },
+    ]);
+  });
+
+  it("assigns the substituted fictional login the SuperAdmin role the application reads", async () => {
+    const migration = readMigrationSql("0003_create_facilities.sql").replaceAll("__SUPER_ADMIN_LOGIN_ID__", "demo-super-admin");
+    const opened = openMigratedDatabase(["0001_init_auth.sql", "0002_create_sales_record.sql"]);
+    openDatabases.push(opened.database);
+    opened.database.exec(
+      "INSERT INTO users (id, login_id, display_name, password_hash, created_at) VALUES ('user-fictional', 'demo-super-admin', '管理者', 'dummy-hash', '2026-12-01T00:00:00.000Z')",
+    );
+    for (const migrationName of postAuthMigrationNames()) opened.database.exec(migrationName === "0003_create_facilities.sql" ? migration : readMigrationSql(migrationName));
+    const store = new D1AuthSessionStore(opened.d1 as unknown as D1Database);
+    const fictionalAdmin = await store.findUserByLoginId("demo-super-admin");
+    expect(fictionalAdmin?.role).toEqual(expect.objectContaining({ kind: "super_admin", facilityScope: "all" }));
+  });
+
+  it("stores facility ownership and prevents a facility from belonging to another tenant", () => {
+    const database = openAllMigrations();
+    expect(database.prepare("PRAGMA table_info(facilities)").all()).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: "tenant_id" })]),
+    );
+    expect(
+      database.prepare("PRAGMA foreign_key_list(facilities)").all(),
+    ).toEqual(
+      expect.arrayContaining([expect.objectContaining({ table: "tenants" })]),
+    );
+  });
+
+  it("stores role permissions as read or write operations without fixed role names", () => {
+    const database = openAllMigrations();
+    const roleColumns = database.prepare("PRAGMA table_info(roles)").all() as {
+      name: string;
+    }[];
+    const permissionColumns = database
+      .prepare("PRAGMA table_info(role_permissions)")
+      .all() as { name: string }[];
+
+    expect(roleColumns.map((column) => column.name)).toEqual(
+      expect.arrayContaining(["tenant_id", "name", "kind", "facility_scope"]),
+    );
+    expect(permissionColumns.map((column) => column.name)).toEqual(
+      expect.arrayContaining(["role_id", "area", "operation"]),
+    );
+    expect(() =>
+      database.exec(
+        "INSERT INTO role_permissions (role_id, area, operation) VALUES ('role-owner-tenant-umino', 'sales-registration', 'delete')",
+      ),
+    ).toThrow(/CHECK constraint failed|FOREIGN KEY constraint failed/);
+  });
+});
