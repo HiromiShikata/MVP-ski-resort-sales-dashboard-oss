@@ -62,7 +62,6 @@ export function costPerPurchase(cost: number | null, advancePurchases: number | 
 export function buildChannelRows(weeks: readonly AdWeek[], filter: ChannelFilter): ChannelRow[] {
   return adChannels.filter(({ id }) => filter === "all" || filter === id).map(({ id, name }) => {
     const advancePurchases = sumNullable(weeks.map((week) => week.channels[id].advancePurchases ?? null));
-    // Cost per purchase divides only the cost of the weeks whose purchase count is registered, so an unregistered week does not lower the ratio.
     const costOfWeeksWithCount = sumNullable(weeks.map((week) => (week.channels[id].advancePurchases ?? null) === null ? null : week.channels[id].cost));
     return {
       channelId: id,
