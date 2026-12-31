@@ -1,20 +1,28 @@
 import { useCallback, useEffect, useState } from "react";
 import { APP_BASE_PATH } from "../../../../shared/app-path";
 type Tenant = { id: string; name: string };
+async function requestTenants(): Promise<Tenant[]> {
+  const response = await fetch(`${APP_BASE_PATH}/api/tenants`, {
+    credentials: "same-origin",
+  });
+  if (!response.ok) throw new Error();
+  const body = (await response.json()) as { tenants?: Tenant[] };
+  return body.tenants ?? [];
+}
 export function useTenantManagement(enabled: boolean) {
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
-  const load = useCallback(async () => {
+  const [trackedEnabled, setTrackedEnabled] = useState(enabled);
+  if (trackedEnabled !== enabled) {
+    setTrackedEnabled(enabled);
+    if (enabled) setLoading(true);
+  }
+  const reload = useCallback(async () => {
     if (!enabled) return;
     setLoading(true);
     try {
-      const response = await fetch(`${APP_BASE_PATH}/api/tenants`, {
-        credentials: "same-origin",
-      });
-      if (!response.ok) throw new Error();
-      const body = (await response.json()) as { tenants?: Tenant[] };
-      setTenants(body.tenants ?? []);
+      setTenants(await requestTenants());
     } catch {
       setError("テナントを読み込めませんでした");
     } finally {
@@ -22,8 +30,12 @@ export function useTenantManagement(enabled: boolean) {
     }
   }, [enabled]);
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!enabled) return;
+    requestTenants()
+      .then((next) => setTenants(next))
+      .catch(() => setError("テナントを読み込めませんでした"))
+      .finally(() => setLoading(false));
+  }, [enabled]);
   const create = async (name: string) => {
     try {
       const response = await fetch(`${APP_BASE_PATH}/api/tenants`, {
@@ -36,7 +48,7 @@ export function useTenantManagement(enabled: boolean) {
         setError("テナントを追加できませんでした");
         return false;
       }
-      await load();
+      await reload();
       return true;
     } catch {
       setError("通信に失敗しました。時間をおいて再度お試しください");

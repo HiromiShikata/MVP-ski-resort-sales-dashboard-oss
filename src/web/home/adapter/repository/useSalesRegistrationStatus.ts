@@ -6,12 +6,14 @@ export function useSalesRegistrationStatus(
   enabled: boolean,
 ): SalesRegistrationStatus {
   const [status, setStatus] = useState<SalesRegistrationStatus>("loading");
+  const [trackedEnabled, setTrackedEnabled] = useState(enabled);
+  if (trackedEnabled !== enabled) {
+    setTrackedEnabled(enabled);
+    setStatus("loading");
+  }
 
   useEffect(() => {
-    if (!enabled) {
-      setStatus("loading");
-      return;
-    }
+    if (!enabled) return;
     let active = true;
     void fetch(`${APP_BASE_PATH}/api/sales-registration-status`, { credentials: "same-origin" })
       .then(async (response) => {

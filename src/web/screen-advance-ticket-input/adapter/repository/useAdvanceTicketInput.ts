@@ -1,9 +1,26 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { APP_BASE_PATH } from "../../../../shared/app-path";
 import type {
   AdvanceTicketRecord,
   AdvanceTicketType,
 } from "../../../../domain/advance-ticket/advance-ticket";
+
+async function requestAdvanceTicketRecords(facilityId: string): Promise<AdvanceTicketRecord[]> {
+  const response = await fetch(
+    `${APP_BASE_PATH}/api/advance-tickets?facilityId=${encodeURIComponent(facilityId)}`,
+    { credentials: "same-origin" },
+  );
+  const body = (await response.json().catch(() => null)) as {
+    records?: unknown;
+    messages?: string[];
+  } | null;
+  if (!response.ok || !Array.isArray(body?.records)) {
+    throw new Error(
+      body?.messages?.join("、") ?? "前売り券を読み込めませんでした",
+    );
+  }
+  return body.records as AdvanceTicketRecord[];
+}
 
 export function useAdvanceTicketInput(facilityId: string) {
   const [purchaseDate, setPurchaseDate] = useState("");
@@ -14,38 +31,25 @@ export function useAdvanceTicketInput(facilityId: string) {
   const [records, setRecords] = useState<AdvanceTicketRecord[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const loadRecords = useCallback(async () => {
-    if (!facilityId) {
-      setRecords([]);
-      return;
-    }
-    const response = await fetch(
-      `${APP_BASE_PATH}/api/advance-tickets?facilityId=${encodeURIComponent(facilityId)}`,
-      { credentials: "same-origin" },
-    );
-    const body = (await response.json().catch(() => null)) as {
-      records?: unknown;
-      messages?: string[];
-    } | null;
-    if (!response.ok || !Array.isArray(body?.records)) {
-      throw new Error(
-        body?.messages?.join("、") ?? "前売り券を読み込めませんでした",
-      );
-    }
-    setRecords(body.records as AdvanceTicketRecord[]);
-  }, [facilityId]);
+  const [trackedFacilityId, setTrackedFacilityId] = useState(facilityId);
+  if (trackedFacilityId !== facilityId) {
+    setTrackedFacilityId(facilityId);
+    setError(null);
+    if (!facilityId) setRecords([]);
+  }
 
   useEffect(() => {
-    setError(null);
-    void loadRecords().catch((cause: unknown) => {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "前売り券を読み込めませんでした",
-      );
-    });
-  }, [loadRecords]);
+    if (!facilityId) return;
+    requestAdvanceTicketRecords(facilityId)
+      .then((next) => setRecords(next))
+      .catch((cause: unknown) => {
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : "前売り券を読み込めませんでした",
+        );
+      });
+  }, [facilityId]);
 
   const reset = () => {
     setPurchaseDate("");
@@ -87,7 +91,7 @@ export function useAdvanceTicketInput(facilityId: string) {
         return;
       }
       reset();
-      await loadRecords();
+      setRecords(await requestAdvanceTicketRecords(facilityId));
     } catch (cause: unknown) {
       setError(
         cause instanceof Error

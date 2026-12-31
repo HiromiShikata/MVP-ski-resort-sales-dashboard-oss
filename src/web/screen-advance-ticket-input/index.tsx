@@ -16,7 +16,11 @@ export default function AdvanceTicketInputScreen({
   registrationGuidanceReleased?: boolean;
 }) {
   const [selectedFacilityId, setSelectedFacilityId] = useState(facilityId);
-  useEffect(() => setSelectedFacilityId(facilityId), [facilityId]);
+  const [trackedFacilityId, setTrackedFacilityId] = useState(facilityId);
+  if (trackedFacilityId !== facilityId) {
+    setTrackedFacilityId(facilityId);
+    setSelectedFacilityId(facilityId);
+  }
   const form = useAdvanceTicketInput(selectedFacilityId);
   const { records } = form;
   const newestPurchaseRecord = useMemo(() => records.reduce<typeof records[number] | undefined>((newest, record) => newest === undefined || record.purchaseDate > newest.purchaseDate ? record : newest, undefined), [records]);

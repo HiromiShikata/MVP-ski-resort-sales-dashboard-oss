@@ -21,14 +21,17 @@ export default function AdvanceTicketLeadTimeScreen({
   >([]);
   const [loadStatus, setLoadStatus] = useState<"loading" | "loaded" | "failed">("loading");
   const [loadedFacilityId, setLoadedFacilityId] = useState<string | null>(null);
-  useEffect(() => {
+  const [trackedFacilityId, setTrackedFacilityId] = useState(facilityId);
+  if (trackedFacilityId !== facilityId) {
+    setTrackedFacilityId(facilityId);
+    setLoadStatus("loading");
     if (!facilityId) {
       setRecords([]);
-      setLoadStatus("loading");
       setLoadedFacilityId(null);
-      return;
     }
-    setLoadStatus("loading");
+  }
+  useEffect(() => {
+    if (!facilityId) return;
     const controller = new AbortController();
     void fetch(
       `${APP_BASE_PATH}/api/advance-tickets?facilityId=${encodeURIComponent(facilityId)}`,

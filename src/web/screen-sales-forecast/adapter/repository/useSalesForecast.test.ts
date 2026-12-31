@@ -8,6 +8,10 @@ const reactState = vi.hoisted(() => ({
   cursor: 0,
 }));
 
+function resetRenderCursor(): void {
+  reactState.cursor = 0;
+}
+
 vi.mock("react", () => ({
   useState<T>(initial: T) {
     const index = reactState.cursor;
@@ -32,7 +36,7 @@ vi.mock("react", () => ({
 const flushMicrotasks = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function useForecastUnderTest(periodDays = 7): SalesForecastState {
-  reactState.cursor = 0;
+  resetRenderCursor();
   return useSalesForecast("facility/a", periodDays);
 }
 

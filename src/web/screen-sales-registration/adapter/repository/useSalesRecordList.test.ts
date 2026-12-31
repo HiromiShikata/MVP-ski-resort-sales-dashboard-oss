@@ -4,6 +4,10 @@ import { useSalesRecordList } from "./useSalesRecordList";
 
 const reactState = vi.hoisted(() => ({ slots: [] as { value: unknown }[], cursor: 0 }));
 
+function resetRenderCursor(): void {
+  reactState.cursor = 0;
+}
+
 vi.mock("react", () => ({
   useState<T>(initial: T) {
     const index = reactState.cursor;
@@ -26,13 +30,13 @@ vi.mock("react", () => ({
 const flushMicrotasks = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function useListUnderTest(): SalesRecordListState {
-  reactState.cursor = 0;
+  resetRenderCursor();
   const { records, loadError } = useSalesRecordList("facility/a");
   return { records, loadError };
 }
 
 function useEmptyListUnderTest(): SalesRecordListState {
-  reactState.cursor = 0;
+  resetRenderCursor();
   const { records, loadError } = useSalesRecordList("");
   return { records, loadError };
 }

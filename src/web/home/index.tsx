@@ -23,6 +23,11 @@ import { landingScreenKey } from "./domain/landing-screen";
 import { isReleasableScreenKey } from "../../domain/screen-release/screen-release";
 import { aiQuestionExamples } from "../ai-question/domain/ai-question-panel-state";
 
+const screenComponentByKey: Record<string, ReturnType<typeof findScreenComponent>> =
+  Object.fromEntries(
+    screenEntries.map((entry) => [entry.key, findScreenComponent(entry.folder)]),
+  );
+
 function isReleasedScreenPath(
   screen: ScreenKey,
   releasedScreens: AuthUserView["releasedScreens"],
@@ -103,13 +108,11 @@ export function HomePage({
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, [releasedScreens]);
-  useEffect(() => {
-    if (
-      facilities.length > 0 &&
-      !facilities.some((facility) => facility.id === selectedFacilityId)
-    )
-      setSelectedFacilityId(facilities[0].id);
-  }, [facilities, selectedFacilityId]);
+  if (
+    facilities.length > 0 &&
+    !facilities.some((facility) => facility.id === selectedFacilityId)
+  )
+    setSelectedFacilityId(facilities[0].id);
   const role = user.role;
   const seasonPassPlanVisible = canReadScreen({
     role,
@@ -128,7 +131,7 @@ export function HomePage({
   const activeEntry =
     screenEntries.find((entry) => entry.key === panelScreenKey) ??
     screenEntries[0];
-  const ActiveScreen = findScreenComponent(activeEntry.folder);
+  const ActiveScreen = screenComponentByKey[activeEntry.key];
   const aiQuestionAreas = [permissionAreaOf(panelScreenKey) ?? "facility-registration"];
   const aiQuestion = useAiQuestionPanel();
   const { reset: resetAiQuestion } = aiQuestion;

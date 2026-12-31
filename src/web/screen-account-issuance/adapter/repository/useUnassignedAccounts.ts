@@ -7,32 +7,37 @@ export type UnassignedAccountAssignment = { userId: string; roleId: string; faci
 
 const assignmentErrorFallback = "所属を割り当てられませんでした";
 
+const loadErrorMessage = "所属のないアカウントを読み込めませんでした";
+
 const messageOf = (body: unknown): string => {
   const value = body as { messages?: unknown };
   return Array.isArray(value?.messages) ? value.messages.join("、") : assignmentErrorFallback;
 };
+
+async function requestUnassignedAccounts(): Promise<UnassignedAccount[]> {
+  const response = await fetch(`${APP_BASE_PATH}/api/accounts/unassigned`, { credentials: "same-origin" });
+  if (response.status === 403) return [];
+  const body = (await response.json().catch(() => null)) as { accounts?: UnassignedAccount[] } | null;
+  if (!response.ok) throw new Error("読み込めませんでした");
+  return Array.isArray(body?.accounts) ? body.accounts : [];
+}
 
 export function useUnassignedAccounts(tenantId: string | null, onAssigned: () => void) {
   const [accounts, setAccounts] = useState<UnassignedAccount[]>([]);
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(async () => {
     try {
-      const response = await fetch(`${APP_BASE_PATH}/api/accounts/unassigned`, { credentials: "same-origin" });
-      if (response.status === 403) {
-        setAccounts([]);
-        return;
-      }
-      const body = (await response.json().catch(() => null)) as { accounts?: UnassignedAccount[] } | null;
-      if (!response.ok) throw new Error("読み込めませんでした");
-      setAccounts(Array.isArray(body?.accounts) ? body.accounts : []);
+      setAccounts(await requestUnassignedAccounts());
     } catch {
-      setError("所属のないアカウントを読み込めませんでした");
+      setError(loadErrorMessage);
     }
   }, []);
   useEffect(() => {
     if (tenantId === null) return;
-    void load();
-  }, [tenantId, load]);
+    requestUnassignedAccounts()
+      .then((next) => setAccounts(next))
+      .catch(() => setError(loadErrorMessage));
+  }, [tenantId]);
   const assign = async (input: UnassignedAccountAssignment) => {
     if (tenantId === null) return;
     setError(null);

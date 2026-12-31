@@ -4,6 +4,10 @@ import { useLogout } from "./useLogout";
 
 const reactState = vi.hoisted(() => ({ slots: [] as { value: unknown }[], cursor: 0 }));
 
+function resetRenderCursor(): void {
+  reactState.cursor = 0;
+}
+
 vi.mock("react", () => ({
   useState<T>(initial: T) {
     const index = reactState.cursor;
@@ -20,7 +24,7 @@ vi.mock("react", () => ({
 }));
 
 function useLogoutUnderTest(onLoggedOut: () => void) {
-  reactState.cursor = 0;
+  resetRenderCursor();
   return useLogout(onLoggedOut);
 }
 

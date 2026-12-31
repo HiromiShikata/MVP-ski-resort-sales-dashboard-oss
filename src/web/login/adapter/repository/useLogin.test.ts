@@ -5,6 +5,10 @@ import { useLogin } from "./useLogin";
 
 const reactState = vi.hoisted(() => ({ slots: [] as { value: unknown }[], cursor: 0 }));
 
+function resetRenderCursor(): void {
+  reactState.cursor = 0;
+}
+
 vi.mock("react", () => ({
   useState<T>(initial: T) {
     const index = reactState.cursor;
@@ -21,7 +25,7 @@ vi.mock("react", () => ({
 }));
 
 function useLoginUnderTest(onLoggedIn: (user: AuthUserView) => void) {
-  reactState.cursor = 0;
+  resetRenderCursor();
   return useLogin(onLoggedIn);
 }
 

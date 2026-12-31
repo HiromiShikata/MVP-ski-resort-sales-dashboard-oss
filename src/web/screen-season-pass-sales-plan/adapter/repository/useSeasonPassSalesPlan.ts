@@ -24,48 +24,59 @@ export type SeasonPassSalesPlanRepository = {
   importCsv: (csv: string) => Promise<void>;
 };
 
+async function requestSeasonPassPlan(
+  facilityId: string,
+): Promise<{ records: TicketTierSalesRecord[]; market: MarketTicketPrice }> {
+  if (!facilityId) {
+    const marketResponse = await fetch(
+      `${APP_BASE_PATH}/api/market-ticket-price`,
+      { credentials: "same-origin" },
+    );
+    if (!marketResponse.ok) throw new Error("データを取得できません");
+    const parsed = parseMarketTicketPrice(await marketResponse.json());
+    if (!parsed.ok) throw new Error(parsed.reason);
+    return { records: [], market: parsed.value };
+  }
+  const [salesResponse, marketResponse] = await Promise.all([
+    fetch(
+      `${APP_BASE_PATH}/api/ticket-tier-sales?facilityId=${encodeURIComponent(facilityId)}`,
+      { credentials: "same-origin" },
+    ),
+    fetch(`${APP_BASE_PATH}/api/market-ticket-price`, {
+      credentials: "same-origin",
+    }),
+  ]);
+  if (!salesResponse.ok) throw new Error("データを取得できません");
+  const sales = (await salesResponse.json()) as {
+    records?: TicketTierSalesRecord[];
+  };
+  if (!marketResponse.ok) throw new Error("データを取得できません");
+  const parsed = parseMarketTicketPrice(await marketResponse.json());
+  if (!parsed.ok) throw new Error(parsed.reason);
+  return { records: sales.records ?? [], market: parsed.value };
+}
+
 export function useSeasonPassSalesPlan(
   facilityId: string,
 ): SeasonPassSalesPlanRepository {
   const [records, setRecords] = useState<TicketTierSalesRecord[]>([]);
   const [market, setMarket] = useState<MarketTicketPrice | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [csvErrors, setCsvErrors] = useState<CsvError[]>([]);
+  const [trackedFacilityId, setTrackedFacilityId] = useState(facilityId);
+  if (trackedFacilityId !== facilityId) {
+    setTrackedFacilityId(facilityId);
+    setLoading(true);
+    setError(null);
+  }
   const reload = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      if (!facilityId) {
-        const marketResponse = await fetch(
-          `${APP_BASE_PATH}/api/market-ticket-price`,
-          { credentials: "same-origin" },
-        );
-        if (!marketResponse.ok) throw new Error("データを取得できません");
-        const parsed = parseMarketTicketPrice(await marketResponse.json());
-        if (!parsed.ok) throw new Error(parsed.reason);
-        setRecords([]);
-        setMarket(parsed.value);
-        return;
-      }
-      const [salesResponse, marketResponse] = await Promise.all([
-        fetch(
-          `${APP_BASE_PATH}/api/ticket-tier-sales?facilityId=${encodeURIComponent(facilityId)}`,
-          { credentials: "same-origin" },
-        ),
-        fetch(`${APP_BASE_PATH}/api/market-ticket-price`, {
-          credentials: "same-origin",
-        }),
-      ]);
-      if (!salesResponse.ok) throw new Error("データを取得できません");
-      const sales = (await salesResponse.json()) as {
-        records?: TicketTierSalesRecord[];
-      };
-      setRecords(sales.records ?? []);
-      if (!marketResponse.ok) throw new Error("データを取得できません");
-      const parsed = parseMarketTicketPrice(await marketResponse.json());
-      if (!parsed.ok) throw new Error(parsed.reason);
-      setMarket(parsed.value);
+      const plan = await requestSeasonPassPlan(facilityId);
+      setRecords(plan.records);
+      setMarket(plan.market);
     } catch (caught) {
       setError(
         caught instanceof Error ? caught.message : "データを取得できません",
@@ -75,8 +86,18 @@ export function useSeasonPassSalesPlan(
     }
   }, [facilityId]);
   useEffect(() => {
-    void reload();
-  }, [reload]);
+    requestSeasonPassPlan(facilityId)
+      .then((plan) => {
+        setRecords(plan.records);
+        setMarket(plan.market);
+      })
+      .catch((caught: unknown) => {
+        setError(
+          caught instanceof Error ? caught.message : "データを取得できません",
+        );
+      })
+      .finally(() => setLoading(false));
+  }, [facilityId]);
   const createRecord = useCallback(
     async (record: RecordInput) => {
       const reasons = ticketTierSalesLengthErrors(record);

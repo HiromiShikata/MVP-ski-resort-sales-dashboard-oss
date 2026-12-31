@@ -116,15 +116,16 @@ function buildSalesForecastView(history: SalesHistory, periodDays: number, serve
 }
 
 export function useSalesForecast(facilityId: string, periodDays: number): SalesForecastState {
-  const [state, setState] = useState<SalesForecastLoadState>({ status: "loading" });
+  const [state, setState] = useState<SalesForecastLoadState>({ status: facilityId === "" ? "empty" : "loading" });
+  const [trackedFacilityId, setTrackedFacilityId] = useState(facilityId);
+  if (trackedFacilityId !== facilityId) {
+    setTrackedFacilityId(facilityId);
+    setState({ status: facilityId === "" ? "empty" : "loading" });
+  }
 
   useEffect(() => {
     let active = true;
-    setState({ status: "loading" });
-    if (!facilityId) {
-      setState({ status: "empty" });
-      return () => { active = false; };
-    }
+    if (!facilityId) return () => { active = false; };
     Promise.all([loadSalesHistory(facilityId), loadServerForecast(facilityId)]).then(([history, serverForecast]) => {
       if (!active) return;
       setState(history.days.length === 0 ? { status: "empty" } : { history, serverForecast });
