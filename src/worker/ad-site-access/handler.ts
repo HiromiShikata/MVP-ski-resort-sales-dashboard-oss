@@ -45,10 +45,12 @@ function toResponse(record: AdSiteAccessRecord) {
     id: record.id,
     facilityId: record.facilityId,
     recordDate: record.recordDate,
+    channel: record.channel,
     adCostYen: record.adCostYen,
     impressionCount: record.impressionCount,
     clickCount: record.clickCount,
     siteSessionCount: record.siteSessionCount,
+    advancePurchaseCount: record.advancePurchaseCount ?? null,
     createdAtIso: record.createdAtIso,
     updatedAtIso: record.updatedAtIso,
   };

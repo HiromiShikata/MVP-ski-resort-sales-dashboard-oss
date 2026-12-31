@@ -1,24 +1,28 @@
 import type { FacilityRepository } from "../facility/facility";
 import { isValidSalesDate } from "../sales-record/sales-record";
 
+export const adSiteAccessChannels = ["google", "yahoo", "meta", "line", "flyer", "organic"] as const;
+export type AdSiteAccessChannel = (typeof adSiteAccessChannels)[number];
+
 export type AdSiteAccessInput = {
   facilityId: string;
   recordDate: string;
-  adCostYen: number;
-  impressionCount: number;
-  clickCount: number;
+  channel?: AdSiteAccessChannel;
+  adCostYen: number | null;
+  impressionCount: number | null;
+  clickCount: number | null;
   siteSessionCount: number;
+  advancePurchaseCount?: number | null;
 };
 
 export type AdSiteAccessRecord = AdSiteAccessInput & { id: string; createdAtIso: string; updatedAtIso: string };
 
 export type AdSiteAccessValidation = { kind: "valid"; input: AdSiteAccessInput } | { kind: "invalid"; errors: string[] };
 
-const countFields = [
+const paidCountFields = [
   { key: "adCostYen", label: "広告費は0以上の整数（円）で入力してください" },
   { key: "impressionCount", label: "表示回数は0以上の整数で入力してください" },
   { key: "clickCount", label: "クリック数は0以上の整数で入力してください" },
-  { key: "siteSessionCount", label: "サイトのアクセス数は0以上の整数で入力してください" },
 ] as const;
 
 export function validateAdSiteAccessInput(value: unknown): AdSiteAccessValidation {
@@ -31,14 +35,31 @@ export function validateAdSiteAccessInput(value: unknown): AdSiteAccessValidatio
   if (facilityId === null) errors.push("施設を指定してください");
   const recordDate = typeof fields.recordDate === "string" && isValidSalesDate(fields.recordDate) ? fields.recordDate : null;
   if (recordDate === null) errors.push("日付は年月日（YYYY-MM-DD）で入力してください");
-  const counts: Record<string, number> = {};
-  for (const field of countFields) {
+  const channel = adSiteAccessChannels.includes(fields.channel as AdSiteAccessChannel) ? fields.channel as AdSiteAccessChannel : null;
+  if (channel === null) errors.push("経路を正しく指定してください");
+  const counts: Record<string, number | null> = {};
+  let organicMetricsError = false;
+  for (const field of paidCountFields) {
     const current = fields[field.key];
-    if (typeof current === "number" && Number.isInteger(current) && current >= 0) {
+    if (channel === "organic" && current === null) {
+      counts[field.key] = null;
+    } else if (channel !== "organic" && typeof current === "number" && Number.isInteger(current) && current >= 0) {
       counts[field.key] = current;
+    } else if (channel === "organic") {
+      organicMetricsError = true;
     } else {
       errors.push(field.label);
     }
+  }
+  if (organicMetricsError) errors.push("広告以外の経路では広告費、表示回数、クリック数を指定できません");
+  const siteSessionCount = fields.siteSessionCount;
+  if (typeof siteSessionCount !== "number" || !Number.isInteger(siteSessionCount) || siteSessionCount < 0) errors.push("サイトのアクセス数は0以上の整数で入力してください");
+  const rawAdvancePurchaseCount = fields.advancePurchaseCount ?? null;
+  let advancePurchaseCount: number | null = null;
+  if (rawAdvancePurchaseCount !== null) {
+    if (channel === "organic") errors.push("広告以外の経路では前売り購入の件数を指定できません");
+    else if (typeof rawAdvancePurchaseCount === "number" && Number.isInteger(rawAdvancePurchaseCount) && rawAdvancePurchaseCount >= 0) advancePurchaseCount = rawAdvancePurchaseCount;
+    else errors.push("前売り購入の件数は0以上の整数で入力してください");
   }
   if (facilityId === null || recordDate === null || errors.length > 0) return { kind: "invalid", errors };
   return {
@@ -46,17 +67,19 @@ export function validateAdSiteAccessInput(value: unknown): AdSiteAccessValidatio
     input: {
       facilityId,
       recordDate,
-      adCostYen: counts.adCostYen,
-      impressionCount: counts.impressionCount,
-      clickCount: counts.clickCount,
-      siteSessionCount: counts.siteSessionCount,
+      channel: channel as AdSiteAccessChannel,
+      adCostYen: counts.adCostYen ?? null,
+      impressionCount: counts.impressionCount ?? null,
+      clickCount: counts.clickCount ?? null,
+      siteSessionCount: siteSessionCount as number,
+      advancePurchaseCount,
     },
   };
 }
 
 export interface AdSiteAccessRecordRepository {
   /** Stores the record, replacing the one already held for the same facility and date. */
-  upsert(record: AdSiteAccessRecord): Promise<void>;
+  upsert(record: AdSiteAccessRecord): Promise<unknown>;
   findByFacilityId(facilityId: string): Promise<AdSiteAccessRecord[]>;
 }
 

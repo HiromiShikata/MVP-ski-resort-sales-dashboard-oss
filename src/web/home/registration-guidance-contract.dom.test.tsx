@@ -57,10 +57,11 @@ const adRecords = [
     clickCount: 3456,
     siteSessionCount: 2345,
     id: "ad-1",
+    channel: "google",
     createdAtIso: "2026-12-29T00:00:00.000Z",
     updatedAtIso: "2026-12-29T00:00:00.000Z",
   },
-  { id: "ad-2", facilityId: facility.id, recordDate: "2026-12-28", adCostYen: 987654, impressionCount: 7654, clickCount: 2345, siteSessionCount: 1234, createdAtIso: "2026-12-28T00:00:00.000Z", updatedAtIso: "2026-12-28T00:00:00.000Z" },
+  { id: "ad-2", facilityId: facility.id, recordDate: "2026-12-28", adCostYen: 987654, impressionCount: 7654, clickCount: 2345, siteSessionCount: 1234, channel: "google", createdAtIso: "2026-12-28T00:00:00.000Z", updatedAtIso: "2026-12-28T00:00:00.000Z" },
 ];
 
 const weatherResponse = {

@@ -31,6 +31,7 @@ const allMigrations = [
   "0007_create_user_facility_assignments.sql",
   "0008_create_ai_explanation_cache.sql",
   "0009_create_role_area_grants.sql",
+  "0013_create_ad_site_access_channel_record.sql",
 ];
 
 class EmptyAssets {

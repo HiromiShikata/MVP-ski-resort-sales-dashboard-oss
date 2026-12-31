@@ -29,10 +29,13 @@ export default function AdSiteAccessInputScreen({
       facilities={facilities}
       onFacilityChange={setSelectedFacilityId}
       onRecordDateChange={form.setRecordDate}
+      onChannelChange={form.setChannel}
       onAdCostYenChange={form.setAdCostYen}
       onImpressionCountChange={form.setImpressionCount}
       onClickCountChange={form.setClickCount}
       onSiteSessionCountChange={form.setSiteSessionCount}
+      advancePurchaseCount={form.advancePurchaseCount}
+      onAdvancePurchaseCountChange={form.setAdvancePurchaseCount}
       onCancel={form.reset}
       onSubmit={form.submit}
       registrationGuidanceReleased={registrationGuidanceReleased}
