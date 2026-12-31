@@ -197,6 +197,8 @@ const questionContracts: Record<string, readonly QuestionContract[]> = {
   ],
 };
 
+const baseExampleQuestions = ["施設別の売上を比較", "来場者数は？", "前年比は？"] as const;
+
 function screenLabel(screenKey: string): string {
   if (screenKey === "facility-comparison") return "施設の比較";
   if (screenKey === "daily-sales-weather") return "日別・週別の売上と天気";
@@ -235,7 +237,7 @@ describe("registration guidance through HomePage", () => {
 
   it.each(guidanceCases)("shows the empty guidance for $screen", async ({ screen: screenKey, message, action, target }) => {
     stubApi({ facilities: [], sales: [] });
-    renderHome(screenKey);
+    renderHome(screenKey, owner, facility.id, true);
     await waitFor(() => expect(screen.getByRole("button", { name: screenLabel(screenKey) }).getAttribute("aria-current")).toBe("page"));
     await waitFor(() => expect(within(mainContent()).getByText(message)).toBeTruthy());
     fireEvent.click(within(mainContent()).getByRole("button", { name: action }));
@@ -378,7 +380,7 @@ describe("AI question examples from screen values", () => {
   it.each(Object.entries(questionContracts))("publishes the exact value-backed examples for %s", async (screenKey, contract) => {
     const requests: RequestInit[] = [];
     stubApi({ onAiQuestion: (request) => { if (request) requests.push(request); } });
-    renderHome(screenKey);
+    renderHome(screenKey, owner, facility.id, true);
     const panel = screen.getByRole("complementary", { name: "AI に質問" });
     const getExamples = () => exampleButtons(panel);
     await waitFor(() => expect(getExamples().map((button) => button.textContent)).toEqual(contract.map(({ question }) => question)));
@@ -396,11 +398,18 @@ describe("AI question examples from screen values", () => {
     }
   });
 
-  it.each(["facility-comparison", "daily-sales-weather", "advance-ticket-lead-time", "ad-site-access"])("matches the base branch by offering no examples when registration guidance is off on %s", async (screenKey) => {
+  it.each(["sales-registration", "facility-registration", "advance-ticket-input", "ad-site-access-input"])("publishes the base examples when registration guidance is off on %s", async (screenKey) => {
     stubApi({});
     renderHome(screenKey, owner, facility.id, false);
     const panel = screen.getByRole("complementary", { name: "AI に質問" });
-    await waitFor(() => expect(exampleButtons(panel)).toHaveLength(0));
+    await waitFor(() => expect(exampleButtons(panel).map((button) => button.textContent)).toEqual(baseExampleQuestions));
+  });
+
+  it.each(["facility-comparison", "daily-sales-weather", "advance-ticket-lead-time", "ad-site-access"])("matches the base branch by offering the base examples when registration guidance is off on %s", async (screenKey) => {
+    stubApi({});
+    renderHome(screenKey, owner, facility.id, false);
+    const panel = screen.getByRole("complementary", { name: "AI に質問" });
+    await waitFor(() => expect(exampleButtons(panel).map((button) => button.textContent)).toEqual(baseExampleQuestions));
   });
 
   it("publishes no examples for the four empty screens", async () => {
