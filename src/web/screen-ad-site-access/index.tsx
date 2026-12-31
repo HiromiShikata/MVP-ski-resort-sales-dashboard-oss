@@ -99,9 +99,8 @@ export default function AdSiteAccessScreen({
   const visibleChannels = adChannels.filter(
     ({ id }) => channelFilter === "all" || channelFilter === id,
   );
-  const totalSpend = summaries.some((week) => week.totalSpend === null)
-    ? null
-    : summaries.reduce((sum, week) => sum + (week.totalSpend ?? 0), 0);
+  const totalSpendValues = summaries.map((week) => week.totalSpend).filter((value): value is number => value !== null);
+  const totalSpend = totalSpendValues.length === 0 ? null : totalSpendValues.reduce((sum, value) => sum + value, 0);
   const chartData = useMemo(
     () => summaries.map((week) => ({
       label: week.label,
@@ -118,14 +117,6 @@ export default function AdSiteAccessScreen({
     })) as AdSiteAccessChartData[],
     [summaries],
   );
-  const lowestCostPerPurchase = rows.reduce<number | null>(
-    (lowest, row) =>
-      row.costPerPurchase !== null &&
-      (lowest === null || row.costPerPurchase < lowest)
-        ? row.costPerPurchase
-        : lowest,
-    null,
-  );
   const selectedName =
     adChannels.find((option) => option.id === channelFilter)?.name ?? "";
   const sessionsLabel = channelFilter === "all" ? "サイト訪問（全体）" : `サイト訪問（${selectedName}経由）`;
@@ -139,7 +130,6 @@ export default function AdSiteAccessScreen({
     <AdSiteAccessView
       channelFilter={channelFilter}
       chartData={chartData}
-      lowestCostPerPurchase={lowestCostPerPurchase}
       onChannelFilterChange={setChannelFilter}
       rows={rows}
       salesLabel={salesLabel}

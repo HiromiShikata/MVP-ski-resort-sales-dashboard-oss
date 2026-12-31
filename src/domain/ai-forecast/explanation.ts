@@ -7,6 +7,14 @@ export type ExplanationMessage = { role: "system" | "user"; content: string };
 
 export type JmaForecastSummary = { date: string; weather: string; temperatureMaxCelsius: number | null; temperatureMinCelsius: number | null };
 
+export function forecastDirection(days: readonly Pick<AdjustedForecastDay, "expectedYen">[]): "増加" | "減少" | "横ばい" | null {
+  const forecasts = days.filter((day) => day.expectedYen !== null);
+  if (forecasts.length < 2) return null;
+  const first = forecasts[0].expectedYen as number;
+  const last = forecasts[forecasts.length - 1].expectedYen as number;
+  return first < last ? "増加" : first > last ? "減少" : "横ばい";
+}
+
 /**
  * The explanation may use only the statistical output and the JMA forecast it is given. It must not invent figures
  * or factors that are not in the input.
@@ -18,12 +26,15 @@ export function buildExplanationMessages(input: {
   jma: JmaForecastSummary[] | null;
   adjustment: WeatherAdjustment;
 }): ExplanationMessage[] {
+  const salesDirection = forecastDirection(input.days);
+  const firstForecast = input.days.find((day) => day.expectedYen !== null);
+  const weatherShiftDirection = firstForecast?.weatherShiftYen === undefined || firstForecast?.weatherShiftYen === null || firstForecast.weatherShiftYen === 0 ? null : firstForecast.weatherShiftYen > 0 ? "増加" : "減少";
   const system = `あなたは売上分析の説明役です。与えられた統計の結果と気象庁の予報だけを根拠に、翌週の売上予測の要因を日本語の業務文で説明します。
 書き方の規則は次のとおりです。
 - 3文だけを書き、各文を句点で終えます。改行、見出し、箇条書き、前置きは書きません。各文は80字以内にします。
 - 金額は入力にある値だけを使い、「○○円」の形で書きます。差額、減少率、合計、平均を計算して書いてはいけません。日ごとの金額を並べず、expectedYen に値がある日のうち最初の日と最後の日の金額だけを書きます。
-- 売上の向きは、その最初の日と最後の日を比べて、増えるか減るかを書きます。
-- 気象による補正は、expectedYen に値がある日のうち最初の日の weatherShiftYen だけを使います。weatherShiftYen が負のときは「気象による補正は○円の減少です。」、正のときは「気象による補正は○円の増加です。」と書きます。○には weatherShiftYen の絶対値を円の数字で書きます。例：「気象による補正は747円の減少です。」
+- 売上の向きは入力された salesDirection をそのまま使います。「横ばい」は「同じ金額で横ばい」と書き、salesDirection が null のときは増減を書きません。
+- 気象による補正は入力された weatherShiftDirection を使います。null のときは増減を書きません。
 - weatherAdjustment.applied が false のときは、気象による補正を行っていないと書き、気象が売上の金額に影響したとは書きません。
 - expectedYen が null の日は、予測がないと書き、金額を推定してはいけません。
 - 入力にない原因（イベント、祝日、キャンペーン、天候以外の要因など）を書いてはいけません。
@@ -45,6 +56,8 @@ export function buildExplanationMessages(input: {
       sampleDays: input.sampleDays,
       days: input.days,
       weatherAdjustment: input.adjustment,
+      salesDirection: salesDirection ?? (input.days.filter((day) => day.expectedYen !== null).length === 1 ? "横ばい" : null),
+      weatherShiftDirection,
     },
     jmaForecast: input.jma,
   });

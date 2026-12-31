@@ -72,9 +72,9 @@ export type AdSiteAccessChartData = {
 } & Record<AdChannelId, number | null>;
 
 type AdSiteAccessViewProps = {
+  lowestCostPerPurchase?: number | null;
   channelFilter: ChannelFilter;
   chartData: AdSiteAccessChartData[];
-  lowestCostPerPurchase: number | null;
   onChannelFilterChange: (filter: ChannelFilter) => void;
   rows: ChannelRow[];
   salesLabel: string;
@@ -87,7 +87,6 @@ type AdSiteAccessViewProps = {
 export function AdSiteAccessView({
   channelFilter,
   chartData,
-  lowestCostPerPurchase,
   onChannelFilterChange,
   rows,
   salesLabel,
@@ -290,18 +289,10 @@ export function AdSiteAccessView({
                 <th className="py-2 pr-3 text-right font-medium">表示回数</th>
                 <th className="py-2 pr-3 text-right font-medium">クリック</th>
                 <th className="py-2 pr-3 text-right font-medium">サイト訪問</th>
-                <th className="py-2 pr-3 text-right font-medium">前売り購入</th>
-                <th className="py-2 text-right font-medium">
-                  購入1件あたり費用
-                </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => {
-                const lowest =
-                  rows.length > 1 &&
-                  row.costPerPurchase !== null &&
-                  row.costPerPurchase === lowestCostPerPurchase;
                 return (
                   <tr
                     key={row.channelId}
@@ -330,19 +321,6 @@ export function AdSiteAccessView({
                     </td>
                     <td className="py-2 pr-3 text-right tabular-nums">
                       {formatNumber(row.siteVisits)}
-                    </td>
-                    <td className="py-2 pr-3 text-right tabular-nums">
-                      {formatNumber(row.advancePurchases)}
-                    </td>
-                    <td className="py-2 text-right tabular-nums">
-                      {row.costPerPurchase === null
-                        ? "—"
-                        : formatYen(row.costPerPurchase)}
-                      {lowest ? (
-                        <span className="ml-2 rounded bg-[#F2C46D] px-1.5 py-0.5 text-xs text-[#1B2A41]">
-                          最も低い
-                        </span>
-                      ) : null}
                     </td>
                   </tr>
                 );

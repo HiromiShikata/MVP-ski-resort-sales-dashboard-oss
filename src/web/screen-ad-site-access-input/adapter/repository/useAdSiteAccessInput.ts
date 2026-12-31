@@ -4,6 +4,7 @@ import type { AdSiteAccessRecord } from "../../../../domain/ad-site-access/ad-si
 
 export function useAdSiteAccessInput(facilityId: string) {
   const [recordDate, setRecordDate] = useState("");
+  const [channel, setChannel] = useState<"google" | "yahoo" | "meta" | "line" | "flyer" | "organic">("google");
   const [adCostYen, setAdCostYen] = useState("");
   const [impressionCount, setImpressionCount] = useState("");
   const [clickCount, setClickCount] = useState("");
@@ -47,6 +48,7 @@ export function useAdSiteAccessInput(facilityId: string) {
 
   const reset = () => {
     setRecordDate("");
+    setChannel("google");
     setAdCostYen("");
     setImpressionCount("");
     setClickCount("");
@@ -68,9 +70,10 @@ export function useAdSiteAccessInput(facilityId: string) {
         body: JSON.stringify({
           facilityId,
           recordDate,
-          adCostYen: Number(adCostYen),
-          impressionCount: Number(impressionCount),
-          clickCount: Number(clickCount),
+          channel,
+          adCostYen: channel === "organic" ? null : Number(adCostYen),
+          impressionCount: channel === "organic" ? null : Number(impressionCount),
+          clickCount: channel === "organic" ? null : Number(clickCount),
           siteSessionCount: Number(siteSessionCount),
         }),
       });
@@ -100,6 +103,7 @@ export function useAdSiteAccessInput(facilityId: string) {
 
   return {
     recordDate,
+    channel,
     adCostYen,
     impressionCount,
     clickCount,
@@ -108,6 +112,7 @@ export function useAdSiteAccessInput(facilityId: string) {
     submitting,
     error,
     setRecordDate,
+    setChannel,
     setAdCostYen,
     setImpressionCount,
     setClickCount,

@@ -19,7 +19,6 @@ const meta = {
   args: {
     channelFilter: "all",
     chartData: [chartData],
-    lowestCostPerPurchase: null,
     onChannelFilterChange: () => undefined,
     rows: adChannels.map(({ id, name }) => ({
       channelId: id,
@@ -28,8 +27,6 @@ const meta = {
       impressions: null,
       clicks: null,
       siteVisits: 0,
-      advancePurchases: 0,
-      costPerPurchase: null,
     })),
     salesLabel: "前売り購入（全体）",
     sessionsLabel: "サイト訪問（全体）",

@@ -45,6 +45,7 @@ function toResponse(record: AdSiteAccessRecord) {
     id: record.id,
     facilityId: record.facilityId,
     recordDate: record.recordDate,
+    channel: record.channel,
     adCostYen: record.adCostYen,
     impressionCount: record.impressionCount,
     clickCount: record.clickCount,
