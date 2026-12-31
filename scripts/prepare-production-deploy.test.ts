@@ -192,7 +192,7 @@ describe("prepare-production-deploy", () => {
     expect(dryRun.output).toContain('SEASON_PASS_SALES_PLAN_RELEASED: "true"');
     expect(dryRun.output).toContain('AREA_VISITOR_FORECAST_RELEASED: "true"');
     expect(dryRun.output).toContain('REGISTRATION_GUIDANCE_RELEASED: "true"');
-  }, 60000);
+  });
 
   it("rejects an unknown mode without changing files", () => {
     const fixture = createFixture();
