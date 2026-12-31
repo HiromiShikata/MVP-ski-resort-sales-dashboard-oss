@@ -77,7 +77,7 @@ export function AdvanceTicketLeadTimeView({ data, guidance = null }: AdvanceTick
           </CardHeader>
           <CardContent>
             <div className="h-64 w-full">
-              <div className="sr-only">{data.cumulative.map((point) => <span key={point.daysFromSeasonStart}><span>{point.thisSeasonTickets === null ? "—" : point.thisSeasonTickets}</span><span>{point.lastSeasonTickets === null ? "—" : point.lastSeasonTickets}</span></span>)}</div>
+              <div className="sr-only">{data.cumulative.map((point) => `${point.thisSeasonTickets === null ? "—" : point.thisSeasonTickets} ${point.lastSeasonTickets === null ? "—" : point.lastSeasonTickets}`).join(" ")}</div>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={[...data.cumulative]} margin={{ top: 8, right: 16, bottom: 0, left: 8 }}>
                   <CartesianGrid stroke={colors.line} strokeDasharray="3 3" vertical={false} />
