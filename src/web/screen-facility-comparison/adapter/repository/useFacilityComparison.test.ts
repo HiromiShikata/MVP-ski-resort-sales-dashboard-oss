@@ -1,69 +1,49 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { FacilityComparison } from "../../domain/facility-comparison";
-import { useFacilityComparison } from "./useFacilityComparison";
+import { describe, expect, it } from "vitest";
+import { loadFacilityComparisonRecords } from "./useFacilityComparison";
 
-const reactState = vi.hoisted(() => ({ slots: [] as { value: unknown }[], cursor: 0 }));
+type FakeResponse = { ok: boolean; status: number; json(): Promise<unknown> };
 
-vi.mock("react", () => ({
-  useState<T>(initial: T) {
-    const index = reactState.cursor;
-    reactState.cursor += 1;
-    if (reactState.slots[index] === undefined) reactState.slots[index] = { value: initial };
-    const slot = reactState.slots[index];
-    const setValue = (next: T | ((previous: T) => T)) => {
-      slot.value = typeof next === "function" ? (next as (previous: T) => T)(slot.value as T) : next;
-    };
-    return [slot.value as T, setValue] as const;
-  },
-  useCallback<T extends (...arguments_: never[]) => unknown>(callback: T) {
-    return callback;
-  },
-  useEffect(effect: () => void) {
-    effect();
-  },
-  useMemo<T>(factory: () => T) {
-    return factory();
-  },
-}));
-
-const flushMicrotasks = () => new Promise((resolve) => setTimeout(resolve, 0));
-
-function useComparisonUnderTest(): FacilityComparison | null {
-  reactState.cursor = 0;
-  return useFacilityComparison("facility-a", 30);
+function jsonResponse(body: unknown, status = 200): FakeResponse {
+  return { ok: status >= 200 && status < 300, status, json: async () => body };
 }
 
-describe("useFacilityComparison", () => {
-  beforeEach(() => {
-    reactState.slots.length = 0;
-    reactState.cursor = 0;
+describe("loadFacilityComparisonRecords", () => {
+  it("reads sales and advance tickets of every given facility and joins them", async () => {
+    const requested: string[] = [];
+    const fetchJson = async (url: string): Promise<FakeResponse> => {
+      requested.push(url);
+      if (url.includes("/api/sales-records")) return jsonResponse({ records: [{ date: "2026-12-31", facilityId: url.includes("a%20b") ? "a b" : "other", category: "liftTicket", salesYen: 1000, visitorCount: null }] });
+      return jsonResponse({ records: [{ facilityId: "other", usageDate: "2026-12-30", amountYen: 500 }] });
+    };
+
+    const loaded = await loadFacilityComparisonRecords(["a b", "other"], fetchJson);
+
+    expect(requested).toEqual(expect.arrayContaining([
+      expect.stringContaining("/api/sales-records?facilityId=a%20b"),
+      expect.stringContaining("/api/advance-tickets?facilityId=other"),
+    ]));
+    expect(loaded.records).toHaveLength(2);
+    expect(loaded.advanceTickets).toEqual([
+      { facilityId: "other", usageDate: "2026-12-30", amountYen: 500 },
+      { facilityId: "other", usageDate: "2026-12-30", amountYen: 500 },
+    ]);
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
+  it("returns empty records without requesting anything when no facility is given", async () => {
+    const requested: string[] = [];
+    const loaded = await loadFacilityComparisonRecords([], async (url) => {
+      requested.push(url);
+      return jsonResponse({});
+    });
+
+    expect(requested).toEqual([]);
+    expect(loaded).toEqual({ records: [], advanceTickets: [] });
   });
 
-  it("fetches registered sales and exposes their sales and visitor totals", async () => {
-    const fetchMock = vi.fn(() =>
-      Promise.resolve(
-        Response.json({
-          records: [
-            { date: "2026-12-18", facilityId: "facility-a", category: "lift_ticket", salesYen: 120000, visitorCount: 100 },
-            { date: "2026-12-19", facilityId: "facility-a", category: "shop", salesYen: 80000, visitorCount: 50 },
-          ],
-        }),
-      ),
-    );
-    vi.stubGlobal("fetch", fetchMock);
+  it("rejects when a facility's sales request is refused, so no partial comparison is shown", async () => {
+    const fetchJson = async (url: string): Promise<FakeResponse> =>
+      url.includes("/api/sales-records") ? jsonResponse({ error: "forbidden" }, 403) : jsonResponse({ records: [] });
 
-    expect(useComparisonUnderTest()).toBeNull();
-    await flushMicrotasks();
-
-    const comparison = useComparisonUnderTest();
-    expect(comparison).not.toBeNull();
-    const selectedRow = comparison?.rows.find((row) => row.facilityId === "facility-a");
-    expect(selectedRow?.salesManYen).toBe(20);
-    expect(selectedRow?.visitorCount).toBe(150);
-    expect(fetchMock).toHaveBeenCalledWith("/00000000-0000-4000-8000-000000000000/api/sales-records?facilityId=facility-a", { credentials: "same-origin" });
+    await expect(loadFacilityComparisonRecords(["facility-a"], fetchJson)).rejects.toThrow("売上の読み込みに失敗しました（HTTP 403）");
   });
 });

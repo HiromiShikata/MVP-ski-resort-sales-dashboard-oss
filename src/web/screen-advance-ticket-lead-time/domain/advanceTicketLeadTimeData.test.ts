@@ -1,35 +1,71 @@
 import { describe, expect, it } from "vitest";
 import { buildAdvanceTicketLeadTimeData, formatYearOverYearPercent } from "./advanceTicketLeadTimeData";
 
+const today = "2026-12-31";
 const tickets = [
   { id: "ticket-1", facilityId: "facility-a", purchaseDate: "2026-12-01", usageDate: "2026-12-10", ticketType: "full_day", ticketCount: 2, amountYen: 20_000 },
   { id: "ticket-2", facilityId: "facility-a", purchaseDate: "2026-12-08", usageDate: "2026-12-10", ticketType: "half_day", ticketCount: 3, amountYen: 15_000 },
   { id: "ticket-3", facilityId: "facility-a", purchaseDate: "2026-12-10", usageDate: "2026-12-10", ticketType: "full_day", ticketCount: 1, amountYen: 10_000 },
   { id: "ticket-4", facilityId: "facility-a", purchaseDate: "2025-12-01", usageDate: "2025-12-10", ticketType: "full_day", ticketCount: 4, amountYen: 40_000 },
+  { id: "ticket-5", facilityId: "facility-a", purchaseDate: "2026-12-28", usageDate: "2027-01-05", ticketType: "full_day", ticketCount: 5, amountYen: 50_000 },
+  { id: "ticket-6", facilityId: "facility-b", purchaseDate: "2026-12-01", usageDate: "2026-12-10", ticketType: "full_day", ticketCount: 9, amountYen: 90_000 },
 ];
 
 describe("buildAdvanceTicketLeadTimeData", () => {
-  it("computes lead-time shares from ticket quantities, not sales records", () => {
-    const data = buildAdvanceTicketLeadTimeData("facility-a", 30, tickets);
+  it("counts the current season from usage date with the lead time as the plain day difference, including a ticket used after the new year", () => {
+    const data = buildAdvanceTicketLeadTimeData("facility-a", 30, tickets, today);
 
     expect(data.buckets.map((bucket) => bucket.label)).toEqual(["8日以上前", "3〜7日前", "0〜2日前"]);
-    expect(data.buckets.map((bucket) => bucket.sharePercent)).toEqual([33, 50, 17]);
+    expect(data.buckets.map((bucket) => bucket.sharePercent)).toEqual([64, 0, 36]);
   });
 
-  it("returns seasonal cumulative counts, year-over-year percentage, and below-last-season status", () => {
-    const data = buildAdvanceTicketLeadTimeData("facility-a", 30, tickets);
+  it("places a ticket bought 2 days before use in the 0-2 day bucket", () => {
+    const data = buildAdvanceTicketLeadTimeData("facility-a", 30, [
+      { facilityId: "facility-a", purchaseDate: "2026-12-08", usageDate: "2026-12-10", ticketCount: 1 },
+    ], today);
 
-    expect(data.cumulative.some((point) => point.thisSeasonTickets !== null)).toBe(true);
-    expect(data.cumulative.some((point) => point.lastSeasonTickets !== null)).toBe(true);
-    expect(data.yearOverYearPercent).toBe(50);
+    expect(data.buckets.map((bucket) => bucket.sharePercent)).toEqual([0, 0, 100]);
+  });
+
+  it("draws cumulative counts by days from the season start and compares today with last season's same date", () => {
+    const data = buildAdvanceTicketLeadTimeData("facility-a", 30, tickets, today);
+    const dayPoint = (day: number) => data.cumulative[day];
+
+    expect(data.cumulative).toHaveLength(366);
+    expect(dayPoint(0)?.label).toBe("7/1");
+    expect(dayPoint(153)).toMatchObject({ daysFromSeasonStart: 153, thisSeasonTickets: 2, lastSeasonTickets: 4 });
+    expect(dayPoint(160)?.thisSeasonTickets).toBe(5);
+    expect(dayPoint(183)).toMatchObject({ thisSeasonTickets: 11, lastSeasonTickets: 4 });
+    expect(dayPoint(184)?.thisSeasonTickets).toBeNull();
+    expect(data.yearOverYearPercent).toBe(175);
     expect(data.isBelowLastSeason).toBe(false);
   });
 
+  it("reports below-last-season when today's cumulative count is under last season's", () => {
+    const data = buildAdvanceTicketLeadTimeData("facility-a", 30, [
+      { facilityId: "facility-a", purchaseDate: "2025-12-01", usageDate: "2025-12-10", ticketCount: 10 },
+      { facilityId: "facility-a", purchaseDate: "2026-12-01", usageDate: "2026-12-10", ticketCount: 4 },
+    ], today);
+
+    expect(data.yearOverYearPercent).toBe(-60);
+    expect(data.isBelowLastSeason).toBe(true);
+  });
+
   it("returns null calculated values when no tickets exist", () => {
-    const data = buildAdvanceTicketLeadTimeData("facility-a", 30, []);
+    const data = buildAdvanceTicketLeadTimeData("facility-a", 30, [], today);
 
     expect(data.buckets.every((bucket) => bucket.sharePercent === null)).toBe(true);
     expect(data.cumulative.every((point) => point.thisSeasonTickets === null && point.lastSeasonTickets === null)).toBe(true);
+    expect(data.yearOverYearPercent).toBeNull();
+    expect(data.isBelowLastSeason).toBe(false);
+  });
+
+  it("returns a null year-over-year value when the current season has no tickets", () => {
+    const data = buildAdvanceTicketLeadTimeData("facility-a", 30, [
+      { facilityId: "facility-a", purchaseDate: "2025-12-01", usageDate: "2025-12-10", ticketCount: 4 },
+    ], today);
+
+    expect(data.cumulative.every((point) => point.thisSeasonTickets === null)).toBe(true);
     expect(data.yearOverYearPercent).toBeNull();
   });
 });

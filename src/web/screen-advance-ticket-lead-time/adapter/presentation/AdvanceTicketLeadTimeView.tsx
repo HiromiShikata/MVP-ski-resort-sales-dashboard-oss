@@ -73,11 +73,11 @@ export function AdvanceTicketLeadTimeView({ data, guidance = null }: AdvanceTick
         <Card className="border-[#BDBFC3] bg-white lg:col-span-3">
           <CardHeader className="pb-3">
             <CardTitle className="font-serif text-base">前売り累計の推移 今シーズン vs 昨年</CardTitle>
-            <p className="text-xs text-[#565960]">開業日までの日数ごとの累計枚数</p>
+            <p className="text-xs text-[#565960]">シーズン開始からの日数ごとの累計枚数</p>
           </CardHeader>
           <CardContent>
             <div className="h-64 w-full">
-              <div className="sr-only">{data.cumulative.map((point) => <span key={point.label}><span>{point.thisSeasonTickets === null ? "—" : point.thisSeasonTickets}</span><span>{point.lastSeasonTickets === null ? "—" : point.lastSeasonTickets}</span></span>)}</div>
+              <div className="sr-only">{data.cumulative.map((point) => <span key={point.daysFromSeasonStart}><span>{point.thisSeasonTickets === null ? "—" : point.thisSeasonTickets}</span><span>{point.lastSeasonTickets === null ? "—" : point.lastSeasonTickets}</span></span>)}</div>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={[...data.cumulative]} margin={{ top: 8, right: 16, bottom: 0, left: 8 }}>
                   <CartesianGrid stroke={colors.line} strokeDasharray="3 3" vertical={false} />
@@ -115,7 +115,7 @@ export function AdvanceTicketLeadTimeView({ data, guidance = null }: AdvanceTick
             </div>
             <p className="mt-3 text-sm">
               <span className={data.isBelowLastSeason ? "font-semibold text-[#1B2A41]" : "font-semibold text-[#2F5E9E]"}>
-                {`開業日時点の前売り累計は前年比 ${yearOverYearText}`}
+                {`今日時点の前売り累計は前年比 ${yearOverYearText}（昨年の同じ月日までの累計と比べる）`}
               </span>
             </p>
           </CardContent>

@@ -8,8 +8,8 @@ import type { Role } from "../../domain/auth/permission";
 import { useEffect, useMemo } from "react";
 
 export default function FacilityComparisonScreen({ facilityId, periodDays, facilities = [], facilitiesLoaded = false, onOpen, onExampleQuestionsChange, role, registrationGuidanceReleased = false }: { facilityId: string; periodDays: number; facilities?: WebFacility[]; facilitiesLoaded?: boolean; onOpen?: (screen: import("../home/domain/screens").ScreenKey) => void; onExampleQuestionsChange?: (questions: readonly string[]) => void; role?: Role; registrationGuidanceReleased?: boolean }) {
-  const comparisonState = useFacilityComparisonState(facilityId);
-  const comparison = useMemo(() => facilityId === "" ? facilityComparisonAggregate("", periodDays, [], facilities) : comparisonState.isLoading || comparisonState.loadedFacilityId !== facilityId ? null : facilityComparisonAggregate(facilityId, periodDays, comparisonState.records, facilities), [comparisonState.isLoading, comparisonState.loadedFacilityId, comparisonState.records, facilityId, periodDays, facilities]);
+  const comparisonState = useFacilityComparisonState(facilityId, facilities);
+  const comparison = useMemo(() => facilityId === "" ? facilityComparisonAggregate("", periodDays, [], facilities) : comparisonState.isLoading || comparisonState.loadedFacilityId !== facilityId ? null : facilityComparisonAggregate(facilityId, periodDays, comparisonState.records, facilities, comparisonState.advanceTickets), [comparisonState.isLoading, comparisonState.loadedFacilityId, comparisonState.records, comparisonState.advanceTickets, facilityId, periodDays, facilities]);
   const examples = useMemo(() => {
     if (!registrationGuidanceReleased || comparison === null || comparisonState.isLoading || comparisonState.loadError !== null || comparisonState.loadedFacilityId !== facilityId) return [];
     return buildFacilityComparisonExamples(comparison);
