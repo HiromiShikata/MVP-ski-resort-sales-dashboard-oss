@@ -82,6 +82,7 @@ describe("AdSiteAccessView", () => {
     expect(html).toContain("前売り購入</th>");
     expect(html).toContain("購入1件あたり費用</th>");
     expect(html).toContain(">4</td>");
-    expect(html).toContain("¥2,500</td>");
+    expect(html).toContain("¥2,500");
+    expect(html).toContain("最も低い");
   });
 });

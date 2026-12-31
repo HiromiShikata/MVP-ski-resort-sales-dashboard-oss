@@ -299,6 +299,7 @@ export function AdSiteAccessView({
             <tbody>
               {rows.map((row) => {
                 const lowest =
+                  rows.length > 1 &&
                   row.costPerPurchase !== null &&
                   row.costPerPurchase === lowestCostPerPurchase;
                 return (
@@ -339,6 +340,11 @@ export function AdSiteAccessView({
                       {row.costPerPurchase === null
                         ? "—"
                         : formatYen(row.costPerPurchase)}
+                      {lowest ? (
+                        <span className="ml-2 rounded bg-[#F2C46D] px-1.5 py-0.5 text-xs text-[#1B2A41]">
+                          最も低い
+                        </span>
+                      ) : null}
                     </td>
                   </tr>
                 );
