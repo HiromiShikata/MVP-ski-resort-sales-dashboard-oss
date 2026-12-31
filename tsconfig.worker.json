@@ -8,7 +8,7 @@
     "noEmit": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    "types": ["@cloudflare/workers-types", "vite/client"],
+    "types": ["@cloudflare/workers-types", "vite/client", "node"],
     "resolveJsonModule": true
   },
   "include": ["src/worker", "src/shared", "src/domain", "src/adapter"]
