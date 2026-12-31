@@ -77,7 +77,7 @@ export function buildChannelRows(weeks: readonly AdWeek[], filter: ChannelFilter
 }
 
 export function summarizeWeeks(weeks: readonly AdWeek[], filter: ChannelFilter): WeekSummary[] {
-  return [...weeks].reverse().map((week) => {
+  return weeks.map((week) => {
     const selected = adChannels.filter(({ id }) => filter === "all" || filter === id).map(({ id }) => id);
     const spendByChannel = Object.fromEntries(adChannels.map(({ id }) => [id, selected.includes(id) ? week.channels[id].cost : null])) as Record<AdChannelId, number | null>;
     const totalSpend = sumNullable(selected.map((id) => week.channels[id].cost));

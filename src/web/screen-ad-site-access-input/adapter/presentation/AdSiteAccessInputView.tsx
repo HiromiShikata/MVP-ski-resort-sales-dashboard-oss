@@ -4,6 +4,14 @@ import type { WebFacility } from "../../../domain/facility";
 import { findFacilityName } from "../../../domain/facility";
 
 const numberFormat = new Intl.NumberFormat("ja-JP");
+const channelNames: Record<string, string> = {
+  google: "Google 広告",
+  yahoo: "Yahoo!広告",
+  meta: "Meta",
+  line: "LINE",
+  flyer: "チラシ",
+  organic: "広告以外",
+};
 
 type AdSiteAccessInputViewProps = {
   facilityId: string;
@@ -172,17 +180,19 @@ export function AdSiteAccessInputView({
             <tr className="border-b text-[#565960]">
               <th className="py-2">施設</th>
               <th>日付</th>
-              {selectedChannel !== "organic" ? <th>広告費</th> : null}
-              {selectedChannel !== "organic" ? <th>表示回数</th> : null}
-              {selectedChannel !== "organic" ? <th>クリック数</th> : null}
+              <th>経路</th>
+              <th>広告費</th>
+              <th>表示回数</th>
+              <th>クリック数</th>
               <th>サイトのアクセス数</th>
+              <th>前売り購入（件）</th>
               <th>登録日</th>
             </tr>
           </thead>
           <tbody>
             {records.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-4 text-center text-[#565960]">
+                <td colSpan={9} className="py-4 text-center text-[#565960]">
                   —
                 </td>
               </tr>
@@ -193,10 +203,12 @@ export function AdSiteAccessInputView({
                     {findFacilityName(facilities, record.facilityId)}
                   </td>
                   <td>{record.recordDate}</td>
-                  {selectedChannel !== "organic" ? <td>{record.adCostYen === null ? "—" : numberFormat.format(record.adCostYen)}</td> : null}
-                  {selectedChannel !== "organic" ? <td>{record.impressionCount === null ? "—" : numberFormat.format(record.impressionCount)}</td> : null}
-                  {selectedChannel !== "organic" ? <td>{record.clickCount === null ? "—" : numberFormat.format(record.clickCount)}</td> : null}
+                  <td>{channelNames[record.channel ?? ""] ?? record.channel ?? "—"}</td>
+                  <td>{record.adCostYen === null ? "—" : numberFormat.format(record.adCostYen)}</td>
+                  <td>{record.impressionCount === null ? "—" : numberFormat.format(record.impressionCount)}</td>
+                  <td>{record.clickCount === null ? "—" : numberFormat.format(record.clickCount)}</td>
                   <td>{numberFormat.format(record.siteSessionCount)}</td>
+                  <td>{record.advancePurchaseCount == null ? "—" : numberFormat.format(record.advancePurchaseCount)}</td>
                   <td>{registrationGuidanceReleased ? japaneseDateOfInstant(record.createdAtIso) : record.createdAtIso.slice(0, 10)}</td>
                 </tr>
               ))
