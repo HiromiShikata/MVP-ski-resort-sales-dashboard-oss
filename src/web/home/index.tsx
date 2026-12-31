@@ -21,6 +21,7 @@ import { buildScreenUrl, parseScreenRoute, urlNamesScreen } from "./domain/route
 import { canReadScreen, permissionAreaOf } from "./domain/screen-access";
 import { landingScreenKey } from "./domain/landing-screen";
 import { isReleasableScreenKey } from "../../domain/screen-release/screen-release";
+import { aiQuestionExamples } from "../ai-question/domain/ai-question-panel-state";
 
 function isReleasedScreenPath(
   screen: ScreenKey,
@@ -204,7 +205,7 @@ export function HomePage({
         areas={aiQuestionAreas}
         open={aiQuestionOpen}
         state={aiQuestion.state}
-        examples={registrationGuidanceReleased ? exampleQuestions : []}
+        examples={registrationGuidanceReleased ? exampleQuestions : aiQuestionExamples}
         onOpen={() => setAiQuestionOpen(true)}
         onClose={() => setAiQuestionOpen(false)}
         onSubmit={(question, areas) =>
