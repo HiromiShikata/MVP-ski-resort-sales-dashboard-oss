@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 import { D1AdSiteAccessRecordRepository } from "./D1AdSiteAccessRecordRepository";
-import { openMigratedDatabase } from "./sqlite-d1-double";
+import { openMigratedDatabase, readMigrationSql } from "./sqlite-d1-double";
 
 const openDatabases: DatabaseSync[] = [];
 
@@ -18,11 +18,12 @@ const base = {
   siteSessionCount: 120,
   createdAtIso: "2026-12-20T09:00:00.000Z",
   updatedAtIso: "2026-12-20T09:00:00.000Z",
+  channel: "google" as const,
 };
 
 describe("D1AdSiteAccessRecordRepository", () => {
   it("replaces the figures for the same facility and date and keeps the original id and creation time", async () => {
-    const { database, d1 } = openMigratedDatabase(["0001_init_auth.sql", "0003_create_facilities.sql", "0005_create_ad_site_access_record.sql"]);
+    const { database, d1 } = openMigratedDatabase(["0001_init_auth.sql", "0003_create_facilities.sql", "0005_create_ad_site_access_record.sql", "0013_create_ad_site_access_channel_record.sql"]);
     openDatabases.push(database);
     database.exec("INSERT INTO facilities (id, tenant_id, name, facility_type, jma_area_code, created_at) VALUES ('facility-1', 'tenant-umino', '北の森', 'ski_resort', '200000', '2026-12-01T00:00:00.000Z')");
     const repository = new D1AdSiteAccessRecordRepository(d1 as unknown as D1Database);
@@ -51,13 +52,25 @@ describe("D1AdSiteAccessRecordRepository", () => {
       UNIQUE (facility_id, record_date, channel)
     )`);
     const repository = new D1AdSiteAccessRecordRepository(d1 as unknown as D1Database);
-    const google = { ...base, channel: "google", id: "ad-google" };
-    const line = { ...base, channel: "line", id: "ad-line", adCostYen: 20000 };
+    const google = { ...base, channel: "google" as const, id: "ad-google" };
+    const line = { ...base, channel: "line" as const, id: "ad-line", adCostYen: 20000 };
 
     await repository.upsert(google);
     await repository.upsert(line);
 
     expect(await repository.findByFacilityId("facility-1")).toEqual(expect.arrayContaining([google, line]));
     expect((await repository.findByFacilityId("facility-1"))).toHaveLength(2);
+  });
+
+  it("copies legacy rows into the google channel when the channel migration is applied", async () => {
+    const { database, d1 } = openMigratedDatabase(["0001_init_auth.sql", "0003_create_facilities.sql", "0005_create_ad_site_access_record.sql"]);
+    openDatabases.push(database);
+    database.exec("INSERT INTO facilities (id, tenant_id, name, facility_type, jma_area_code, created_at) VALUES ('facility-1', 'tenant-umino', '北の森', 'ski_resort', '200000', '2026-12-01T00:00:00.000Z')");
+    database.exec("INSERT INTO ad_site_access_record (id, facility_id, record_date, ad_cost_yen, impression_count, click_count, site_session_count, created_at, updated_at) VALUES ('legacy-1', 'facility-1', '2026-12-20', 10000, 500, 20, 120, '2026-12-20T09:00:00.000Z', '2026-12-20T09:00:00.000Z')");
+    database.exec(readMigrationSql("0013_create_ad_site_access_channel_record.sql"));
+
+    const repository = new D1AdSiteAccessRecordRepository(d1 as unknown as D1Database);
+
+    expect(await repository.findByFacilityId("facility-1")).toEqual([{ ...base, id: "legacy-1" }]);
   });
 });

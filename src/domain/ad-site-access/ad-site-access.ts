@@ -7,7 +7,7 @@ export type AdSiteAccessChannel = (typeof adSiteAccessChannels)[number];
 export type AdSiteAccessInput = {
   facilityId: string;
   recordDate: string;
-  channel?: string;
+  channel?: AdSiteAccessChannel;
   adCostYen: number | null;
   impressionCount: number | null;
   clickCount: number | null;

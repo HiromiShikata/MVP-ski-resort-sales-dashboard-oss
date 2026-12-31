@@ -3,6 +3,39 @@ import { buildExplanationMessages, explanationModelId, forecastDirection } from 
 import { isWithinWorkersAiInputBudget } from "../workers-ai/input-budget";
 
 describe("buildExplanationMessages", () => {
+  it.each([
+    {
+      name: "flat forecast",
+      days: [
+        { date: "2026-12-20", expectedYen: 100, lowYen: 80, highYen: 120, weatherShiftYen: 0 },
+        { date: "2026-12-21", expectedYen: 100, lowYen: 80, highYen: 120, weatherShiftYen: null },
+      ],
+      expectedSentence: "翌週の売上は【翌週の額】円で横ばいと見込まれます。",
+      expectedSalesDirection: "横ばい",
+      expectedWeatherShiftDirection: null,
+      expectedWeatherSentence: "気象による補正は0円です。",
+    },
+    {
+      name: "decrease forecast with zero weather shift",
+      days: [
+        { date: "2026-12-20", expectedYen: 200, lowYen: 180, highYen: 220, weatherShiftYen: 0 },
+        { date: "2026-12-21", expectedYen: 100, lowYen: 80, highYen: 120, weatherShiftYen: 0 },
+      ],
+      expectedSentence: "翌週の売上は【最初の日の額】円から【最後の日の額】円へ減少すると見込まれます。",
+      expectedSalesDirection: "減少",
+      expectedWeatherShiftDirection: null,
+      expectedWeatherSentence: "気象による補正は0円です。",
+    },
+  ])("uses direction-specific sentence templates for $name", ({ days, expectedSentence, expectedSalesDirection, expectedWeatherShiftDirection, expectedWeatherSentence }) => {
+    const messages = buildExplanationMessages({ facilityName: "施設", sampleDays: 28, days, jma: null, adjustment: { applied: true, slopeYenPerCelsius: 100, meanObservedMaxCelsius: 0, sampleDays: 5 } });
+    const payload = JSON.parse(messages[1].content) as { statisticalForecast: { salesDirection?: string; weatherShiftDirection?: string | null } };
+
+    expect(messages[0].content).toContain(expectedSentence);
+    expect(messages[0].content).toContain(expectedWeatherSentence);
+    expect(payload.statisticalForecast.salesDirection).toBe(expectedSalesDirection);
+    expect(payload.statisticalForecast.weatherShiftDirection).toBe(expectedWeatherShiftDirection);
+  });
+
   it("passes the computed sales and weather directions to the model", () => {
     const messages = buildExplanationMessages({
       facilityName: "施設",
