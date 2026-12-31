@@ -56,7 +56,7 @@ export function buildExplanationMessages(input: {
       sampleDays: input.sampleDays,
       days: input.days,
       weatherAdjustment: input.adjustment,
-      salesDirection: salesDirection ?? (input.days.filter((day) => day.expectedYen !== null).length === 1 ? "横ばい" : null),
+      salesDirection,
       weatherShiftDirection,
     },
     jmaForecast: input.jma,

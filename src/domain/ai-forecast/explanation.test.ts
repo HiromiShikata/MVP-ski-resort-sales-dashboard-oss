@@ -68,7 +68,7 @@ describe("buildExplanationMessages", () => {
       sampleDays: 28,
       days: [{ date: "2026-12-20", expectedYen: 100, lowYen: 80, highYen: 120, weatherShiftYen: null }],
       weatherAdjustment: { applied: false, reason: "理由", sampleDays: 0 },
-      salesDirection: "横ばい",
+      salesDirection: null,
       weatherShiftDirection: null,
     });
   });
