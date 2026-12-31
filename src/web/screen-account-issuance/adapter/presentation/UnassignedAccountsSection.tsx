@@ -17,7 +17,7 @@ export function UnassignedAccountsSection({ accounts, roles, facilities, onAssig
   if (accounts.length === 0 && error === null) return null;
   const assignableRoles = roles.filter((role) => role.kind !== "super_admin");
   return (
-    <section className="rounded-lg border border-[#E9C46A] bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-[#E9C46A] bg-white p-5 shadow-xs">
       <h2 className="mb-4 text-lg font-semibold">所属のないアカウント</h2>
       {error !== null && (
         <p role="alert" className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">

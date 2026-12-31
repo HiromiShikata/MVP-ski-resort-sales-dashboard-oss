@@ -31,7 +31,7 @@ const growthColumns: {
 export function RevenueCheckSection({ data }: { data: AreaVisitorForecast }) {
   const summary = summarizeRevenueGrowthCheck(data.revenueCheck.rows);
   return (
-    <section className="rounded-lg border border-[#BDBFC3] bg-white p-4 shadow-sm">
+    <section className="rounded-lg border border-[#BDBFC3] bg-white p-4 shadow-xs">
       <h3 className="mb-3 font-serif text-base font-bold">売上確認</h3>
       <div className="min-w-0">
         <table className="w-full table-fixed border-collapse text-sm">
