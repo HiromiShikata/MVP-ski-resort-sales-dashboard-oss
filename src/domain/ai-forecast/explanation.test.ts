@@ -21,7 +21,7 @@ describe("buildExplanationMessages", () => {
         { date: "2026-12-20", expectedYen: 200, lowYen: 180, highYen: 220, weatherShiftYen: 0 },
         { date: "2026-12-21", expectedYen: 100, lowYen: 80, highYen: 120, weatherShiftYen: 0 },
       ],
-      expectedSentence: "翌週の売上は【最初の日の額】円から【最後の日の額】円へ減少すると見込まれます。",
+      expectedSentence: "翌週の1日の売上は【最初の日の額】円から【最後の日の額】円へ減少すると見込まれます。",
       expectedSalesDirection: "減少",
       expectedWeatherShiftDirection: null,
       expectedWeatherSentence: "気象による補正は0円です。",
