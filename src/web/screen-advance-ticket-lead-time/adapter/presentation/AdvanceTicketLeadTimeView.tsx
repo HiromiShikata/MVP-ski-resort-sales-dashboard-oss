@@ -22,6 +22,9 @@ type AdvanceTicketLeadTimeViewProps = {
 export function AdvanceTicketLeadTimeView({ data, guidance = null }: AdvanceTicketLeadTimeViewProps) {
   const largestShare = Math.max(...data.buckets.map((bucket) => bucket.sharePercent ?? 0));
   const yearOverYearText = data.yearOverYearPercent === null ? "—" : formatYearOverYearPercent(data.yearOverYearPercent);
+  const latestCurrentSeasonDay = data.cumulative.reduce((latestDay, point) => (
+    point.thisSeasonTickets === null ? latestDay : point.daysFromSeasonStart
+  ), -1);
 
   return (
     <div className="grid gap-4 text-[#1B2A41]">
@@ -99,7 +102,17 @@ export function AdvanceTicketLeadTimeView({ data, guidance = null }: AdvanceTick
                     name="今シーズン"
                     stroke={colors.primary}
                     strokeWidth={2.5}
-                    dot={{ r: 3, fill: colors.primary }}
+                    dot={(props) => props.payload.daysFromSeasonStart === latestCurrentSeasonDay ? (
+                      <circle
+                        key={props.payload.daysFromSeasonStart}
+                        cx={props.cx}
+                        cy={props.cy}
+                        r={3}
+                        fill={colors.primary}
+                      />
+                    ) : (
+                      <g key={props.payload.daysFromSeasonStart} />
+                    )}
                   />
                   <Line
                     type="monotone"

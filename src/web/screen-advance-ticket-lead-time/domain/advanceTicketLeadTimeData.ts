@@ -6,8 +6,6 @@ type AdvanceTicket = { facilityId: string; purchaseDate: string; usageDate: stri
 
 const DAY_MS = 86_400_000;
 const JAPAN_OFFSET_MS = 9 * 3_600_000;
-const SEASON_POINT_COUNT = 366;
-
 const bucketDefinitions = [
   { key: "8-plus-days" as const, label: "8日以上前" },
   { key: "3-7-days" as const, label: "3〜7日前" },
@@ -22,6 +20,10 @@ function seasonStartYear(date: string): number {
 
 function seasonStartDate(startYear: number): string {
   return `${startYear}-07-01`;
+}
+
+function seasonLengthDays(startYear: number): number {
+  return dayDifference(seasonStartDate(startYear + 1), seasonStartDate(startYear));
 }
 
 function dayDifference(later: string, earlier: string): number {
@@ -40,9 +42,9 @@ function cumulativeTicketsBySeasonDay(tickets: readonly AdvanceTicket[], startYe
   const seasonTickets = tickets.filter((record) => seasonStartYear(record.usageDate) === startYear);
   if (seasonTickets.length === 0) return null;
   const start = seasonStartDate(startYear);
-  const perDay = new Array<number>(SEASON_POINT_COUNT).fill(0);
+  const perDay = new Array<number>(seasonLengthDays(startYear)).fill(0);
   for (const record of seasonTickets) {
-    const day = Math.min(Math.max(dayDifference(record.purchaseDate, start), 0), SEASON_POINT_COUNT - 1);
+    const day = Math.min(Math.max(dayDifference(record.purchaseDate, start), 0), perDay.length - 1);
     perDay[day] += record.ticketCount;
   }
   let running = 0;
@@ -75,7 +77,9 @@ export function buildAdvanceTicketLeadTimeData(
   const thisSeasonRunning = cumulativeTicketsBySeasonDay(tickets, currentStartYear);
   const lastSeasonRunning = cumulativeTicketsBySeasonDay(tickets, lastStartYear);
   const thisSeasonSeries = thisSeasonRunning === null ? null : thisSeasonRunning.map((count, day) => (day <= todayIndex ? count : null));
-  const lastSeasonLength = dayDifference(seasonStartDate(currentStartYear), seasonStartDate(lastStartYear));
+  const currentSeasonLength = seasonLengthDays(currentStartYear);
+  const lastSeasonLength = seasonLengthDays(lastStartYear);
+  const seasonPointCount = Math.max(currentSeasonLength, lastSeasonLength);
   const lastSeasonSeries = lastSeasonRunning === null ? null : lastSeasonRunning.map((count, day) => (day < lastSeasonLength ? count : null));
 
   const lastSameDate = new Date(Date.UTC(Number(today.slice(0, 4)) - 1, Number(today.slice(5, 7)) - 1, Number(today.slice(8, 10)))).toISOString().slice(0, 10);
@@ -86,7 +90,7 @@ export function buildAdvanceTicketLeadTimeData(
     ? Math.round(((thisCumulative - lastCumulative) / lastCumulative) * 100)
     : null;
 
-  const cumulative = Array.from({ length: SEASON_POINT_COUNT }, (_, day): CumulativeAdvanceSalesPoint => {
+  const cumulative = Array.from({ length: seasonPointCount }, (_, day): CumulativeAdvanceSalesPoint => {
     const date = addDays(currentStart, day);
     return {
       daysFromSeasonStart: day,
