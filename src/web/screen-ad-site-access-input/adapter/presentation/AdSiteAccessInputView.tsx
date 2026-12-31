@@ -179,20 +179,20 @@ export function AdSiteAccessInputView({
           <thead>
             <tr className="border-b text-[#565960]">
               <th className="py-2">施設</th>
-              <th>日付</th>
-              <th>経路</th>
-              <th>広告費</th>
-              <th>表示回数</th>
-              <th>クリック数</th>
-              <th>サイトのアクセス数</th>
-              <th>前売り購入（件）</th>
-              <th>登録日</th>
+              <th className="px-2">日付</th>
+              <th className="px-2">経路</th>
+              <th className="px-2">広告費</th>
+              <th className="px-2">表示回数</th>
+              <th className="px-2">クリック数</th>
+              <th className="px-2">サイトのアクセス数</th>
+              <th className="px-2">前売り購入（件）</th>
+              <th className="px-2">登録日</th>
             </tr>
           </thead>
           <tbody>
             {records.length === 0 ? (
               <tr>
-                <td colSpan={9} className="py-4 text-center text-[#565960]">
+                <td colSpan={9} className="px-2 py-4 text-center text-[#565960]">
                   —
                 </td>
               </tr>
@@ -202,14 +202,14 @@ export function AdSiteAccessInputView({
                   <td className="py-2">
                     {findFacilityName(facilities, record.facilityId)}
                   </td>
-                  <td>{record.recordDate}</td>
-                  <td>{channelNames[record.channel ?? ""] ?? record.channel ?? "—"}</td>
-                  <td>{record.adCostYen === null ? "—" : numberFormat.format(record.adCostYen)}</td>
-                  <td>{record.impressionCount === null ? "—" : numberFormat.format(record.impressionCount)}</td>
-                  <td>{record.clickCount === null ? "—" : numberFormat.format(record.clickCount)}</td>
-                  <td>{numberFormat.format(record.siteSessionCount)}</td>
-                  <td>{record.advancePurchaseCount == null ? "—" : numberFormat.format(record.advancePurchaseCount)}</td>
-                  <td>{registrationGuidanceReleased ? japaneseDateOfInstant(record.createdAtIso) : record.createdAtIso.slice(0, 10)}</td>
+                  <td className="px-2">{record.recordDate}</td>
+                  <td className="px-2">{channelNames[record.channel ?? ""] ?? record.channel ?? "—"}</td>
+                  <td className="px-2">{record.adCostYen === null ? "—" : numberFormat.format(record.adCostYen)}</td>
+                  <td className="px-2">{record.impressionCount === null ? "—" : numberFormat.format(record.impressionCount)}</td>
+                  <td className="px-2">{record.clickCount === null ? "—" : numberFormat.format(record.clickCount)}</td>
+                  <td className="px-2">{numberFormat.format(record.siteSessionCount)}</td>
+                  <td className="px-2">{record.advancePurchaseCount == null ? "—" : numberFormat.format(record.advancePurchaseCount)}</td>
+                  <td className="px-2">{registrationGuidanceReleased ? japaneseDateOfInstant(record.createdAtIso) : record.createdAtIso.slice(0, 10)}</td>
                 </tr>
               ))
             )}
