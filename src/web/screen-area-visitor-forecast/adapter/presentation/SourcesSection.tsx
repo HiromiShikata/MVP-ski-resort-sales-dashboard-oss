@@ -63,7 +63,7 @@ export function SourcesSection({ data }: { data: AreaVisitorForecast }) {
     },
   ];
   return (
-    <section className="min-w-0 rounded-lg border border-[#BDBFC3] bg-white p-4 shadow-xs">
+    <section className="min-w-0 rounded-lg border border-[#BDBFC3] bg-white p-4 shadow-sm">
       <h3 className="mb-3 font-serif text-base font-bold">出典</h3>
       <ul className="grid gap-3 text-sm">
         {sources.map((source) => (

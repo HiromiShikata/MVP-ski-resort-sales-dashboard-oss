@@ -43,7 +43,7 @@ export function AiQuestionPanelView({
   }
   return (
     <aside
-      className={`${AI_QUESTION_PANEL_PLACEMENT_CLASS} flex w-full min-w-0 flex-col rounded-lg border border-[#BDBFC3] bg-white text-[#1B2A41] shadow-xs md:sticky md:top-4 md:w-80 md:shrink-0 md:self-start ${AI_QUESTION_PANEL_HEIGHT_CLASS}`}
+      className={`${AI_QUESTION_PANEL_PLACEMENT_CLASS} flex w-full min-w-0 flex-col rounded-lg border border-[#BDBFC3] bg-white text-[#1B2A41] shadow-sm md:sticky md:top-4 md:w-80 md:shrink-0 md:self-start ${AI_QUESTION_PANEL_HEIGHT_CLASS}`}
       aria-label="AI に質問"
     >
       <div className="flex items-center justify-between border-b border-[#E3E5E8] px-5 py-4">

@@ -128,7 +128,7 @@ export function AccountIssuanceView({
         </p>
       )}
       <div className="grid gap-5 lg:grid-cols-[repeat(2,minmax(0,1fr))]">
-        <div className="rounded-lg border bg-white p-5 shadow-xs">
+        <div className="rounded-lg border bg-white p-5 shadow-sm">
           <h3 className="mb-4 text-lg font-semibold">アカウントを発行</h3>
           <form className="grid gap-4" onSubmit={(event) => void submit(event)}>
             <label className="grid gap-1 text-sm">
@@ -218,7 +218,7 @@ export function AccountIssuanceView({
           </form>
         </div>
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
-          <div className="rounded-lg border bg-white p-5 shadow-xs">
+          <div className="rounded-lg border bg-white p-5 shadow-sm">
             <h3 className="mb-3 text-lg font-semibold">初期パスワード</h3>
             {issued.length > 0 && !registrationGuidanceReleased ? (
               <div className="flex flex-wrap items-center gap-2">
@@ -289,7 +289,7 @@ export function AccountIssuanceView({
             )}
           </div>
           {!registrationGuidanceReleased && (
-            <div className="rounded-lg border bg-white p-5 shadow-xs">
+            <div className="rounded-lg border bg-white p-5 shadow-sm">
               <h3 className="mb-3 text-lg font-semibold">CSVで発行</h3>
               <input type="file" accept=".csv,text/csv" className="w-full min-w-0 max-w-full" onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -302,7 +302,7 @@ export function AccountIssuanceView({
           )}
         </div>
       </div>
-      {registrationGuidanceReleased && <div className="min-w-0 rounded-lg border bg-white p-5 shadow-xs">
+      {registrationGuidanceReleased && <div className="min-w-0 rounded-lg border bg-white p-5 shadow-sm">
         <h3 className="mb-3 text-lg font-semibold">CSVで発行</h3>
         <CsvImportGuide
           description="1行目は見出しで、次の順に書きます。1行が1アカウントです。値にカンマは使えません。"
@@ -326,7 +326,7 @@ export function AccountIssuanceView({
           </ul>
         )}
       </div>}
-      <div className="overflow-x-auto rounded-lg border bg-white p-5 shadow-xs">
+      <div className="overflow-x-auto rounded-lg border bg-white p-5 shadow-sm">
         <h3 className="mb-3 text-lg font-semibold">発行したアカウント</h3>
         <table className="w-full whitespace-nowrap text-left text-sm">
           <thead>

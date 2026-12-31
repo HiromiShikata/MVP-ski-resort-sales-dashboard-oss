@@ -14,7 +14,7 @@ export function AccuracySection({ data }: { data: AreaVisitorForecast }) {
     methods.includes(row.method),
   );
   return (
-    <section className="rounded-lg border border-[#BDBFC3] bg-white p-4 shadow-xs">
+    <section className="rounded-lg border border-[#BDBFC3] bg-white p-4 shadow-sm">
       <h3 className="mb-3 font-serif text-base font-bold">予測精度</h3>
       <div className="grid gap-4">
         <div className="min-w-0">

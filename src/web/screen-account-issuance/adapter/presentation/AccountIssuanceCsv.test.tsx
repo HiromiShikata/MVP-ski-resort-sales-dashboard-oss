@@ -34,8 +34,8 @@ describe("AccountIssuanceView issued list and CSV explanation", () => {
     const csvHeading = '<h3 class="mb-3 text-lg font-semibold">CSVで発行</h3>';
     const csvIndex = html.indexOf(csvHeading);
     const layoutMarker = csvCardLayout === "nested"
-      ? '<div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5"><div class="rounded-lg border bg-white p-5 shadow-xs">'
-      : '<div class="min-w-0 rounded-lg border bg-white p-5 shadow-xs">';
+      ? '<div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5"><div class="rounded-lg border bg-white p-5 shadow-sm">'
+      : '<div class="min-w-0 rounded-lg border bg-white p-5 shadow-sm">';
     expect(html.lastIndexOf(layoutMarker, csvIndex)).toBeGreaterThanOrEqual(0);
     if (guideHeadings) {
       for (const column of ["loginId", "displayName", "roleName", "facilityNames"]) expect(html).toContain(`>${column}</td>`);

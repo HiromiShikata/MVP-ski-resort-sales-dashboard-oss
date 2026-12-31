@@ -17,7 +17,7 @@ import { TierStartDateInputs } from "./TierStartDateInputs";
 import { VisitorPeakMonthsTable } from "./VisitorPeakMonthsTable";
 import type { MonthlyVisitorAverage } from "../../../../domain/area-visitor-forecast/monthly-visitor-average";
 
-const panel = "rounded-lg border bg-white p-4 shadow-xs";
+const panel = "rounded-lg border bg-white p-4 shadow-sm";
 type CsvError = { line: number; reason: string };
 
 export type SeasonPassSalesPlanViewProps = {

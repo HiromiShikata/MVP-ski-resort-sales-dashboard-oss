@@ -55,7 +55,7 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
   ];
 
   return (
-    <section className="rounded-lg border border-[#BDBFC3] bg-white p-4 shadow-xs">
+    <section className="rounded-lg border border-[#BDBFC3] bg-white p-4 shadow-sm">
       <h3 className="mb-3 font-serif text-base font-bold">
         予測 {data.forecast.season}
       </h3>

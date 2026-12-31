@@ -44,7 +44,7 @@ export function SavedForecastsSection({ data }: { data: AreaVisitorForecast }) {
   );
 
   return (
-    <section className="rounded-lg border border-[#BDBFC3] bg-white p-4 shadow-xs">
+    <section className="rounded-lg border border-[#BDBFC3] bg-white p-4 shadow-sm">
       <h3 className="mb-3 font-serif text-base font-bold">保存した予測</h3>
       <div className="overflow-x-auto">
         {sortedGroups.map(([area, rows], groupIndex) => (
