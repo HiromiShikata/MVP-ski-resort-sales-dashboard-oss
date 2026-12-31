@@ -117,8 +117,9 @@ describe("summarizeWeeks", () => {
       },
     ] as AdWeek[];
     const summaries = summarizeWeeks(weeks, "all");
-    expect(summaries.map((summary) => summary.totalSpend)).toEqual([null, 10_000]);
-    expect(summaries.map((summary) => summary.sessions)).toEqual([null, 80]);
+    expect(summaries.map((summary) => summary.label)).toEqual(["第1週", "第2週"]);
+    expect(summaries.map((summary) => summary.totalSpend)).toEqual([10_000, null]);
+    expect(summaries.map((summary) => summary.sessions)).toEqual([80, null]);
     expect(summaries.reduce((sum, summary) => sum + (summary.totalSpend ?? 0), 0)).toBe(10_000);
   });
 });

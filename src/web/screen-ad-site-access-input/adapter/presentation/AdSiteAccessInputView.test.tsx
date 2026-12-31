@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 
 import { renderToStaticMarkup } from "react-dom/server";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { describe, expect, it } from "vitest";
 import { AdSiteAccessInputView } from "./AdSiteAccessInputView";
@@ -74,5 +74,56 @@ describe("AdSiteAccessInputView", () => {
     );
 
     for (const value of ["北の森", "2026-12-01", "10,000", "2,000", "120", "90"]) expect(html).toContain(value);
+  });
+
+  it("shows channel and advance-purchase columns for every registered record", () => {
+    render(
+      <AdSiteAccessInputView
+        {...emptyProps}
+        channel="organic"
+        facilities={[{ id: "facility-1", name: "北の森", facilityType: "ski_resort", jmaAreaCode: "200000", createdAtIso: "2026-12-01T00:00:00.000Z" }]}
+        records={[
+          { id: "ad-1", facilityId: "facility-1", recordDate: "2026-12-01", channel: "google", adCostYen: 10000, impressionCount: 2000, clickCount: 120, siteSessionCount: 90, advancePurchaseCount: 0, createdAtIso: "2026-12-01T01:00:00.000Z", updatedAtIso: "2026-12-01T01:00:00.000Z" },
+          { id: "organic-1", facilityId: "facility-1", recordDate: "2026-12-02", channel: "organic", adCostYen: null, impressionCount: null, clickCount: null, siteSessionCount: 50, advancePurchaseCount: null, createdAtIso: "2026-12-02T01:00:00.000Z", updatedAtIso: "2026-12-02T01:00:00.000Z" },
+        ]}
+      />,
+    );
+
+    const tables = screen.getAllByRole("table");
+    const table = tables[tables.length - 1];
+    expect(within(table).getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
+      "施設",
+      "日付",
+      "経路",
+      "広告費",
+      "表示回数",
+      "クリック数",
+      "サイトのアクセス数",
+      "前売り購入（件）",
+      "登録日",
+    ]);
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(within(rows[0]).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
+      "北の森",
+      "2026-12-01",
+      "Google 広告",
+      "10,000",
+      "2,000",
+      "120",
+      "90",
+      "0",
+      "2026-12-01",
+    ]);
+    expect(within(rows[1]).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
+      "北の森",
+      "2026-12-02",
+      "広告以外",
+      "—",
+      "—",
+      "—",
+      "50",
+      "—",
+      "2026-12-02",
+    ]);
   });
 });
