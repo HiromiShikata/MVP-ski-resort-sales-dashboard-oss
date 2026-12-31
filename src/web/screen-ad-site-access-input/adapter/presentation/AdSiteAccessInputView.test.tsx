@@ -76,7 +76,7 @@ describe("AdSiteAccessInputView", () => {
     for (const value of ["北の森", "2026-12-01", "10,000", "2,000", "120", "90"]) expect(html).toContain(value);
   });
 
-  it("shows channel and advance-purchase columns for every registered record", () => {
+  it("shows the channel and registered purchase count in each facility cell", () => {
     render(
       <AdSiteAccessInputView
         {...emptyProps}
@@ -94,36 +94,34 @@ describe("AdSiteAccessInputView", () => {
     expect(within(table).getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
       "施設",
       "日付",
-      "経路",
       "広告費",
       "表示回数",
       "クリック数",
       "サイトのアクセス数",
-      "前売り購入（件）",
       "登録日",
     ]);
     const rows = within(table).getAllByRole("row").slice(1);
     expect(within(rows[0]).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
-      "北の森",
+      "北の森Google 広告前売り購入 0件",
       "2026-12-01",
-      "Google 広告",
       "10,000",
       "2,000",
       "120",
       "90",
-      "0",
       "2026-12-01",
     ]);
     expect(within(rows[1]).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
-      "北の森",
+      "北の森広告以外",
       "2026-12-02",
-      "広告以外",
       "—",
       "—",
       "—",
       "50",
-      "—",
       "2026-12-02",
     ]);
+    expect(within(rows[0]).getAllByRole("cell")[0].querySelector("br")).not.toBeNull();
+    expect(within(rows[1]).getAllByRole("cell")[0].querySelector("br")).not.toBeNull();
+    expect(within(rows[0]).getAllByRole("cell")[0]).toHaveTextContent("前売り購入 0件");
+    expect(within(rows[1]).getAllByRole("cell")[0]).not.toHaveTextContent("前売り購入");
   });
 });
