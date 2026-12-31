@@ -31,7 +31,7 @@ describe("buildAdvanceTicketLeadTimeData", () => {
     const data = buildAdvanceTicketLeadTimeData("facility-a", 30, tickets, today);
     const dayPoint = (day: number) => data.cumulative[day];
 
-    expect(data.cumulative).toHaveLength(366);
+    expect(data.cumulative).toHaveLength(365);
     expect(dayPoint(0)?.label).toBe("7/1");
     expect(dayPoint(153)).toMatchObject({ daysFromSeasonStart: 153, thisSeasonTickets: 2, lastSeasonTickets: 4 });
     expect(dayPoint(160)?.thisSeasonTickets).toBe(5);
@@ -39,6 +39,14 @@ describe("buildAdvanceTicketLeadTimeData", () => {
     expect(dayPoint(184)?.thisSeasonTickets).toBeNull();
     expect(data.yearOverYearPercent).toBe(175);
     expect(data.isBelowLastSeason).toBe(false);
+  });
+
+  it("uses the longer season length for the cumulative points", () => {
+    const regularSeasons = buildAdvanceTicketLeadTimeData("facility-a", 30, [], "2026-12-31");
+    const seasonWithLeapDay = buildAdvanceTicketLeadTimeData("facility-a", 30, [], "2024-12-31");
+
+    expect(regularSeasons.cumulative).toHaveLength(365);
+    expect(seasonWithLeapDay.cumulative).toHaveLength(366);
   });
 
   it("reports below-last-season when today's cumulative count is under last season's", () => {
