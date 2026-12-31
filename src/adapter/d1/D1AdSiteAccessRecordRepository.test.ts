@@ -65,6 +65,7 @@ describe("D1AdSiteAccessRecordRepository", () => {
       impression_count INTEGER,
       click_count INTEGER,
       site_session_count INTEGER NOT NULL,
+      advance_purchase_count INTEGER,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
       UNIQUE (facility_id, record_date, channel)

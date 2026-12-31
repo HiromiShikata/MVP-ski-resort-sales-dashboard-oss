@@ -50,6 +50,7 @@ function toResponse(record: AdSiteAccessRecord) {
     impressionCount: record.impressionCount,
     clickCount: record.clickCount,
     siteSessionCount: record.siteSessionCount,
+    advancePurchaseCount: record.advancePurchaseCount ?? null,
     createdAtIso: record.createdAtIso,
     updatedAtIso: record.updatedAtIso,
   };

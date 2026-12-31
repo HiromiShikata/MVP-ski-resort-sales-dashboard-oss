@@ -3,7 +3,7 @@ import { buildAdSiteAccessExamples } from "./ad-site-access-examples";
 import type { ChannelRow } from "./ad-site-access-data";
 
 const row = (overrides: Partial<ChannelRow> = {}): ChannelRow => ({
-  channelId: "google", channelName: "経路A", cost: 1000, impressions: 200, clicks: 30, siteVisits: 20, ...overrides,
+  channelId: "google", channelName: "経路A", cost: 1000, impressions: 200, clicks: 30, siteVisits: 20, advancePurchases: null, costPerPurchase: null, ...overrides,
 });
 
 describe("buildAdSiteAccessExamples", () => {

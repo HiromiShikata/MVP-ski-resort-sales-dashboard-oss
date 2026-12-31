@@ -34,6 +34,8 @@ export default function AdSiteAccessInputScreen({
       onImpressionCountChange={form.setImpressionCount}
       onClickCountChange={form.setClickCount}
       onSiteSessionCountChange={form.setSiteSessionCount}
+      advancePurchaseCount={form.advancePurchaseCount}
+      onAdvancePurchaseCountChange={form.setAdvancePurchaseCount}
       onCancel={form.reset}
       onSubmit={form.submit}
       registrationGuidanceReleased={registrationGuidanceReleased}

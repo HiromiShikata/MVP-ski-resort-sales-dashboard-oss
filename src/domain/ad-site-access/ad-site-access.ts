@@ -12,6 +12,7 @@ export type AdSiteAccessInput = {
   impressionCount: number | null;
   clickCount: number | null;
   siteSessionCount: number;
+  advancePurchaseCount?: number | null;
 };
 
 export type AdSiteAccessRecord = AdSiteAccessInput & { id: string; createdAtIso: string; updatedAtIso: string };
@@ -53,6 +54,13 @@ export function validateAdSiteAccessInput(value: unknown): AdSiteAccessValidatio
   if (organicMetricsError) errors.push("広告以外の経路では広告費、表示回数、クリック数を指定できません");
   const siteSessionCount = fields.siteSessionCount;
   if (typeof siteSessionCount !== "number" || !Number.isInteger(siteSessionCount) || siteSessionCount < 0) errors.push("サイトのアクセス数は0以上の整数で入力してください");
+  const rawAdvancePurchaseCount = fields.advancePurchaseCount ?? null;
+  let advancePurchaseCount: number | null = null;
+  if (rawAdvancePurchaseCount !== null) {
+    if (channel === "organic") errors.push("広告以外の経路では前売り購入の件数を指定できません");
+    else if (typeof rawAdvancePurchaseCount === "number" && Number.isInteger(rawAdvancePurchaseCount) && rawAdvancePurchaseCount >= 0) advancePurchaseCount = rawAdvancePurchaseCount;
+    else errors.push("前売り購入の件数は0以上の整数で入力してください");
+  }
   if (facilityId === null || recordDate === null || errors.length > 0) return { kind: "invalid", errors };
   return {
     kind: "valid",
@@ -64,6 +72,7 @@ export function validateAdSiteAccessInput(value: unknown): AdSiteAccessValidatio
       impressionCount: counts.impressionCount ?? null,
       clickCount: counts.clickCount ?? null,
       siteSessionCount: siteSessionCount as number,
+      advancePurchaseCount,
     },
   };
 }

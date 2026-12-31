@@ -13,6 +13,7 @@ type AdSiteAccessInputViewProps = {
   impressionCount: string;
   clickCount: string;
   siteSessionCount: string;
+  advancePurchaseCount?: string;
   facilities: readonly WebFacility[];
   records: readonly AdSiteAccessRecord[];
   submitting: boolean;
@@ -24,6 +25,7 @@ type AdSiteAccessInputViewProps = {
   onImpressionCountChange: (value: string) => void;
   onClickCountChange: (value: string) => void;
   onSiteSessionCountChange: (value: string) => void;
+  onAdvancePurchaseCountChange?: (value: string) => void;
   onCancel?: () => void;
   onSubmit: () => Promise<void>;
   registrationGuidanceReleased?: boolean;
@@ -37,6 +39,7 @@ export function AdSiteAccessInputView({
   impressionCount,
   clickCount,
   siteSessionCount,
+  advancePurchaseCount = "",
   facilities,
   records,
   submitting,
@@ -48,6 +51,7 @@ export function AdSiteAccessInputView({
   onImpressionCountChange,
   onClickCountChange,
   onSiteSessionCountChange,
+  onAdvancePurchaseCountChange = () => undefined,
   onCancel = () => undefined,
   onSubmit,
   registrationGuidanceReleased = false,
@@ -127,6 +131,18 @@ export function AdSiteAccessInputView({
             />
           </label>
         ))}
+        {selectedChannel !== "organic" && (
+          <label className="grid gap-1 text-sm">
+            前売り購入（件）
+            <input
+              min="0"
+              type="number"
+              value={advancePurchaseCount}
+              onChange={(event) => onAdvancePurchaseCountChange(event.target.value)}
+              className="h-10 w-full min-w-0 rounded-md border px-3"
+            />
+          </label>
+        )}
         {error !== null && (
           <p role="alert" className="text-sm text-[#B5473A] sm:col-span-2">
             {error}

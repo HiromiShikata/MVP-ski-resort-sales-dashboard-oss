@@ -85,6 +85,7 @@ type AdSiteAccessViewProps = {
 };
 
 export function AdSiteAccessView({
+  lowestCostPerPurchase = null,
   channelFilter,
   chartData,
   onChannelFilterChange,
@@ -289,10 +290,17 @@ export function AdSiteAccessView({
                 <th className="py-2 pr-3 text-right font-medium">表示回数</th>
                 <th className="py-2 pr-3 text-right font-medium">クリック</th>
                 <th className="py-2 pr-3 text-right font-medium">サイト訪問</th>
+                <th className="py-2 pr-3 text-right font-medium">前売り購入</th>
+                <th className="py-2 pr-3 text-right font-medium">
+                  購入1件あたり費用
+                </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => {
+                const lowest =
+                  row.costPerPurchase !== null &&
+                  row.costPerPurchase === lowestCostPerPurchase;
                 return (
                   <tr
                     key={row.channelId}
@@ -321,6 +329,16 @@ export function AdSiteAccessView({
                     </td>
                     <td className="py-2 pr-3 text-right tabular-nums">
                       {formatNumber(row.siteVisits)}
+                    </td>
+                    <td className="py-2 pr-3 text-right tabular-nums">
+                      {formatNumber(row.advancePurchases)}
+                    </td>
+                    <td
+                      className={`py-2 pr-3 text-right tabular-nums ${lowest ? "font-bold text-[#2F5E9E]" : ""}`}
+                    >
+                      {row.costPerPurchase === null
+                        ? "—"
+                        : formatYen(row.costPerPurchase)}
                     </td>
                   </tr>
                 );

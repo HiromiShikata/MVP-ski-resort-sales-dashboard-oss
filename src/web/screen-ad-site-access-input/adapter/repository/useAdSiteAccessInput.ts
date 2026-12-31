@@ -9,6 +9,7 @@ export function useAdSiteAccessInput(facilityId: string) {
   const [impressionCount, setImpressionCount] = useState("");
   const [clickCount, setClickCount] = useState("");
   const [siteSessionCount, setSiteSessionCount] = useState("");
+  const [advancePurchaseCount, setAdvancePurchaseCount] = useState("");
   const [records, setRecords] = useState<AdSiteAccessRecord[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +54,7 @@ export function useAdSiteAccessInput(facilityId: string) {
     setImpressionCount("");
     setClickCount("");
     setSiteSessionCount("");
+    setAdvancePurchaseCount("");
   };
 
   const submit = async () => {
@@ -75,6 +77,10 @@ export function useAdSiteAccessInput(facilityId: string) {
           impressionCount: channel === "organic" ? null : Number(impressionCount),
           clickCount: channel === "organic" ? null : Number(clickCount),
           siteSessionCount: Number(siteSessionCount),
+          advancePurchaseCount:
+            channel === "organic" || advancePurchaseCount === ""
+              ? null
+              : Number(advancePurchaseCount),
         }),
       });
       const body = (await response.json().catch(() => null)) as {
@@ -108,6 +114,7 @@ export function useAdSiteAccessInput(facilityId: string) {
     impressionCount,
     clickCount,
     siteSessionCount,
+    advancePurchaseCount,
     records,
     submitting,
     error,
@@ -117,6 +124,7 @@ export function useAdSiteAccessInput(facilityId: string) {
     setImpressionCount,
     setClickCount,
     setSiteSessionCount,
+    setAdvancePurchaseCount,
     reset,
     submit,
   };

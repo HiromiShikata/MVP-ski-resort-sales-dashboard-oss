@@ -41,15 +41,17 @@ describe("AdSiteAccessInputView", () => {
   });
 
   it("offers an optional advance purchase count for a paid channel only", () => {
-    render(<AdSiteAccessInputView {...emptyProps} channel="google" />);
+    const { unmount } = render(<AdSiteAccessInputView {...emptyProps} channel="google" />);
 
     expect(screen.getByLabelText("前売り購入（件）")).not.toBeRequired();
+    unmount();
   });
 
   it("hides the advance purchase count for an organic record", () => {
-    render(<AdSiteAccessInputView {...emptyProps} channel="organic" />);
+    const { unmount } = render(<AdSiteAccessInputView {...emptyProps} channel="organic" />);
 
     expect(screen.queryByLabelText("前売り購入（件）")).not.toBeInTheDocument();
+    unmount();
   });
 
   it("hides paid metrics for an organic record", () => {

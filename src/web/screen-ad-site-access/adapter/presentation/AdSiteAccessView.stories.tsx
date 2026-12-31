@@ -27,6 +27,8 @@ const meta = {
       impressions: null,
       clicks: null,
       siteVisits: 0,
+      advancePurchases: null,
+      costPerPurchase: null,
     })),
     salesLabel: "前売り購入（全体）",
     sessionsLabel: "サイト訪問（全体）",

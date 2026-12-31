@@ -96,6 +96,10 @@ export default function AdSiteAccessScreen({
     () => buildChannelRows(weeks, channelFilter),
     [weeks, channelFilter],
   );
+  const lowestCostPerPurchase = useMemo(() => {
+    const costs = rows.flatMap((row) => (row.costPerPurchase === null ? [] : [row.costPerPurchase]));
+    return costs.length === 0 ? null : Math.min(...costs);
+  }, [rows]);
   const visibleChannels = adChannels.filter(
     ({ id }) => channelFilter === "all" || channelFilter === id,
   );
@@ -131,6 +135,7 @@ export default function AdSiteAccessScreen({
       channelFilter={channelFilter}
       chartData={chartData}
       onChannelFilterChange={setChannelFilter}
+      lowestCostPerPurchase={lowestCostPerPurchase}
       rows={rows}
       salesLabel={salesLabel}
       sessionsLabel={sessionsLabel}
