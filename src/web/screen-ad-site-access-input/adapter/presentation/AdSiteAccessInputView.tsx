@@ -66,7 +66,7 @@ export function AdSiteAccessInputView({
       value: siteSessionCount,
       change: onSiteSessionCountChange,
     },
-  ].filter(() => selectedChannel !== "organic");
+  ].filter((field) => selectedChannel !== "organic" || field.label === "サイトのアクセス数");
   return (
     <section className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-5">
       <h2 className="text-2xl font-bold">日ごとの広告とサイトアクセスを登録</h2>

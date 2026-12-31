@@ -1,4 +1,8 @@
+/** @vitest-environment jsdom */
+
 import { renderToStaticMarkup } from "react-dom/server";
+import { render, screen } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
 import { describe, expect, it } from "vitest";
 import { AdSiteAccessInputView } from "./AdSiteAccessInputView";
 
@@ -35,15 +39,13 @@ describe("AdSiteAccessInputView", () => {
   });
 
   it("hides paid metrics for an organic record", () => {
-    const html = renderToStaticMarkup(
-      <AdSiteAccessInputView {...emptyProps} channel="organic" />,
-    );
+    render(<AdSiteAccessInputView {...emptyProps} channel="organic" />);
 
-    expect(html).toContain("広告以外");
-    expect(html).not.toContain("広告費（円）");
-    expect(html).not.toContain("表示回数");
-    expect(html).not.toContain("クリック数");
-    expect(html).toContain("サイトのアクセス数");
+    expect(screen.getByRole("combobox", { name: "経路" })).toHaveValue("organic");
+    expect(screen.getByLabelText("サイトのアクセス数")).toBeInTheDocument();
+    expect(screen.queryByLabelText("広告費（円）")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("表示回数")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("クリック数")).not.toBeInTheDocument();
   });
 
   it("renders all registered record fields", () => {
