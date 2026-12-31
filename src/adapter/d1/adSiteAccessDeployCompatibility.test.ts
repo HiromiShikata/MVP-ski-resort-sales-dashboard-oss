@@ -74,7 +74,7 @@ describe("ad site access deploy compatibility", () => {
 
     runLegacyUpsert(database, ["legacy-2", "facility-1", "2026-12-20", 12000, 650, 31, 140, "2026-12-20T09:00:00.000Z", "2026-12-20T10:00:00.000Z"]);
 
-    await expect(repository.findByFacilityId("facility-1")).resolves.toEqual([{ ...firstFacility, id: "channel-1", adCostYen: 12000, impressionCount: 650, clickCount: 31, siteSessionCount: 140, advancePurchaseCount: 8, updatedAtIso: "2026-12-20T10:00:00.000Z" }]);
+    await expect(repository.findByFacilityId("facility-1")).resolves.toEqual([{ ...firstFacility, id: "legacy-1", adCostYen: 12000, impressionCount: 650, clickCount: 31, siteSessionCount: 140, advancePurchaseCount: 8, updatedAtIso: "2026-12-20T10:00:00.000Z" }]);
   });
 
   it("exposes a new google row through the legacy worker read", async () => {
@@ -104,8 +104,8 @@ describe("ad site access deploy compatibility", () => {
 
     await expect(repository.findByFacilityId("facility-1")).resolves.toEqual([
       { ...firstFacility, id: "channel-1", adCostYen: 13000, impressionCount: 700, clickCount: 35, siteSessionCount: 160, advancePurchaseCount: 3, updatedAtIso: "2026-12-20T11:00:00.000Z" },
-      otherDate,
+      { ...otherDate, advancePurchaseCount: null },
     ]);
-    await expect(repository.findByFacilityId("facility-2")).resolves.toEqual([otherFacility]);
+    await expect(repository.findByFacilityId("facility-2")).resolves.toEqual([{ ...otherFacility, advancePurchaseCount: null }]);
   });
 });
