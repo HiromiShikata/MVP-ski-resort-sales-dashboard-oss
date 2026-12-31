@@ -5,7 +5,6 @@ type RegisteredFacility = { id: FacilityId; name: string };
 export type RegisteredAdvanceTicket = { facilityId: string; usageDate: string; amountYen: number };
 
 const DAY_MS = 86_400_000;
-/** Year-over-year compares the same weekdays, so the prior window is shifted by 364 days. */
 const PRIOR_YEAR_SHIFT_DAYS = 364;
 
 function shiftDate(date: string, days: number): string {

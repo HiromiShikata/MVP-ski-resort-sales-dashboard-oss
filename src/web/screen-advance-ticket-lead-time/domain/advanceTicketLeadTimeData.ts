@@ -14,7 +14,6 @@ const bucketDefinitions = [
   { key: "0-2-days" as const, label: "0〜2日前" },
 ];
 
-/** A season runs from July 1 to June 30 of the next year, by usage date. */
 function seasonStartYear(date: string): number {
   const year = Number(date.slice(0, 4));
   const month = Number(date.slice(5, 7));
@@ -37,7 +36,6 @@ function todayInJapan(nowMs: number): string {
   return new Date(nowMs + JAPAN_OFFSET_MS).toISOString().slice(0, 10);
 }
 
-/** Ticket counts per day from the season start, purchases before the start are counted on day 0. */
 function cumulativeTicketsBySeasonDay(tickets: readonly AdvanceTicket[], startYear: number): number[] | null {
   const seasonTickets = tickets.filter((record) => seasonStartYear(record.usageDate) === startYear);
   if (seasonTickets.length === 0) return null;

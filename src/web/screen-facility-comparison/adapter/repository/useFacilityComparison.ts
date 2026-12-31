@@ -8,17 +8,12 @@ type RegisteredSales = { date: string; facilityId: string; category: string; sal
 type ResponseLike = { ok: boolean; status: number; json(): Promise<unknown> };
 type JsonFetch = (url: string) => Promise<ResponseLike>;
 
-/** `advanceTicketUnavailableFacilityIds` lists the facilities whose advance tickets the user may not read (HTTP 403). */
 export type FacilityComparisonRecords = {
   records: RegisteredSales[];
   advanceTickets: RegisteredAdvanceTicket[];
   advanceTicketUnavailableFacilityIds: string[];
 };
 
-/**
- * Reads the sales records and advance tickets of every visible facility. Each request is checked by the server
- * against the facility access rules, so a facility the user cannot see is never returned.
- */
 export async function loadFacilityComparisonRecords(
   facilityIds: readonly string[],
   fetchJson: JsonFetch = (url) => fetch(url, { credentials: "same-origin" }),
@@ -50,10 +45,6 @@ export async function loadFacilityComparisonRecords(
 
 export type FacilityComparisonState = FacilityComparisonRecords & { isLoading: boolean; loadError: string | null; loadedFacilityId: string | null };
 
-/**
- * Loads the sales records and advance tickets of every visible facility, once for each selected facility.
- * An empty selection needs no records, because the comparison for it is computed from none.
- */
 export function useFacilityComparisonState(facilityId: string, facilities: readonly WebFacility[] = []): FacilityComparisonState {
   const [state, setState] = useState<FacilityComparisonState>({ records: [], advanceTickets: [], advanceTicketUnavailableFacilityIds: [], isLoading: true, loadError: null, loadedFacilityId: null });
   const facilityIdsKey = JSON.stringify(facilities.map((facility) => facility.id));
