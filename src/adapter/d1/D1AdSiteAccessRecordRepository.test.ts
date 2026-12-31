@@ -16,12 +16,30 @@ const base = {
   impressionCount: 500,
   clickCount: 20,
   siteSessionCount: 120,
+  advancePurchaseCount: null,
   createdAtIso: "2026-12-20T09:00:00.000Z",
   updatedAtIso: "2026-12-20T09:00:00.000Z",
   channel: "google" as const,
 };
 
 describe("D1AdSiteAccessRecordRepository", () => {
+  it("stores the advance purchase count per channel and keeps an unregistered count as null", async () => {
+    const { database, d1 } = openMigratedDatabase(["0001_init_auth.sql", "0003_create_facilities.sql", "0005_create_ad_site_access_record.sql", "0013_create_ad_site_access_channel_record.sql"]);
+    openDatabases.push(database);
+    database.exec("INSERT INTO facilities (id, tenant_id, name, facility_type, jma_area_code, created_at) VALUES ('facility-1', 'tenant-umino', '北の森', 'ski_resort', '200000', '2026-12-01T00:00:00.000Z')");
+    const repository = new D1AdSiteAccessRecordRepository(d1 as unknown as D1Database);
+
+    await repository.upsert({ ...base, id: "ad-1", advancePurchaseCount: 3 });
+    await repository.upsert({ ...base, id: "ad-2", channel: "line", advancePurchaseCount: null });
+
+    const stored = await repository.findByFacilityId("facility-1");
+    expect(stored).toHaveLength(2);
+    expect(stored).toEqual(expect.arrayContaining([
+      expect.objectContaining({ channel: "google", advancePurchaseCount: 3 }),
+      expect.objectContaining({ channel: "line", advancePurchaseCount: null }),
+    ]));
+  });
+
   it("replaces the figures for the same facility and date and keeps the original id and creation time", async () => {
     const { database, d1 } = openMigratedDatabase(["0001_init_auth.sql", "0003_create_facilities.sql", "0005_create_ad_site_access_record.sql", "0013_create_ad_site_access_channel_record.sql"]);
     openDatabases.push(database);

@@ -61,14 +61,17 @@ describe("AdSiteAccessView", () => {
     expect(html).not.toContain("架空のデータ（イメージ）");
   });
 
-  it("removes purchase columns from channel performance", () => {
+  it("shows the registered purchase count and cost per purchase in channel performance", () => {
     const html = renderToStaticMarkup(
       <AdSiteAccessView
         channelFilter="all"
         chartData={[]}
-        lowestCostPerPurchase={null}
+        lowestCostPerPurchase={2500}
         onChannelFilterChange={() => undefined}
-        rows={[]}
+        rows={[
+          { channelId: "google", channelName: "Google 広告", cost: 10000, impressions: 1000, clicks: 100, siteVisits: 80, advancePurchases: 4, costPerPurchase: 2500 },
+          { channelId: "line", channelName: "LINE", cost: null, impressions: null, clicks: null, siteVisits: null, advancePurchases: null, costPerPurchase: null },
+        ]}
         salesLabel="前売り購入（全体）"
         sessionsLabel="サイト訪問（全体）"
         totalSpend={null}
@@ -76,7 +79,9 @@ describe("AdSiteAccessView", () => {
       />,
     );
 
-    expect(html).not.toContain("前売り購入</th>");
-    expect(html).not.toContain("購入1件あたり費用");
+    expect(html).toContain("前売り購入</th>");
+    expect(html).toContain("購入1件あたり費用</th>");
+    expect(html).toContain(">4</td>");
+    expect(html).toContain("¥2,500</td>");
   });
 });

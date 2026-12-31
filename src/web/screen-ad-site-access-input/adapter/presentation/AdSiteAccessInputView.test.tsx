@@ -14,6 +14,7 @@ const emptyProps = {
   impressionCount: "",
   clickCount: "",
   siteSessionCount: "",
+  advancePurchaseCount: "",
   facilities: [],
   records: [],
   submitting: false,
@@ -25,6 +26,7 @@ const emptyProps = {
   onImpressionCountChange: () => undefined,
   onClickCountChange: () => undefined,
   onSiteSessionCountChange: () => undefined,
+  onAdvancePurchaseCountChange: () => undefined,
   onSubmit: async () => undefined,
 };
 
@@ -36,6 +38,18 @@ describe("AdSiteAccessInputView", () => {
     for (const label of ["Google 広告", "Yahoo!広告", "Meta", "LINE", "チラシ", "広告以外"]) expect(html).toContain(label);
     expect(html).toContain("登録済みの広告・サイトアクセス");
     expect(html).toContain("—");
+  });
+
+  it("offers an optional advance purchase count for a paid channel only", () => {
+    render(<AdSiteAccessInputView {...emptyProps} channel="google" />);
+
+    expect(screen.getByLabelText("前売り購入（件）")).not.toBeRequired();
+  });
+
+  it("hides the advance purchase count for an organic record", () => {
+    render(<AdSiteAccessInputView {...emptyProps} channel="organic" />);
+
+    expect(screen.queryByLabelText("前売り購入（件）")).not.toBeInTheDocument();
   });
 
   it("hides paid metrics for an organic record", () => {

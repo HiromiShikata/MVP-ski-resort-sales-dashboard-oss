@@ -45,7 +45,7 @@ describe("buildAdWeeks", () => {
       { google: 10_000, line: null, organic: null },
       { google: null, line: 20_000, organic: 50 },
     ]);
-    expect(recordedWeeks.every((week) => week.channels.google.advancePurchases === undefined)).toBe(true);
+    expect(recordedWeeks.every((week) => week.channels.google.advancePurchases === null)).toBe(true);
   });
 
   it("keeps weeks without source records null and does not count a purchase twice", () => {
@@ -63,11 +63,28 @@ describe("buildAdWeeks", () => {
   });
 });
 
-describe("costPerPurchase", () => {
-  it("omits advance-purchase metrics from channel rows", () => {
-    const weeks = buildAdWeeks("facility-a", 14, [], adRecords, []);
-    const rows = buildChannelRows(weeks, "all");
-    expect(rows.every((row) => !("advancePurchases" in row) && !("costPerAdvancePurchase" in row))).toBe(true);
+const paidRecord = (id: string, recordDate: string, advancePurchaseCount: number | null, adCostYen: number) => ({
+  id,
+  facilityId: "facility-a",
+  recordDate,
+  channel: "google",
+  adCostYen,
+  impressionCount: 1_000,
+  clickCount: 100,
+  siteSessionCount: 80,
+  advancePurchaseCount,
+});
+
+describe("buildChannelRows advance purchases", () => {
+  it.each([
+    { name: "sums the registered counts and divides the cost of those weeks by the sum", records: [paidRecord("p-1", "2026-12-01", 4, 10_000), paidRecord("p-2", "2026-12-08", 1, 5_000)], expected: { advancePurchases: 5, costPerPurchase: 3_000 } },
+    { name: "leaves an unregistered week out of both the count and the cost per purchase", records: [paidRecord("p-1", "2026-12-01", null, 10_000), paidRecord("p-2", "2026-12-08", 3, 5_000)], expected: { advancePurchases: 3, costPerPurchase: 1_667 } },
+    { name: "shows a dash for cost per purchase when the registered count is zero", records: [paidRecord("p-1", "2026-12-01", 0, 10_000)], expected: { advancePurchases: 0, costPerPurchase: null } },
+    { name: "shows a dash for both when no count is registered", records: [paidRecord("p-1", "2026-12-01", null, 10_000)], expected: { advancePurchases: null, costPerPurchase: null } },
+  ])("$name", ({ records, expected }) => {
+    const weeks = buildAdWeeks("facility-a", 14, [], records, []);
+    const [row] = buildChannelRows(weeks, "google");
+    expect({ advancePurchases: row.advancePurchases, costPerPurchase: row.costPerPurchase }).toEqual(expected);
   });
 });
 
