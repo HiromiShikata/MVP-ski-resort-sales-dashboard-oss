@@ -175,7 +175,7 @@ export function AdSiteAccessInputView({
       </form>
       <div className="overflow-x-auto rounded-lg border bg-white p-5">
         <h3 className="font-bold">登録済みの広告・サイトアクセス</h3>
-        <table className="mt-3 w-full whitespace-nowrap text-left text-sm [&_th+th]:pl-2 [&_td+td]:pl-2">
+        <table className="mt-3 w-full whitespace-nowrap text-left text-sm lg:[&_th]:whitespace-normal [&_th+th]:pl-2 [&_td+td]:pl-2">
           <thead>
             <tr className="border-b text-[#565960]">
               <th className="py-2">施設</th>
