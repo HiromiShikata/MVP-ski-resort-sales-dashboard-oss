@@ -175,24 +175,22 @@ export function AdSiteAccessInputView({
       </form>
       <div className="overflow-x-auto rounded-lg border bg-white p-5">
         <h3 className="font-bold">登録済みの広告・サイトアクセス</h3>
-        <table className="mt-3 w-full whitespace-nowrap text-left text-sm lg:[&_th]:whitespace-normal [&_th+th]:pl-2 [&_td+td]:pl-2">
+        <table className="mt-3 w-full whitespace-nowrap text-left text-sm">
           <thead>
             <tr className="border-b text-[#565960]">
               <th className="py-2">施設</th>
               <th>日付</th>
-              <th>経路</th>
               <th>広告費</th>
               <th>表示回数</th>
               <th>クリック数</th>
               <th>サイトのアクセス数</th>
-              <th>前売り購入（件）</th>
               <th>登録日</th>
             </tr>
           </thead>
           <tbody>
             {records.length === 0 ? (
               <tr>
-                <td colSpan={9} className="py-4 text-center text-[#565960]">
+                <td colSpan={7} className="py-4 text-center text-[#565960]">
                   —
                 </td>
               </tr>
@@ -201,14 +199,20 @@ export function AdSiteAccessInputView({
                 <tr key={record.id} className="border-b">
                   <td className="py-2">
                     {findFacilityName(facilities, record.facilityId)}
+                    <br />
+                    {channelNames[record.channel ?? ""] ?? record.channel ?? "—"}
+                    {record.advancePurchaseCount != null && (
+                      <>
+                        <br />
+                        前売り購入 {numberFormat.format(record.advancePurchaseCount)}件
+                      </>
+                    )}
                   </td>
                   <td>{record.recordDate}</td>
-                  <td>{channelNames[record.channel ?? ""] ?? record.channel ?? "—"}</td>
                   <td>{record.adCostYen === null ? "—" : numberFormat.format(record.adCostYen)}</td>
                   <td>{record.impressionCount === null ? "—" : numberFormat.format(record.impressionCount)}</td>
                   <td>{record.clickCount === null ? "—" : numberFormat.format(record.clickCount)}</td>
                   <td>{numberFormat.format(record.siteSessionCount)}</td>
-                  <td>{record.advancePurchaseCount == null ? "—" : numberFormat.format(record.advancePurchaseCount)}</td>
                   <td>{registrationGuidanceReleased ? japaneseDateOfInstant(record.createdAtIso) : record.createdAtIso.slice(0, 10)}</td>
                 </tr>
               ))
