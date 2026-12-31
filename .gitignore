@@ -5,3 +5,11 @@
 *.key
 *.jks
 *.keystore
+!.env.example
+node_modules
+dist
+.wrangler
+coverage
+storybook-static
+test-results
+playwright-report

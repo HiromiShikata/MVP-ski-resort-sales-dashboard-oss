@@ -8,6 +8,24 @@ Status: under development (prototype). Not production-ready, and the forecast lo
 
 No credentials or deployment identifiers are included in this repository. Provide your own values for database and storage bindings, and supply secrets through environment variables or your platform's secret store.
 
+## Local commands
+
+- `npm ci`
+- `npm run dev`
+- `npm run lint`
+- `npm run typecheck`
+- `npm test`
+- `npm run build`
+- `npm run e2e`
+
+The app is served only under the path in `src/shared/app-path.ts`. Requests outside that path return 404. E2E tests use a local Worker and local D1.
+
+## Deployment
+
+Deployment is manual and runs only from the `main` branch: run the `workflow_dispatch` action on `main` and enter `production` for `target_environment`. The workflow checks the branch and input before changing deployment files.
+
+The `production` environment must have required reviewers and a deployment branch restriction to `main`; the deploy fails without either approval gate. Store the five secrets `APP_PATH_ID`, `D1_DATABASE_ID`, `SUPER_ADMIN_LOGIN_ID`, `CLOUDFLARE_API_TOKEN`, and `CLOUDFLARE_ACCOUNT_ID` as secrets of the `production` environment, not as repository secrets. Do not commit their values.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

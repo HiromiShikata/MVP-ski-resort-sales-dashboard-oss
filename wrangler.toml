@@ -1,0 +1,27 @@
+name = "ski-resort-sales-dashboard-prototype"
+main = "src/worker/index.ts"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[vars]
+PROTOTYPE_ENABLED = "true"
+# Per-screen release switches. "false" keeps the menu item, the screen and its API values off.
+SEASON_PASS_SALES_PLAN_RELEASED = "true"
+AREA_VISITOR_FORECAST_RELEASED = "true"
+REGISTRATION_GUIDANCE_RELEASED = "true"
+
+[ai]
+binding = "AI"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+html_handling = "none"
+run_worker_first = ["/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ski-resort-sales-dashboard"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

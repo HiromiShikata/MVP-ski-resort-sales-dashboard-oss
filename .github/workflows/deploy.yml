@@ -1,0 +1,49 @@
+name: Deploy
+on:
+  workflow_dispatch:
+    inputs:
+      target_environment:
+        description: Type production to deploy
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: deploy-ski-resort-sales-dashboard
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      DEPLOY_REF: ${{ github.ref }}
+      DEPLOY_TARGET: ${{ inputs.target_environment }}
+      APP_PATH_ID: ${{ secrets.APP_PATH_ID }}
+      D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
+      SUPER_ADMIN_LOGIN_ID: ${{ secrets.SUPER_ADMIN_LOGIN_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: node --experimental-strip-types scripts/verify-deploy-approval-gate.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: node --experimental-strip-types scripts/prepare-production-deploy.ts check
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npx vitest run --changed HEAD~1 --passWithNoTests
+      - run: npx vitest run src/worker/api.contract.test.ts
+      - run: node --experimental-strip-types scripts/prepare-production-deploy.ts apply
+      - run: npm run build
+      - run: npx wrangler d1 migrations apply DB --remote
+      - run: npx wrangler deploy --var "SUPER_ADMIN_LOGIN_ID:$SUPER_ADMIN_LOGIN_ID"

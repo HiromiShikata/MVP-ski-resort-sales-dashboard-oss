@@ -1,0 +1,41 @@
+import { useEffect, useMemo, useState } from "react";
+import type { WebFacility } from "../domain/facility";
+import { AdSiteAccessInputView } from "./adapter/presentation/AdSiteAccessInputView";
+import { useAdSiteAccessInput } from "./adapter/repository/useAdSiteAccessInput";
+import { buildAdSiteAccessInputExamples } from "./domain/ad-site-access-input-examples";
+
+export default function AdSiteAccessInputScreen({
+  facilityId,
+  facilities,
+  onExampleQuestionsChange,
+  registrationGuidanceReleased = false,
+}: {
+  facilityId: string;
+  facilities: WebFacility[];
+  onExampleQuestionsChange?: (questions: readonly string[]) => void;
+  registrationGuidanceReleased?: boolean;
+}) {
+  const [selectedFacilityId, setSelectedFacilityId] = useState(facilityId);
+  useEffect(() => setSelectedFacilityId(facilityId), [facilityId]);
+  const form = useAdSiteAccessInput(selectedFacilityId);
+  const { records } = form;
+  const newestRecord = useMemo(() => records.reduce<typeof records[number] | undefined>((newest, record) => newest === undefined || record.recordDate > newest.recordDate ? record : newest, undefined), [records]);
+  const examples = useMemo(() => buildAdSiteAccessInputExamples(newestRecord), [newestRecord]);
+  useEffect(() => { onExampleQuestionsChange?.(examples); return () => onExampleQuestionsChange?.([]); }, [examples, onExampleQuestionsChange]);
+  return (
+    <AdSiteAccessInputView
+      {...form}
+      facilityId={selectedFacilityId}
+      facilities={facilities}
+      onFacilityChange={setSelectedFacilityId}
+      onRecordDateChange={form.setRecordDate}
+      onAdCostYenChange={form.setAdCostYen}
+      onImpressionCountChange={form.setImpressionCount}
+      onClickCountChange={form.setClickCount}
+      onSiteSessionCountChange={form.setSiteSessionCount}
+      onCancel={form.reset}
+      onSubmit={form.submit}
+      registrationGuidanceReleased={registrationGuidanceReleased}
+    />
+  );
+}

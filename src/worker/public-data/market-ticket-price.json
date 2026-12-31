@@ -1,0 +1,430 @@
+{
+ "season": "2026-27",
+ "checkedAt": "2026-12-28T17:13:14Z",
+ "products": {
+  "season_pass": {
+   "listCount": 147,
+   "datedListCount": 96,
+   "undatedListCount": 51,
+   "sellerCount": 110,
+   "months": [
+    {
+     "month": "2026-03",
+     "listCount": 5,
+     "listWithDiscountCount": 5,
+     "discountMedianPercent": 24.4,
+     "discountMinPercent": 14.6,
+     "discountMaxPercent": 63.7,
+     "listWithPerksCount": 5
+    },
+    {
+     "month": "2026-04",
+     "listCount": 5,
+     "listWithDiscountCount": 5,
+     "discountMedianPercent": 24.4,
+     "discountMinPercent": 14.6,
+     "discountMaxPercent": 63.7,
+     "listWithPerksCount": 5
+    },
+    {
+     "month": "2026-05",
+     "listCount": 5,
+     "listWithDiscountCount": 5,
+     "discountMedianPercent": 24.4,
+     "discountMinPercent": 14.6,
+     "discountMaxPercent": 63.7,
+     "listWithPerksCount": 5
+    },
+    {
+     "month": "2026-06",
+     "listCount": 6,
+     "listWithDiscountCount": 5,
+     "discountMedianPercent": 20.0,
+     "discountMinPercent": 10.4,
+     "discountMaxPercent": 20.2,
+     "listWithPerksCount": 6
+    },
+    {
+     "month": "2026-07",
+     "listCount": 9,
+     "listWithDiscountCount": 9,
+     "discountMedianPercent": 20.2,
+     "discountMinPercent": 10.4,
+     "discountMaxPercent": 45.5,
+     "listWithPerksCount": 7
+    },
+    {
+     "month": "2026-08",
+     "listCount": 15,
+     "listWithDiscountCount": 14,
+     "discountMedianPercent": 20.2,
+     "discountMinPercent": 10.4,
+     "discountMaxPercent": 45.5,
+     "listWithPerksCount": 12
+    },
+    {
+     "month": "2026-09",
+     "listCount": 39,
+     "listWithDiscountCount": 37,
+     "discountMedianPercent": 20.2,
+     "discountMinPercent": 0.0,
+     "discountMaxPercent": 34.5,
+     "listWithPerksCount": 28
+    },
+    {
+     "month": "2026-10",
+     "listCount": 70,
+     "listWithDiscountCount": 66,
+     "discountMedianPercent": 18.2,
+     "discountMinPercent": 4.0,
+     "discountMaxPercent": 40.0,
+     "listWithPerksCount": 53
+    },
+    {
+     "month": "2026-11",
+     "listCount": 71,
+     "listWithDiscountCount": 67,
+     "discountMedianPercent": 15.8,
+     "discountMinPercent": 0.0,
+     "discountMaxPercent": 40.0,
+     "listWithPerksCount": 54
+    },
+    {
+     "month": "2026-12",
+     "listCount": 33,
+     "listWithDiscountCount": 27,
+     "discountMedianPercent": 9.1,
+     "discountMinPercent": 0.0,
+     "discountMaxPercent": 28.6,
+     "listWithPerksCount": 22
+    },
+    {
+     "month": "2027-01",
+     "listCount": 17,
+     "listWithDiscountCount": 10,
+     "discountMedianPercent": 0.0,
+     "discountMinPercent": 0.0,
+     "discountMaxPercent": 24.4,
+     "listWithPerksCount": 12
+    },
+    {
+     "month": "2027-02",
+     "listCount": 18,
+     "listWithDiscountCount": 9,
+     "discountMedianPercent": 0.0,
+     "discountMinPercent": 0.0,
+     "discountMaxPercent": 46.4,
+     "listWithPerksCount": 9
+    },
+    {
+     "month": "2027-03",
+     "listCount": 8,
+     "listWithDiscountCount": 2,
+     "discountMedianPercent": 24.3,
+     "discountMinPercent": 24.2,
+     "discountMaxPercent": 24.4,
+     "listWithPerksCount": 2
+    },
+    {
+     "month": "2027-04",
+     "listCount": 1,
+     "listWithDiscountCount": 0,
+     "discountMedianPercent": null,
+     "discountMinPercent": null,
+     "discountMaxPercent": null,
+     "listWithPerksCount": 0
+    },
+    {
+     "month": "2027-05",
+     "listCount": 1,
+     "listWithDiscountCount": 0,
+     "discountMedianPercent": null,
+     "discountMinPercent": null,
+     "discountMaxPercent": null,
+     "listWithPerksCount": 0
+    }
+   ],
+   "firstSaleMonth": [
+    {
+     "month": "2026-03",
+     "listCount": 5,
+     "maxDiscountMedianPercent": 24.4,
+     "discountListCount": 5
+    },
+    {
+     "month": "2026-06",
+     "listCount": 1,
+     "maxDiscountMedianPercent": 20.0,
+     "discountListCount": 1
+    },
+    {
+     "month": "2026-07",
+     "listCount": 3,
+     "maxDiscountMedianPercent": 36.6,
+     "discountListCount": 3
+    },
+    {
+     "month": "2026-08",
+     "listCount": 6,
+     "maxDiscountMedianPercent": 18.2,
+     "discountListCount": 5
+    },
+    {
+     "month": "2026-09",
+     "listCount": 24,
+     "maxDiscountMedianPercent": 21.4,
+     "discountListCount": 23
+    },
+    {
+     "month": "2026-10",
+     "listCount": 35,
+     "maxDiscountMedianPercent": 18.2,
+     "discountListCount": 33
+    },
+    {
+     "month": "2026-11",
+     "listCount": 17,
+     "maxDiscountMedianPercent": 15.6,
+     "discountListCount": 13
+    },
+    {
+     "month": "2026-12",
+     "listCount": 22,
+     "maxDiscountMedianPercent": 10.0,
+     "discountListCount": 20
+    },
+    {
+     "month": "2027-01",
+     "listCount": 1,
+     "maxDiscountMedianPercent": null,
+     "discountListCount": 0
+    },
+    {
+     "month": "2027-02",
+     "listCount": 6,
+     "maxDiscountMedianPercent": 65.8,
+     "discountListCount": 2
+    },
+    {
+     "month": "2027-03",
+     "listCount": 1,
+     "maxDiscountMedianPercent": null,
+     "discountListCount": 0
+    }
+   ],
+   "priceLevelCount": [
+    {
+     "levels": 1,
+     "listCount": 48
+    },
+    {
+     "levels": 2,
+     "listCount": 56
+    },
+    {
+     "levels": 3,
+     "listCount": 25
+    },
+    {
+     "levels": 4,
+     "listCount": 15
+    },
+    {
+     "levels": 6,
+     "listCount": 3
+    }
+   ],
+   "withLimitCount": 8,
+   "withPerksCount": 89
+  },
+  "advance_ticket": {
+   "listCount": 58,
+   "datedListCount": 45,
+   "undatedListCount": 13,
+   "sellerCount": 38,
+   "months": [
+    {
+     "month": "2026-03",
+     "listCount": 0,
+     "listWithDiscountCount": 0,
+     "discountMedianPercent": null,
+     "discountMinPercent": null,
+     "discountMaxPercent": null,
+     "listWithPerksCount": 0
+    },
+    {
+     "month": "2026-04",
+     "listCount": 0,
+     "listWithDiscountCount": 0,
+     "discountMedianPercent": null,
+     "discountMinPercent": null,
+     "discountMaxPercent": null,
+     "listWithPerksCount": 0
+    },
+    {
+     "month": "2026-05",
+     "listCount": 0,
+     "listWithDiscountCount": 0,
+     "discountMedianPercent": null,
+     "discountMinPercent": null,
+     "discountMaxPercent": null,
+     "listWithPerksCount": 0
+    },
+    {
+     "month": "2026-06",
+     "listCount": 0,
+     "listWithDiscountCount": 0,
+     "discountMedianPercent": null,
+     "discountMinPercent": null,
+     "discountMaxPercent": null,
+     "listWithPerksCount": 0
+    },
+    {
+     "month": "2026-07",
+     "listCount": 0,
+     "listWithDiscountCount": 0,
+     "discountMedianPercent": null,
+     "discountMinPercent": null,
+     "discountMaxPercent": null,
+     "listWithPerksCount": 0
+    },
+    {
+     "month": "2026-08",
+     "listCount": 12,
+     "listWithDiscountCount": 11,
+     "discountMedianPercent": 7.2,
+     "discountMinPercent": 7.1,
+     "discountMaxPercent": 40.0,
+     "listWithPerksCount": 0
+    },
+    {
+     "month": "2026-09",
+     "listCount": 19,
+     "listWithDiscountCount": 15,
+     "discountMedianPercent": 14.0,
+     "discountMinPercent": 7.1,
+     "discountMaxPercent": 38.5,
+     "listWithPerksCount": 1
+    },
+    {
+     "month": "2026-10",
+     "listCount": 40,
+     "listWithDiscountCount": 26,
+     "discountMedianPercent": 28.0,
+     "discountMinPercent": 0.0,
+     "discountMaxPercent": 38.5,
+     "listWithPerksCount": 3
+    },
+    {
+     "month": "2026-11",
+     "listCount": 41,
+     "listWithDiscountCount": 26,
+     "discountMedianPercent": 28.1,
+     "discountMinPercent": 0.0,
+     "discountMaxPercent": 38.5,
+     "listWithPerksCount": 4
+    },
+    {
+     "month": "2026-12",
+     "listCount": 16,
+     "listWithDiscountCount": 12,
+     "discountMedianPercent": 32.4,
+     "discountMinPercent": 10.0,
+     "discountMaxPercent": 38.5,
+     "listWithPerksCount": 2
+    },
+    {
+     "month": "2027-01",
+     "listCount": 1,
+     "listWithDiscountCount": 1,
+     "discountMedianPercent": 10.0,
+     "discountMinPercent": 10.0,
+     "discountMaxPercent": 10.0,
+     "listWithPerksCount": 0
+    },
+    {
+     "month": "2027-02",
+     "listCount": 1,
+     "listWithDiscountCount": 1,
+     "discountMedianPercent": 10.0,
+     "discountMinPercent": 10.0,
+     "discountMaxPercent": 10.0,
+     "listWithPerksCount": 0
+    },
+    {
+     "month": "2027-03",
+     "listCount": 1,
+     "listWithDiscountCount": 1,
+     "discountMedianPercent": 10.0,
+     "discountMinPercent": 10.0,
+     "discountMaxPercent": 10.0,
+     "listWithPerksCount": 0
+    },
+    {
+     "month": "2027-04",
+     "listCount": 0,
+     "listWithDiscountCount": 0,
+     "discountMedianPercent": null,
+     "discountMinPercent": null,
+     "discountMaxPercent": null,
+     "listWithPerksCount": 0
+    },
+    {
+     "month": "2027-05",
+     "listCount": 0,
+     "listWithDiscountCount": 0,
+     "discountMedianPercent": null,
+     "discountMinPercent": null,
+     "discountMaxPercent": null,
+     "listWithPerksCount": 0
+    }
+   ],
+   "firstSaleMonth": [
+    {
+     "month": "2026-08",
+     "listCount": 12,
+     "maxDiscountMedianPercent": 7.2,
+     "discountListCount": 11
+    },
+    {
+     "month": "2026-09",
+     "listCount": 8,
+     "maxDiscountMedianPercent": 30.0,
+     "discountListCount": 5
+    },
+    {
+     "month": "2026-10",
+     "listCount": 24,
+     "maxDiscountMedianPercent": 34.0,
+     "discountListCount": 13
+    },
+    {
+     "month": "2026-11",
+     "listCount": 2,
+     "maxDiscountMedianPercent": 27.5,
+     "discountListCount": 1
+    }
+   ],
+   "priceLevelCount": [
+    {
+     "levels": 1,
+     "listCount": 36
+    },
+    {
+     "levels": 2,
+     "listCount": 20
+    },
+    {
+     "levels": 3,
+     "listCount": 1
+    },
+    {
+     "levels": 5,
+     "listCount": 1
+    }
+   ],
+   "withLimitCount": 4,
+   "withPerksCount": 5
+  }
+ }
+}

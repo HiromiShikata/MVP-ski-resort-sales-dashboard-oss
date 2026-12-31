@@ -1,0 +1,610 @@
+{
+  "area": "hakuba_four_facilities",
+  "unit": "thousand_visitors",
+  "history": [
+    {
+      "season": "2016-17",
+      "months": [
+        {
+          "month": 12,
+          "visitorsThousand": 95
+        },
+        {
+          "month": 1,
+          "visitorsThousand": 252
+        },
+        {
+          "month": 2,
+          "visitorsThousand": 269
+        },
+        {
+          "month": 3,
+          "visitorsThousand": 178
+        }
+      ],
+      "totalThousand": 794
+    },
+    {
+      "season": "2017-18",
+      "months": [
+        {
+          "month": 12,
+          "visitorsThousand": 120
+        },
+        {
+          "month": 1,
+          "visitorsThousand": 275
+        },
+        {
+          "month": 2,
+          "visitorsThousand": 288
+        },
+        {
+          "month": 3,
+          "visitorsThousand": 166
+        }
+      ],
+      "totalThousand": 849
+    },
+    {
+      "season": "2018-19",
+      "months": [
+        {
+          "month": 12,
+          "visitorsThousand": 93
+        },
+        {
+          "month": 1,
+          "visitorsThousand": 299
+        },
+        {
+          "month": 2,
+          "visitorsThousand": 300
+        },
+        {
+          "month": 3,
+          "visitorsThousand": 157
+        }
+      ],
+      "totalThousand": 849
+    },
+    {
+      "season": "2019-20",
+      "months": [
+        {
+          "month": 12,
+          "visitorsThousand": 69
+        },
+        {
+          "month": 1,
+          "visitorsThousand": 249
+        },
+        {
+          "month": 2,
+          "visitorsThousand": 253
+        },
+        {
+          "month": 3,
+          "visitorsThousand": 93
+        }
+      ],
+      "totalThousand": 664
+    },
+    {
+      "season": "2020-21",
+      "months": [
+        {
+          "month": 12,
+          "visitorsThousand": 68
+        },
+        {
+          "month": 1,
+          "visitorsThousand": 124
+        },
+        {
+          "month": 2,
+          "visitorsThousand": 128
+        },
+        {
+          "month": 3,
+          "visitorsThousand": 94
+        }
+      ],
+      "totalThousand": 414
+    },
+    {
+      "season": "2021-22",
+      "months": [
+        {
+          "month": 12,
+          "visitorsThousand": 88
+        },
+        {
+          "month": 1,
+          "visitorsThousand": 168
+        },
+        {
+          "month": 2,
+          "visitorsThousand": 169
+        },
+        {
+          "month": 3,
+          "visitorsThousand": 137
+        }
+      ],
+      "totalThousand": 562
+    },
+    {
+      "season": "2022-23",
+      "months": [
+        {
+          "month": 12,
+          "visitorsThousand": 105
+        },
+        {
+          "month": 1,
+          "visitorsThousand": 248
+        },
+        {
+          "month": 2,
+          "visitorsThousand": 241
+        },
+        {
+          "month": 3,
+          "visitorsThousand": 137
+        }
+      ],
+      "totalThousand": 731
+    },
+    {
+      "season": "2023-24",
+      "months": [
+        {
+          "month": 12,
+          "visitorsThousand": 107
+        },
+        {
+          "month": 1,
+          "visitorsThousand": 293
+        },
+        {
+          "month": 2,
+          "visitorsThousand": 307
+        },
+        {
+          "month": 3,
+          "visitorsThousand": 150
+        }
+      ],
+      "totalThousand": 857
+    },
+    {
+      "season": "2024-25",
+      "months": [
+        {
+          "month": 12,
+          "visitorsThousand": 144
+        },
+        {
+          "month": 1,
+          "visitorsThousand": 344
+        },
+        {
+          "month": 2,
+          "visitorsThousand": 329
+        },
+        {
+          "month": 3,
+          "visitorsThousand": 187
+        }
+      ],
+      "totalThousand": 1004
+    },
+    {
+      "season": "2025-26",
+      "months": [
+        {
+          "month": 12,
+          "visitorsThousand": 156
+        },
+        {
+          "month": 1,
+          "visitorsThousand": 358
+        },
+        {
+          "month": 2,
+          "visitorsThousand": 340
+        },
+        {
+          "month": 3,
+          "visitorsThousand": 173
+        }
+      ],
+      "totalThousand": 1027
+    }
+  ],
+  "forecast": {
+    "season": "2026-27",
+    "createdAt": "2026-12-28T17:06:00Z",
+    "method": "visitors_with_external_data",
+    "months": [
+      {
+        "month": 12,
+        "meanThousand": 165.2,
+        "lowThousand": 104.8,
+        "highThousand": 225.6,
+        "actualThousand": null
+      },
+      {
+        "month": 1,
+        "meanThousand": 379.2,
+        "lowThousand": 240.6,
+        "highThousand": 517.8,
+        "actualThousand": null
+      },
+      {
+        "month": 2,
+        "meanThousand": 360.1,
+        "lowThousand": 228.5,
+        "highThousand": 491.8,
+        "actualThousand": null
+      },
+      {
+        "month": 3,
+        "meanThousand": 183.2,
+        "lowThousand": 116.3,
+        "highThousand": 250.2,
+        "actualThousand": null
+      },
+      {
+        "month": "total",
+        "meanThousand": 1087.8,
+        "lowThousand": 884.5,
+        "highThousand": 1291.2,
+        "actualThousand": null
+      }
+    ]
+  },
+  "accuracy": [
+    {
+      "method": "last_season_same_month",
+      "month": 12,
+      "meanAbsoluteErrorPercentRecent4": 12.9,
+      "meanErrorPercentRecent4": -12.9,
+      "meanAbsoluteErrorPercentAll": 15.8,
+      "seasonCountAll": 7
+    },
+    {
+      "method": "last_season_same_month",
+      "month": 1,
+      "meanAbsoluteErrorPercentRecent4": 16.6,
+      "meanErrorPercentRecent4": -16.6,
+      "meanAbsoluteErrorPercentAll": 30.5,
+      "seasonCountAll": 7
+    },
+    {
+      "method": "last_season_same_month",
+      "month": 2,
+      "meanAbsoluteErrorPercentRecent4": 15.3,
+      "meanErrorPercentRecent4": -15.3,
+      "meanAbsoluteErrorPercentAll": 28.8,
+      "seasonCountAll": 7
+    },
+    {
+      "method": "last_season_same_month",
+      "month": 3,
+      "meanAbsoluteErrorPercentRecent4": 9.1,
+      "meanErrorPercentRecent4": -5.1,
+      "meanAbsoluteErrorPercentAll": 19.7,
+      "seasonCountAll": 7
+    },
+    {
+      "method": "last_season_same_month",
+      "month": "total",
+      "meanAbsoluteErrorPercentRecent4": 13.7,
+      "meanErrorPercentRecent4": -13.7,
+      "meanAbsoluteErrorPercentAll": 24.2,
+      "seasonCountAll": 7
+    },
+    {
+      "method": "visitors_only",
+      "month": 12,
+      "meanAbsoluteErrorPercentRecent4": 18.4,
+      "meanErrorPercentRecent4": -0.5,
+      "meanAbsoluteErrorPercentAll": 22.0,
+      "seasonCountAll": 7
+    },
+    {
+      "method": "visitors_only",
+      "month": 1,
+      "meanAbsoluteErrorPercentRecent4": 20.1,
+      "meanErrorPercentRecent4": -3.4,
+      "meanAbsoluteErrorPercentAll": 35.4,
+      "seasonCountAll": 7
+    },
+    {
+      "method": "visitors_only",
+      "month": 2,
+      "meanAbsoluteErrorPercentRecent4": 20.5,
+      "meanErrorPercentRecent4": -2.1,
+      "meanAbsoluteErrorPercentAll": 34.7,
+      "seasonCountAll": 7
+    },
+    {
+      "method": "visitors_only",
+      "month": 3,
+      "meanAbsoluteErrorPercentRecent4": 17.9,
+      "meanErrorPercentRecent4": 7.0,
+      "meanAbsoluteErrorPercentAll": 27.7,
+      "seasonCountAll": 7
+    },
+    {
+      "method": "visitors_only",
+      "month": "total",
+      "meanAbsoluteErrorPercentRecent4": 19.1,
+      "meanErrorPercentRecent4": -0.8,
+      "meanAbsoluteErrorPercentAll": 30.2,
+      "seasonCountAll": 7
+    },
+    {
+      "method": "visitors_with_external_data",
+      "month": 12,
+      "meanAbsoluteErrorPercentRecent4": 18.4,
+      "meanErrorPercentRecent4": -0.1,
+      "meanAbsoluteErrorPercentAll": 22.6,
+      "seasonCountAll": 5
+    },
+    {
+      "method": "visitors_with_external_data",
+      "month": 1,
+      "meanAbsoluteErrorPercentRecent4": 14.4,
+      "meanErrorPercentRecent4": -5.5,
+      "meanAbsoluteErrorPercentAll": 20.0,
+      "seasonCountAll": 5
+    },
+    {
+      "method": "visitors_with_external_data",
+      "month": 2,
+      "meanAbsoluteErrorPercentRecent4": 9.3,
+      "meanErrorPercentRecent4": -4.7,
+      "meanAbsoluteErrorPercentAll": 15.6,
+      "seasonCountAll": 5
+    },
+    {
+      "method": "visitors_with_external_data",
+      "month": 3,
+      "meanAbsoluteErrorPercentRecent4": 16.1,
+      "meanErrorPercentRecent4": 7.6,
+      "meanAbsoluteErrorPercentAll": 22.2,
+      "seasonCountAll": 5
+    },
+    {
+      "method": "visitors_with_external_data",
+      "month": "total",
+      "meanAbsoluteErrorPercentRecent4": 11.6,
+      "meanErrorPercentRecent4": -2.3,
+      "meanAbsoluteErrorPercentAll": 17.8,
+      "seasonCountAll": 5
+    },
+    {
+      "method": "one_month_ahead_update",
+      "month": 1,
+      "meanAbsoluteErrorPercentRecent4": 12.9,
+      "meanErrorPercentRecent4": -3.5,
+      "meanAbsoluteErrorPercentAll": 23.6,
+      "seasonCountAll": 7
+    },
+    {
+      "method": "one_month_ahead_update",
+      "month": 2,
+      "meanAbsoluteErrorPercentRecent4": 5.3,
+      "meanErrorPercentRecent4": 1.6,
+      "meanAbsoluteErrorPercentAll": 3.8,
+      "seasonCountAll": 7
+    },
+    {
+      "method": "one_month_ahead_update",
+      "month": 3,
+      "meanAbsoluteErrorPercentRecent4": 21.2,
+      "meanErrorPercentRecent4": 14.2,
+      "meanAbsoluteErrorPercentAll": 26.6,
+      "seasonCountAll": 7
+    }
+  ],
+  "backtestTotals": [
+    {
+      "method": "last_season_same_month",
+      "season": "2019-20",
+      "predictedThousand": 849,
+      "actualThousand": 664,
+      "errorPercent": 27.9
+    },
+    {
+      "method": "visitors_only",
+      "season": "2019-20",
+      "predictedThousand": 878.4,
+      "actualThousand": 664,
+      "errorPercent": 32.3
+    },
+    {
+      "method": "last_season_same_month",
+      "season": "2020-21",
+      "predictedThousand": 664,
+      "actualThousand": 414,
+      "errorPercent": 60.4
+    },
+    {
+      "method": "visitors_only",
+      "season": "2020-21",
+      "predictedThousand": 664.0,
+      "actualThousand": 414,
+      "errorPercent": 60.4
+    },
+    {
+      "method": "last_season_same_month",
+      "season": "2021-22",
+      "predictedThousand": 414,
+      "actualThousand": 562,
+      "errorPercent": -26.3
+    },
+    {
+      "method": "visitors_only",
+      "season": "2021-22",
+      "predictedThousand": 323.8,
+      "actualThousand": 562,
+      "errorPercent": -42.4
+    },
+    {
+      "method": "visitors_with_external_data",
+      "season": "2021-22",
+      "predictedThousand": 322.9,
+      "actualThousand": 562,
+      "errorPercent": -42.5
+    },
+    {
+      "method": "last_season_same_month",
+      "season": "2022-23",
+      "predictedThousand": 562,
+      "actualThousand": 731,
+      "errorPercent": -23.1
+    },
+    {
+      "method": "visitors_only",
+      "season": "2022-23",
+      "predictedThousand": 439.5,
+      "actualThousand": 731,
+      "errorPercent": -39.9
+    },
+    {
+      "method": "visitors_with_external_data",
+      "season": "2022-23",
+      "predictedThousand": 625.2,
+      "actualThousand": 731,
+      "errorPercent": -14.5
+    },
+    {
+      "method": "last_season_same_month",
+      "season": "2023-24",
+      "predictedThousand": 731,
+      "actualThousand": 857,
+      "errorPercent": -14.7
+    },
+    {
+      "method": "visitors_only",
+      "season": "2023-24",
+      "predictedThousand": 950.8,
+      "actualThousand": 857,
+      "errorPercent": 10.9
+    },
+    {
+      "method": "visitors_with_external_data",
+      "season": "2023-24",
+      "predictedThousand": 1017.2,
+      "actualThousand": 857,
+      "errorPercent": 18.7
+    },
+    {
+      "method": "last_season_same_month",
+      "season": "2024-25",
+      "predictedThousand": 857,
+      "actualThousand": 1004,
+      "errorPercent": -14.6
+    },
+    {
+      "method": "visitors_only",
+      "season": "2024-25",
+      "predictedThousand": 1114.7,
+      "actualThousand": 1004,
+      "errorPercent": 11.0
+    },
+    {
+      "method": "visitors_with_external_data",
+      "season": "2024-25",
+      "predictedThousand": 885.4,
+      "actualThousand": 1004,
+      "errorPercent": -11.8
+    },
+    {
+      "method": "last_season_same_month",
+      "season": "2025-26",
+      "predictedThousand": 1004,
+      "actualThousand": 1027,
+      "errorPercent": -2.2
+    },
+    {
+      "method": "visitors_only",
+      "season": "2025-26",
+      "predictedThousand": 1177.1,
+      "actualThousand": 1027,
+      "errorPercent": 14.6
+    },
+    {
+      "method": "visitors_with_external_data",
+      "season": "2025-26",
+      "predictedThousand": 1012.5,
+      "actualThousand": 1027,
+      "errorPercent": -1.4
+    }
+  ],
+  "revenueCheck": {
+    "rows": [
+      {
+        "fiscalYear": "2023-07",
+        "predictedGrowthPreseasonRatio": 1.112503,
+        "predictedGrowthVisitorsRatio": 1.298401,
+        "predictedGrowthNaiveRatio": null,
+        "actualGrowthRatio": 1.3796991762476372
+      },
+      {
+        "fiscalYear": "2024-07",
+        "predictedGrowthPreseasonRatio": 1.391485,
+        "predictedGrowthVisitorsRatio": 1.172367,
+        "predictedGrowthNaiveRatio": 1.3796991762476372,
+        "actualGrowthRatio": 1.23197130269782
+      },
+      {
+        "fiscalYear": "2025-07",
+        "predictedGrowthPreseasonRatio": 1.03313,
+        "predictedGrowthVisitorsRatio": 1.171529,
+        "predictedGrowthNaiveRatio": 1.23197130269782,
+        "actualGrowthRatio": 1.2717601483935128
+      },
+      {
+        "fiscalYear": "2026-07",
+        "predictedGrowthPreseasonRatio": 1.008483,
+        "predictedGrowthVisitorsRatio": 1.022908,
+        "predictedGrowthNaiveRatio": 1.2717601483935128,
+        "actualGrowthRatio": 1.0776710012735549
+      }
+    ]
+  },
+  "savedForecasts": [
+    {
+      "key": "hakuba_december",
+      "area": "白馬エリア 4施設合計",
+      "period": "2026-12",
+      "unit": "thousand_visitors_per_month",
+      "forecast": 158.6,
+      "savedAt": "2026-12-18T12:43:35Z",
+      "actual": null
+    },
+    {
+      "key": "hakuba_december",
+      "area": "白馬エリア 4施設合計",
+      "period": "2026-12",
+      "unit": "thousand_visitors_per_month",
+      "forecast": 165.2,
+      "savedAt": "2026-12-28T17:06:00Z",
+      "actual": null
+    },
+    {
+      "key": "gunma_new_year",
+      "area": "群馬県 4地区合計",
+      "period": "2026-12-26..2027-01-03",
+      "unit": "visitors_per_day",
+      "forecast": 22047,
+      "savedAt": "2026-12-26T20:05:49Z",
+      "actual": null
+    }
+  ]
+}
