@@ -209,6 +209,7 @@ export function FacilityComparisonView({ comparison, guidance = null }: { compar
         <Card className={panelClassName("overflow-x-auto 2xl:col-span-3")}>
           <h2 className="mb-3 font-serif font-bold">施設別 比較</h2>
           <FacilityComparisonTable comparison={comparison} />
+          <p className="mt-2 text-xs text-[#565960]">前年比は期間の売上を364日前の同じ日数の売上と比べた増減率、前売り比率は期間内の利用日の前売り券の金額を期間の売上で割った率です。</p>
         </Card>
         <Card className={panelClassName("2xl:col-span-2")}>
           <h2 className="mb-3 font-serif font-bold">前年比（％）</h2>

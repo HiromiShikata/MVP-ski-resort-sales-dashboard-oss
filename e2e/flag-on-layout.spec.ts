@@ -427,13 +427,17 @@ test("sales registration keeps date and category controls inside their parents a
         value: element?.getAttribute("value") ?? "",
       };
     });
-    return { controls, dateText };
+    const japanTimeOffsetMs = 9 * 60 * 60 * 1000;
+    const dayMs = 24 * 60 * 60 * 1000;
+    const japanDate = (calendarDayOffset: number): string =>
+      new Date(Date.now() + japanTimeOffsetMs + calendarDayOffset * dayMs).toISOString().slice(0, 10);
+    return { controls, dateText, currentJapanDate: japanDate(0), previousJapanDate: japanDate(-1) };
   });
   const calendarIndicatorReservePx = 24;
   expect(measurements.controls).toHaveLength(2);
   expect(measurements.controls.every((control) => control.insideViewport && control.insideParent && control.scrollFits)).toBe(true);
   expect(measurements.dateText.textWidth + calendarIndicatorReservePx).toBeLessThanOrEqual(measurements.dateText.contentWidth);
-  expect(measurements.controls[0]?.value).toContain("2026");
+  expect([measurements.currentJapanDate, measurements.previousJapanDate]).toContain(measurements.controls[0]?.value);
 });
 
 test("daily sales weather view keeps 日別 and 週別 buttons on one line at both widths", async ({ page }, testInfo) => {
