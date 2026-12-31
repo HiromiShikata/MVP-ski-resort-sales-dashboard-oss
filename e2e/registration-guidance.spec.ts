@@ -107,7 +107,8 @@ test("the facility and account registration screens follow the registration guid
 
   await openRegistrationScreen(page, "施設の登録");
   const facilityMain = page.getByRole("main");
-  const facilityNameOnScreen = (await facilityMain.getByRole("cell").first().textContent())?.trim() ?? "";
+  const registeredFacilities = facilityMain.getByRole("heading", { name: "登録済みの施設", exact: true }).locator("..");
+  const facilityNameUsedForExamples = (await registeredFacilities.getByRole("cell").first().textContent())?.trim() ?? "";
   if (guidanceReleased) {
     await expect(facilityMain.getByRole("columnheader", { name: "見出し" })).toBeVisible();
     await expect(facilityMain.getByRole("link", { name: "見本のCSVをダウンロード" })).toBeVisible();
@@ -129,7 +130,7 @@ test("the facility and account registration screens follow the registration guid
   for (const label of ["施設の登録", "前売り券の入力", "広告・サイトアクセスの入力"] as const) {
     await openRegistrationScreen(page, label);
     if (guidanceReleased) {
-      await expectExampleQuestions(page, label === "施設の登録" ? [`${facilityNameOnScreen}の施設種別は何ですか`, `${facilityNameOnScreen}の予報区はどこですか`, "登録している施設はどれですか"] : []);
+      await expectExampleQuestions(page, label === "施設の登録" ? [`${facilityNameUsedForExamples}の施設種別は何ですか`, `${facilityNameUsedForExamples}の予報区はどこですか`, "登録している施設はどれですか"] : []);
     } else {
       await expectExampleQuestions(page, baseExampleQuestions);
     }
