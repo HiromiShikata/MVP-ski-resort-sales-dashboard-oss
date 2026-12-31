@@ -32,4 +32,32 @@ describe("D1AdSiteAccessRecordRepository", () => {
 
     expect(await repository.findByFacilityId("facility-1")).toEqual([{ ...base, id: "ad-1", adCostYen: 12000, clickCount: 25, updatedAtIso: "2026-12-20T10:00:00.000Z" }]);
   });
+
+  it("stores one record per facility, date, and channel in the channel table", async () => {
+    const { database, d1 } = openMigratedDatabase(["0001_init_auth.sql", "0003_create_facilities.sql"]);
+    openDatabases.push(database);
+    database.exec("INSERT INTO facilities (id, tenant_id, name, facility_type, jma_area_code, created_at) VALUES ('facility-1', 'tenant-umino', '北の森', 'ski_resort', '200000', '2026-12-01T00:00:00.000Z')");
+    database.exec(`CREATE TABLE ad_site_access_channel_record (
+      id TEXT PRIMARY KEY,
+      facility_id TEXT NOT NULL REFERENCES facilities(id),
+      record_date TEXT NOT NULL,
+      channel TEXT NOT NULL CHECK (channel IN ('google','yahoo','meta','line','flyer','organic')),
+      ad_cost_yen INTEGER,
+      impression_count INTEGER,
+      click_count INTEGER,
+      site_session_count INTEGER NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE (facility_id, record_date, channel)
+    )`);
+    const repository = new D1AdSiteAccessRecordRepository(d1 as unknown as D1Database);
+    const google = { ...base, channel: "google", id: "ad-google" };
+    const line = { ...base, channel: "line", id: "ad-line", adCostYen: 20000 };
+
+    await repository.upsert(google);
+    await repository.upsert(line);
+
+    expect(await repository.findByFacilityId("facility-1")).toEqual(expect.arrayContaining([google, line]));
+    expect((await repository.findByFacilityId("facility-1"))).toHaveLength(2);
+  });
 });

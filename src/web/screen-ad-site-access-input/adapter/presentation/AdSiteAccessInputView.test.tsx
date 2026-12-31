@@ -5,6 +5,7 @@ import { AdSiteAccessInputView } from "./AdSiteAccessInputView";
 const emptyProps = {
   facilityId: "",
   recordDate: "",
+  channel: "google" as const,
   adCostYen: "",
   impressionCount: "",
   clickCount: "",
@@ -15,6 +16,7 @@ const emptyProps = {
   error: null,
   onFacilityChange: () => undefined,
   onRecordDateChange: () => undefined,
+  onChannelChange: () => undefined,
   onAdCostYenChange: () => undefined,
   onImpressionCountChange: () => undefined,
   onClickCountChange: () => undefined,
@@ -27,8 +29,21 @@ describe("AdSiteAccessInputView", () => {
     const html = renderToStaticMarkup(<AdSiteAccessInputView {...emptyProps} />);
 
     for (const label of ["施設", "日付", "広告費", "表示回数", "クリック数", "サイトのアクセス数"]) expect(html).toContain(label);
+    for (const label of ["Google 広告", "Yahoo!広告", "Meta", "LINE", "チラシ", "広告以外"]) expect(html).toContain(label);
     expect(html).toContain("登録済みの広告・サイトアクセス");
     expect(html).toContain("—");
+  });
+
+  it("hides paid metrics for an organic record", () => {
+    const html = renderToStaticMarkup(
+      <AdSiteAccessInputView {...emptyProps} channel="organic" />,
+    );
+
+    expect(html).toContain("広告以外");
+    expect(html).not.toContain("広告費（円）");
+    expect(html).not.toContain("表示回数");
+    expect(html).not.toContain("クリック数");
+    expect(html).toContain("サイトのアクセス数");
   });
 
   it("renders all registered record fields", () => {
@@ -36,7 +51,7 @@ describe("AdSiteAccessInputView", () => {
       <AdSiteAccessInputView
         {...emptyProps}
         facilities={[{ id: "facility-1", name: "北の森", facilityType: "ski_resort", jmaAreaCode: "200000", createdAtIso: "2026-12-01T00:00:00.000Z" }]}
-        records={[{ id: "ad-1", facilityId: "facility-1", recordDate: "2026-12-01", adCostYen: 10000, impressionCount: 2000, clickCount: 120, siteSessionCount: 90, createdAtIso: "2026-12-01T01:00:00.000Z", updatedAtIso: "2026-12-01T01:00:00.000Z" }]}
+        records={[{ id: "ad-1", facilityId: "facility-1", recordDate: "2026-12-01", channel: "google", adCostYen: 10000, impressionCount: 2000, clickCount: 120, siteSessionCount: 90, createdAtIso: "2026-12-01T01:00:00.000Z", updatedAtIso: "2026-12-01T01:00:00.000Z" }]}
       />,
     );
 

@@ -60,4 +60,23 @@ describe("AdSiteAccessView", () => {
     expect(html).not.toContain("（架空）");
     expect(html).not.toContain("架空のデータ（イメージ）");
   });
+
+  it("removes purchase columns from channel performance", () => {
+    const html = renderToStaticMarkup(
+      <AdSiteAccessView
+        channelFilter="all"
+        chartData={[]}
+        lowestCostPerPurchase={null}
+        onChannelFilterChange={() => undefined}
+        rows={[]}
+        salesLabel="前売り購入（全体）"
+        sessionsLabel="サイト訪問（全体）"
+        totalSpend={null}
+        visibleChannels={adChannels}
+      />,
+    );
+
+    expect(html).not.toContain("前売り購入</th>");
+    expect(html).not.toContain("購入1件あたり費用");
+  });
 });
