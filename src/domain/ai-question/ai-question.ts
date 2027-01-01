@@ -69,9 +69,13 @@ export function readAiQuestionAnswer(result: unknown): AiQuestionAnswerReading {
   if (typeof message !== "object" || message === null || !("content" in message)) return { kind: "unusable" };
   const content = message.content;
   if (typeof content !== "string") return { kind: "unusable" };
-  const text = content.trim();
+  const text = removeDecorativeMarks(content);
   if (choice.finish_reason === "length" || text === "") return { kind: "empty" };
   return { kind: "answer", text };
+}
+
+export function removeDecorativeMarks(content: string): string {
+  return content.replace(/\*\*/g, "").replace(/[【】]/g, "").trim();
 }
 
 export function utcDay(nowMs: number): string {

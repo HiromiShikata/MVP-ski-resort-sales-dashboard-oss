@@ -120,6 +120,21 @@ describe("readAiQuestionAnswer", () => {
     { name: "an empty choices array", result: { choices: [] }, expected: { kind: "unusable" } },
     { name: "the former response shape", result: { response: "回答です。" }, expected: { kind: "unusable" } },
     { name: "a null result", result: null, expected: { kind: "unusable" } },
+    {
+      name: "bold marks and brackets around values",
+      result: choice({ content: "費用がいちばん大きいチャネルは **Google 広告** で、費用は【¥5,000】です。" }),
+      expected: { kind: "answer", text: "費用がいちばん大きいチャネルは Google 広告 で、費用は¥5,000です。" },
+    },
+    { name: "only decorative marks", result: choice({ content: " ****【】 " }), expected: { kind: "empty" } },
+    {
+      name: "the gpt-oss-120b response shape with a reasoning field",
+      result: {
+        id: "chatcmpl-example",
+        object: "chat.completion",
+        choices: [{ index: 0, message: { role: "assistant", content: "回答です。", reasoning: "検討の記録" }, finish_reason: "stop" }],
+      },
+      expected: { kind: "answer", text: "回答です。" },
+    },
   ])("reads $name", ({ result, expected }) => {
     expect(readAiQuestionAnswer(result)).toEqual(expected);
   });
