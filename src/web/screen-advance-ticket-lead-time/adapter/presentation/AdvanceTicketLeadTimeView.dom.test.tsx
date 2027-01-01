@@ -21,6 +21,8 @@ const data = {
 describe("AdvanceTicketLeadTimeView cumulative chart", () => {
   beforeEach(() => {
     vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(500);
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(256);
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       width: 500, height: 256, top: 0, right: 500, bottom: 256, left: 0, x: 0, y: 0, toJSON: () => undefined,
     });
