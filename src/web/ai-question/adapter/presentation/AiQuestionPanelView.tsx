@@ -1,4 +1,5 @@
-import { Sparkles, X } from "lucide-react";
+import { X } from "lucide-react";
+import { LegacySparklesIcon } from "../../../lib/legacy-sparkles-icon";
 import type { Area } from "../../../../domain/auth/permission";
 import type { AiQuestionPanelState } from "../../domain/ai-question-panel-state";
 
@@ -36,7 +37,7 @@ export function AiQuestionPanelView({
         onClick={onOpen}
         className={`${AI_QUESTION_PANEL_PLACEMENT_CLASS} inline-flex h-10 items-center gap-2 self-start rounded-md bg-[#2F5E9E] px-4 text-sm font-semibold text-white hover:bg-[#264b7f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5E9E]`}
       >
-        <Sparkles aria-hidden="true" className="h-4 w-4" />
+        <LegacySparklesIcon aria-hidden="true" className="h-4 w-4" />
         AI に質問
       </button>
     );
@@ -48,7 +49,7 @@ export function AiQuestionPanelView({
     >
       <div className="flex items-center justify-between border-b border-[#E3E5E8] px-5 py-4">
         <h2 className="flex items-center gap-2 text-base font-semibold">
-          <Sparkles aria-hidden="true" className="h-4 w-4 text-[#2F5E9E]" />
+          <LegacySparklesIcon aria-hidden="true" className="h-4 w-4 text-[#2F5E9E]" />
           AI に質問
         </h2>
         <button
