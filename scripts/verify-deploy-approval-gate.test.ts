@@ -64,7 +64,7 @@ afterEach(async () => {
   }
 });
 
-describe("verify-deploy-approval-gate", { timeout: 30_000 }, () => {
+describe("verify-deploy-approval-gate", () => {
   it.each([
     { name: "missing GITHUB_API_URL", environment: { GITHUB_REPOSITORY: repository, GH_TOKEN: token }, expectedError: "Invalid GITHUB_API_URL" },
     { name: "empty GITHUB_API_URL", environment: { GITHUB_API_URL: "", GITHUB_REPOSITORY: repository, GH_TOKEN: token }, expectedError: "Invalid GITHUB_API_URL" },
