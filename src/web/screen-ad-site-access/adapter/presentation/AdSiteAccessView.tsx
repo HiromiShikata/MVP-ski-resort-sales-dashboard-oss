@@ -1,3 +1,4 @@
+import { keepLegendOrder } from "../../../lib/chart-legend";
 import {
   Bar,
   BarChart,
@@ -182,7 +183,7 @@ export function AdSiteAccessView({
                       typeof value === "number" ? `${value}万円` : "—"
                     }
                   />
-                  <Legend wrapperStyle={{ fontSize: 12, color: "#565960" }} />
+                  <Legend itemSorter={keepLegendOrder} wrapperStyle={{ fontSize: 12, color: "#565960" }} />
                   {visibleChannels.map(({ id, name }) => (
                     <Bar
                       key={id}
@@ -247,7 +248,7 @@ export function AdSiteAccessView({
                         : "—"
                     }
                   />
-                  <Legend wrapperStyle={{ fontSize: 12, color: "#565960" }} />
+                  <Legend itemSorter={keepLegendOrder} wrapperStyle={{ fontSize: 12, color: "#565960" }} />
                   <Line
                     yAxisId="sessions"
                     type="monotone"

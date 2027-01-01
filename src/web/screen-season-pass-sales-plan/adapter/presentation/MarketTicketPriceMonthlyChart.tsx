@@ -1,3 +1,4 @@
+import { keepLegendOrder } from "../../../lib/chart-legend";
 import {
   Area,
   Bar,
@@ -70,7 +71,7 @@ export function MarketTicketPriceMonthlyChart({
               <XAxis dataKey="month" tick={{ fontSize: 11 }} />
               <YAxis width={40} tick={{ fontSize: 11 }} allowDecimals={false} />
               <Tooltip />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
+              <Legend itemSorter={keepLegendOrder} wrapperStyle={{ fontSize: 12 }} />
               <Bar
                 dataKey="listCount"
                 name="料金表の件数（件）"
@@ -90,7 +91,7 @@ export function MarketTicketPriceMonthlyChart({
               <XAxis dataKey="month" tick={{ fontSize: 11 }} />
               <YAxis width={40} unit="%" tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
+              <Legend itemSorter={keepLegendOrder} wrapperStyle={{ fontSize: 12 }} />
               <Area
                 dataKey="min"
                 name="割引の最小（%）"

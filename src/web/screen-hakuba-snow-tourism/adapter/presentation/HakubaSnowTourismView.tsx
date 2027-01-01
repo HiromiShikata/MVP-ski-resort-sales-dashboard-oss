@@ -1,3 +1,4 @@
+import { keepLegendOrder } from "../../../lib/chart-legend";
 import { useState } from "react";
 import {
   Bar,
@@ -93,7 +94,7 @@ export function HakubaSnowTourismView({ seasons, observationMonths, tourismRecor
                 <XAxis dataKey="season" tick={{ fontSize: 10 }} angle={-35} textAnchor="end" interval={0} height={56} label={{ value: "シーズン", position: "insideBottom", offset: -2, fontSize: 12 }} />
                 <YAxis width={48} tick={{ fontSize: 11 }} label={{ value: "cm", angle: -90, position: "insideLeft", fontSize: 12 }} />
                 <Tooltip />
-                <Legend verticalAlign="top" align="left" wrapperStyle={{ fontSize: 12, paddingBottom: 4 }} />
+                <Legend itemSorter={keepLegendOrder} verticalAlign="top" align="left" wrapperStyle={{ fontSize: 12, paddingBottom: 4 }} />
                 <Bar dataKey="totalSnowfall" name="降雪の合計（cm）" fill="#2F6DB5" />
                 <Line dataKey="maxSnowDepth" name="最深積雪（cm）" stroke="#1B2A41" strokeWidth={2} dot connectNulls={false} />
               </ComposedChart>
@@ -106,7 +107,7 @@ export function HakubaSnowTourismView({ seasons, observationMonths, tourismRecor
                 <XAxis dataKey="season" tick={{ fontSize: 10 }} angle={-35} textAnchor="end" interval={0} height={56} label={{ value: "シーズン", position: "insideBottom", offset: -2, fontSize: 12 }} />
                 <YAxis width={48} tick={{ fontSize: 11 }} label={{ value: "℃", angle: -90, position: "insideLeft", fontSize: 12 }} />
                 <Tooltip />
-                <Legend verticalAlign="top" align="left" wrapperStyle={{ fontSize: 12, paddingBottom: 4 }} />
+                <Legend itemSorter={keepLegendOrder} verticalAlign="top" align="left" wrapperStyle={{ fontSize: 12, paddingBottom: 4 }} />
                 <Line dataKey="meanTemperature" name="平均気温（℃）" stroke="#B5473A" strokeWidth={2} dot connectNulls={false} />
               </LineChart>
             </ResponsiveContainer>
@@ -207,7 +208,7 @@ export function HakubaSnowTourismView({ seasons, observationMonths, tourismRecor
                 <XAxis dataKey="year" tick={{ fontSize: 11 }} interval={0} height={40} label={{ value: "年（暦年）", position: "insideBottom", offset: -2, fontSize: 12 }} />
                 <YAxis width={64} tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Legend verticalAlign="top" align="left" wrapperStyle={{ fontSize: 12, paddingBottom: 4 }} />
+                <Legend itemSorter={keepLegendOrder} verticalAlign="top" align="left" wrapperStyle={{ fontSize: 12, paddingBottom: 4 }} />
                 <Bar dataKey="白馬村" fill="#2F6DB5" />
                 <Bar dataKey="小谷村" fill="#5C8A4B" />
                 <Bar dataKey="大町市" fill="#B5473A" />

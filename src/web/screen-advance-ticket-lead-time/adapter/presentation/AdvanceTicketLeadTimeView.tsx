@@ -1,3 +1,4 @@
+import { keepLegendOrder } from "../../../lib/chart-legend";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../components/ui/card";
 import { formatYearOverYearPercent, type AdvanceTicketLeadTimeData } from "../../domain/advanceTicketLeadTimeData";
@@ -95,7 +96,7 @@ export function AdvanceTicketLeadTimeView({ data, guidance = null }: AdvanceTick
                     formatter={(value) => formatTickets(Number(value ?? 0))}
                     contentStyle={{ borderColor: colors.line, color: colors.text }}
                   />
-                  <Legend wrapperStyle={{ fontSize: 12, color: colors.text }} />
+                  <Legend itemSorter={keepLegendOrder} wrapperStyle={{ fontSize: 12, color: colors.text }} />
                   <Line
                     type="monotone"
                     dataKey="thisSeasonTickets"

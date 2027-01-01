@@ -1,3 +1,4 @@
+import { keepLegendOrder } from "../../../lib/chart-legend";
 import {
   Area,
   CartesianGrid,
@@ -88,10 +89,7 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
             width={56}
           />
           <Tooltip />
-          <Legend
-            wrapperStyle={{ fontSize: 12 }}
-            itemSorter={(item) => (item.value === "予測平均" ? 0 : 1)}
-          />
+          <Legend wrapperStyle={{ fontSize: 12 }} itemSorter={keepLegendOrder} />
           <Area
             dataKey="low"
             name="予測下限"

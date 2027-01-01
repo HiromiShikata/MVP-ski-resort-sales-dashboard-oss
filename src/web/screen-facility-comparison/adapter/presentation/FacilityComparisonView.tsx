@@ -1,3 +1,4 @@
+import { keepLegendOrder } from "../../../lib/chart-legend";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { ReactNode } from "react";
 import { Card } from "../../../components/ui/card";
@@ -164,7 +165,7 @@ function FacilityComparisonSalesCategoryChart({ comparison }: { comparison: Faci
           }}
         />
         <Tooltip formatter={(value) => `${integerFormatter.format(Number(value ?? 0))} 万円`} cursor={{ fill: surfaceColor }} />
-        <Legend iconType="square" wrapperStyle={{ fontSize: 12, color: mutedColor }} />
+        <Legend itemSorter={keepLegendOrder} iconType="square" wrapperStyle={{ fontSize: 12, color: mutedColor }} />
         {salesCategories.map((category) => (
           <Bar
             key={category.id}
