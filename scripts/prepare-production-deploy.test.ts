@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { afterEach, describe, expect, it } from "vitest";
+import { unstable_readConfig } from "wrangler";
 
 const appPathPlaceholder = "00000000-0000-4000-8000-000000000000";
 const databasePlaceholder = "00000000-0000-0000-0000-000000000000";
@@ -35,15 +36,6 @@ function runPrepareProductionDeploy(mode: string, directory: string, values: Rec
   const result = spawnSync(process.execPath, ["--experimental-strip-types", join(process.cwd(), "scripts/prepare-production-deploy.ts"), mode], {
     cwd: directory,
     env: Object.fromEntries(Object.entries({ ...process.env, DEPLOY_TARGET: undefined, DEPLOY_REF: undefined, APP_PATH_ID: undefined, D1_DATABASE_ID: undefined, SUPER_ADMIN_LOGIN_ID: undefined, ...defaultValues }).filter(([, value]) => value !== undefined)),
-    encoding: "utf8",
-  });
-  return { ...result, output: `${result.stdout ?? ""}${result.stderr ?? ""}` };
-}
-
-function runWranglerDryRun(configurationPath: string, outputDirectory: string) {
-  const result = spawnSync(process.execPath, ["node_modules/wrangler/bin/wrangler.js", "deploy", "--dry-run", "--config", configurationPath, "--outdir", outputDirectory], {
-    cwd: process.cwd(),
-    env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
     encoding: "utf8",
   });
   return { ...result, output: `${result.stdout ?? ""}${result.stderr ?? ""}` };
@@ -171,14 +163,6 @@ describe("prepare-production-deploy", () => {
     const fixture = createFixture({
       wrangler: readFileSync(join(process.cwd(), "wrangler.toml"), "utf8"),
     });
-    const outputDirectory = join(fixture.directory, "dist");
-    mkdirSync(outputDirectory);
-    const mainPath = join(fixture.directory, "worker.ts");
-    writeFileSync(mainPath, "export default { fetch() { return new Response('ok'); } };\n");
-    const configuration = readFileSync(fixture.paths.wrangler, "utf8")
-      .replace('main = "src/worker/index.ts"', `main = "${mainPath}"`)
-      .replace('directory = "./dist"', `directory = "${outputDirectory}"`);
-    writeFileSync(fixture.paths.wrangler, configuration);
 
     const result = runPrepareProductionDeploy("apply", fixture.directory, {
       DEPLOY_TARGET: "production",
@@ -188,11 +172,13 @@ describe("prepare-production-deploy", () => {
     });
     expect(result.status).toBe(0);
 
-    const dryRun = runWranglerDryRun(fixture.paths.wrangler, join(fixture.directory, "out"));
-    expect(dryRun.status).toBe(0);
-    expect(dryRun.output).toContain('env.SEASON_PASS_SALES_PLAN_RELEASED ("true")');
-    expect(dryRun.output).toContain('env.AREA_VISITOR_FORECAST_RELEASED ("true")');
-    expect(dryRun.output).toContain('env.REGISTRATION_GUIDANCE_RELEASED ("true")');
+    const configuration = unstable_readConfig({ config: fixture.paths.wrangler });
+    expect(configuration.vars).toMatchObject({
+      SEASON_PASS_SALES_PLAN_RELEASED: "true",
+      AREA_VISITOR_FORECAST_RELEASED: "true",
+      REGISTRATION_GUIDANCE_RELEASED: "true",
+    });
+    expect(configuration.d1_databases?.[0]?.database_id).toBe("22222222-2222-4222-8222-222222222222");
   });
 
   it("rejects an unknown mode without changing files", () => {
