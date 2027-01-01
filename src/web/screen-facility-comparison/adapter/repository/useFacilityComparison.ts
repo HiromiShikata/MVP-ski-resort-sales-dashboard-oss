@@ -45,16 +45,20 @@ export async function loadFacilityComparisonRecords(
 
 export type FacilityComparisonState = FacilityComparisonRecords & { isLoading: boolean; loadError: string | null; loadedFacilityId: string | null };
 
+const emptyFacilityComparisonState: FacilityComparisonState = { records: [], advanceTickets: [], advanceTicketUnavailableFacilityIds: [], isLoading: false, loadError: null, loadedFacilityId: null };
+
 export function useFacilityComparisonState(facilityId: string, facilities: readonly WebFacility[] = []): FacilityComparisonState {
   const [state, setState] = useState<FacilityComparisonState>({ records: [], advanceTickets: [], advanceTicketUnavailableFacilityIds: [], isLoading: true, loadError: null, loadedFacilityId: null });
   const facilityIdsKey = JSON.stringify(facilities.map((facility) => facility.id));
+  const requestKey = JSON.stringify([facilityId, facilityIdsKey]);
+  const [trackedRequestKey, setTrackedRequestKey] = useState(requestKey);
+  if (trackedRequestKey !== requestKey) {
+    setTrackedRequestKey(requestKey);
+    if (facilityId !== "") setState((previous) => ({ ...previous, isLoading: true }));
+  }
   useEffect(() => {
-    if (facilityId === "") {
-      setState({ records: [], advanceTickets: [], advanceTicketUnavailableFacilityIds: [], isLoading: false, loadError: null, loadedFacilityId: null });
-      return;
-    }
+    if (facilityId === "") return;
     let isCurrent = true;
-    setState((previous) => ({ ...previous, isLoading: true }));
     const facilityIds = JSON.parse(facilityIdsKey) as string[];
     loadFacilityComparisonRecords(facilityIds)
       .then((loaded) => {
@@ -67,7 +71,7 @@ export function useFacilityComparisonState(facilityId: string, facilities: reado
       isCurrent = false;
     };
   }, [facilityId, facilityIdsKey]);
-  return state;
+  return facilityId === "" ? emptyFacilityComparisonState : state;
 }
 
 export function useFacilityComparison(facilityId: string, periodDays: number, facilities?: readonly WebFacility[]): FacilityComparison | null {
