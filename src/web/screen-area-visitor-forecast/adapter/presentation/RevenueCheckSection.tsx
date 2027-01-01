@@ -40,7 +40,7 @@ export function RevenueCheckSection({ data }: { data: AreaVisitorForecast }) {
           </caption>
           <thead>
             <tr className="border-b border-slate-200 text-left">
-              <th className="p-2">決算年度</th>
+              <th className="w-28 p-2 md:w-1/5">決算年度</th>
               {growthColumns.map((column) => (
                 <th key={column.key} className="p-2 text-right align-bottom">
                   {column.label}
