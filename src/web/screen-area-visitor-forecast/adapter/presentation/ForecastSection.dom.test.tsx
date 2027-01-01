@@ -63,4 +63,46 @@ describe("ForecastSection forecast mean dots", () => {
     expect(plotClipRect).toBeInTheDocument();
     expect(Number(dotsClipRect?.getAttribute("y"))).toBeLessThan(Number(plotClipRect?.getAttribute("y")));
   });
+
+  it("paints every past-season line above the forecast mean dots", async () => {
+    vi.useFakeTimers();
+    const scenario = render(
+      <ForecastSection
+        data={{
+          ...data,
+          history: [
+            {
+              season: "2024-25",
+              months: [12, 1, 2, 3].map((month) => ({ month, visitorsThousand: 80 })),
+              totalThousand: 320,
+            },
+            {
+              season: "2025-26",
+              months: [12, 1, 2, 3].map((month) => ({ month, visitorsThousand: 120 })),
+              totalThousand: 480,
+            },
+          ],
+        }}
+      />,
+    );
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    const meanDots = Array.from(scenario.container.querySelectorAll<SVGGElement>("g.recharts-line-dots"))
+      .find((group) => group.querySelectorAll("circle").length === 4);
+    const meanDotCircles = Array.from(meanDots?.querySelectorAll("circle") ?? []);
+    const pastSeasonLines = Array.from(
+      scenario.container.querySelectorAll<SVGPathElement>("path.recharts-line-curve"),
+    ).filter((path) => path.getAttribute("stroke") !== "#2F5E9E");
+    expect(meanDots).toBeInTheDocument();
+    expect(meanDotCircles).toHaveLength(4);
+    expect(pastSeasonLines).toHaveLength(2);
+
+    const svgElements = Array.from(scenario.container.querySelectorAll("svg *"));
+    const meanDotIndexes = meanDotCircles.map((circle) => svgElements.indexOf(circle));
+    pastSeasonLines.forEach((line) => {
+      expect(svgElements.indexOf(line)).toBeGreaterThan(Math.max(...meanDotIndexes));
+    });
+  });
 });
