@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import type { ComponentProps } from "react";
 import {
   Card,
   CardContent,
@@ -17,6 +18,7 @@ import {
 } from "../../../components/ui/card";
 import type { SalesForecastViewData } from "../../domain/sales-forecast";
 import { formatSalesForecastManYen } from "../../domain/sales-forecast-examples";
+import { isolatedPointDot } from "../../../lib/chart-isolated-point";
 
 const weekdayLabels = ["日", "月", "火", "水", "木", "金", "土"];
 
@@ -320,7 +322,7 @@ export function SalesForecastView({ view }: { view: SalesForecastView }) {
                   dataKey="actual"
                   stroke="#565960"
                   strokeWidth={2}
-                  dot={false}
+                  dot={isolatedPointDot(view.chartData, "actual", "#565960") as NonNullable<ComponentProps<typeof Line>["dot"]>}
                   isAnimationActive={false}
                   connectNulls={false}
                 />

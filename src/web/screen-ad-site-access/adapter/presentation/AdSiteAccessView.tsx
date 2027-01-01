@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import type { ComponentProps } from "react";
 import {
   Card,
   CardContent,
@@ -23,6 +24,7 @@ import {
   type ChannelRow,
 } from "../../domain/ad-site-access-data";
 import { RegistrationGuidance } from "../../../components/registration-guidance/RegistrationGuidance";
+import { isolatedPointDot } from "../../../lib/chart-isolated-point";
 
 const channelColors: Record<AdChannelId, string> = {
   google: "#2F5E9E",
@@ -253,7 +255,7 @@ export function AdSiteAccessView({
                     name={sessionsLabel}
                     stroke="#2F5E9E"
                     strokeWidth={2.5}
-                    dot={false}
+                    dot={isolatedPointDot(chartData, "sessions", "#2F5E9E") as NonNullable<ComponentProps<typeof Line>["dot"]>}
                   />
                   <Line
                     yAxisId="sales"
@@ -263,7 +265,7 @@ export function AdSiteAccessView({
                     stroke="#565960"
                     strokeWidth={2}
                     strokeDasharray="5 4"
-                    dot={false}
+                    dot={isolatedPointDot(chartData, "advanceTicketSales", "#565960") as NonNullable<ComponentProps<typeof Line>["dot"]>}
                   />
                 </LineChart>
               </ResponsiveContainer>
