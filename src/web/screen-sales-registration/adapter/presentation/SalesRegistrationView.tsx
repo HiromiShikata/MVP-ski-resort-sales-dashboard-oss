@@ -39,10 +39,10 @@ export function SalesRegistrationView({ date, category, salesYen, visitorCount, 
     <section className="rounded-lg border bg-white p-5" style={{ borderColor: colors.line }}>
       <h2 className="mb-4 text-lg font-semibold">売上を入力して登録</h2>
       <form className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[10.5rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end" onSubmit={handleSubmit}>
-        <label className="space-y-1 text-sm font-medium"><span>日付</span><input type="date" required value={date} onChange={(event) => onDateChange(event.target.value)} className={inputClass} style={inputStyle} /></label>
-        <label className="space-y-1 text-sm font-medium"><span>区分</span><select value={category} onChange={(event) => onCategoryChange(event.target.value as SalesCategory)} className={inputClass} style={inputStyle}>{salesCategories.map((key) => <option key={key} value={key}>{salesCategoryLabels[key]}</option>)}</select></label>
-        <label className="space-y-1 text-sm font-medium"><span>売上（円）</span><input inputMode="numeric" required placeholder="円" value={salesYen} onChange={(event) => onSalesYenChange(event.target.value)} className={inputClass} style={inputStyle} /></label>
-        <label className="space-y-1 text-sm font-medium"><span>来場者数（人・任意）</span><input inputMode="numeric" placeholder="人" value={visitorCount} onChange={(event) => onVisitorCountChange(event.target.value)} className={inputClass} style={inputStyle} /></label>
+        <label className="[&>*+*]:mt-1 text-sm font-medium"><span>日付</span><input type="date" required value={date} onChange={(event) => onDateChange(event.target.value)} className={inputClass} style={inputStyle} /></label>
+        <label className="[&>*+*]:mt-1 text-sm font-medium"><span>区分</span><select value={category} onChange={(event) => onCategoryChange(event.target.value as SalesCategory)} className={inputClass} style={inputStyle}>{salesCategories.map((key) => <option key={key} value={key}>{salesCategoryLabels[key]}</option>)}</select></label>
+        <label className="[&>*+*]:mt-1 text-sm font-medium"><span>売上（円）</span><input inputMode="numeric" required placeholder="円" value={salesYen} onChange={(event) => onSalesYenChange(event.target.value)} className={inputClass} style={inputStyle} /></label>
+        <label className="[&>*+*]:mt-1 text-sm font-medium"><span>来場者数（人・任意）</span><input inputMode="numeric" placeholder="人" value={visitorCount} onChange={(event) => onVisitorCountChange(event.target.value)} className={inputClass} style={inputStyle} /></label>
         <button type="submit" disabled={submitting} className="h-10 rounded-md px-4 text-sm font-semibold text-white disabled:opacity-50" style={{ backgroundColor: colors.primary }}>{submitting ? "登録中…" : "登録する"}</button>
       </form>
     </section>

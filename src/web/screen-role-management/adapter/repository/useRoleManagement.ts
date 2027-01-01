@@ -29,23 +29,31 @@ function errorMessage(status: number, code?: string): string {
     return "使用中のロールは削除できません";
   return "ロールを読み込めませんでした";
 }
+async function requestRoles(tenantId: string | null): Promise<Role[]> {
+  const query =
+    tenantId === null ? "" : `?tenantId=${encodeURIComponent(tenantId)}`;
+  const response = await fetch(`${APP_BASE_PATH}/api/roles${query}`, {
+    credentials: "same-origin",
+  });
+  if (!response.ok) throw new Error(errorMessage(response.status));
+  const body = (await response.json()) as { roles?: Role[] };
+  return Array.isArray(body.roles) ? body.roles : [];
+}
 export function useRoleManagement(
   tenantId: string | null,
 ): RoleManagementState {
   const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const load = useCallback(async () => {
+  const [trackedTenantId, setTrackedTenantId] = useState(tenantId);
+  if (trackedTenantId !== tenantId) {
+    setTrackedTenantId(tenantId);
+    setLoading(true);
+  }
+  const reload = useCallback(async () => {
     setLoading(true);
     try {
-      const query =
-        tenantId === null ? "" : `?tenantId=${encodeURIComponent(tenantId)}`;
-      const response = await fetch(`${APP_BASE_PATH}/api/roles${query}`, {
-        credentials: "same-origin",
-      });
-      if (!response.ok) throw new Error(errorMessage(response.status));
-      const body = (await response.json()) as { roles?: Role[] };
-      setRoles(Array.isArray(body.roles) ? body.roles : []);
+      setRoles(await requestRoles(tenantId));
       setError(null);
     } catch {
       setError("ロールを読み込めませんでした");
@@ -54,8 +62,14 @@ export function useRoleManagement(
     }
   }, [tenantId]);
   useEffect(() => {
-    void load();
-  }, [load]);
+    requestRoles(tenantId)
+      .then((next) => {
+        setRoles(next);
+        setError(null);
+      })
+      .catch(() => setError("ロールを読み込めませんでした"))
+      .finally(() => setLoading(false));
+  }, [tenantId]);
   const mutate = async (
     url: string,
     method: string,
@@ -81,7 +95,7 @@ export function useRoleManagement(
         return false;
       }
       setError(null);
-      await load();
+      await reload();
       return true;
     } catch {
       setError("ロールを保存できませんでした");

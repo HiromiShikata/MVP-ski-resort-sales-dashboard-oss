@@ -1,3 +1,4 @@
+import { keepLegendOrder } from "../../../lib/chart-legend";
 import {
   Area,
   CartesianGrid,
@@ -53,9 +54,18 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
       };
     }),
   ];
+  const plottedValues = [
+    ...forecastMonths.map((item) => item.meanThousand),
+    ...data.history.flatMap((season) =>
+      season.months
+        .filter((item) => months.includes(item.month))
+        .map((item) => item.visitorsThousand),
+    ),
+  ];
+  const plottedMax = Math.ceil(Math.max(0, ...plottedValues) / 10) * 10;
 
   return (
-    <section className="rounded-lg border border-[#BDBFC3] bg-white p-4 shadow-sm">
+    <section className="rounded-lg border border-[#BDBFC3] bg-white p-4 shadow-xs">
       <h3 className="mb-3 font-serif text-base font-bold">
         予測 {data.forecast.season}
       </h3>
@@ -72,14 +82,17 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
           />
           <XAxis dataKey="month" tick={{ fill: "#565960", fontSize: 12 }} />
           <YAxis
+            allowDataOverflow
+            domain={[0, plottedMax]}
             tick={{ fill: "#565960", fontSize: 12 }}
             width={56}
           />
           <Tooltip />
-          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Legend wrapperStyle={{ fontSize: 12 }} itemSorter={keepLegendOrder} />
           <Area
             dataKey="low"
             name="予測下限"
+            legendType="none"
             stackId="forecast-band"
             stroke="none"
             fill="transparent"
@@ -88,6 +101,7 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
           <Area
             dataKey="band"
             name="予測範囲"
+            legendType="none"
             stackId="forecast-band"
             stroke="none"
             fill="#E9EFF8"
@@ -98,7 +112,7 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
             name="予測平均"
             stroke="#2F5E9E"
             strokeWidth={3}
-            dot={{ r: 4 }}
+            dot={{ r: 4, clipDot: false }}
             isAnimationActive={false}
           />
           {data.history.map((season, index) => (
@@ -109,6 +123,7 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
               stroke={colors[index % colors.length]}
               strokeWidth={1.5}
               dot={false}
+              zIndex={601}
               isAnimationActive={false}
             />
           ))}

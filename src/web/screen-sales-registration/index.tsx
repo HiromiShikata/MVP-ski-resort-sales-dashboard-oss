@@ -16,10 +16,12 @@ export default function SalesRegistrationScreen({ facilityId, onExampleQuestions
   const { records, loadError, reload } = useSalesRecordList(facilityId);
   const { message: submitMessage, submitting, submit, clearMessage } = useSalesRecordSubmit();
 
-  useEffect(() => {
+  const [trackedFacilityId, setTrackedFacilityId] = useState(facilityId);
+  if (trackedFacilityId !== facilityId) {
+    setTrackedFacilityId(facilityId);
     setValidationMessage(null);
     clearMessage();
-  }, [clearMessage, facilityId]);
+  }
 
   const message = validationMessage ?? submitMessage;
   const sampleCsvUrl = useMemo(() => createSalesRegistrationSampleCsvUrl(), []);

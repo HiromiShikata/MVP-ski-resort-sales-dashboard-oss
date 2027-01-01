@@ -58,9 +58,11 @@ export default function RoleManagementScreen({
   const [selectedTenantId, setSelectedTenantId] = useState<string | null>(
     tenantId ?? null,
   );
-  useEffect(() => {
+  const [trackedTenantId, setTrackedTenantId] = useState(tenantId ?? null);
+  if (trackedTenantId !== (tenantId ?? null)) {
+    setTrackedTenantId(tenantId ?? null);
     setSelectedTenantId(tenantId ?? null);
-  }, [tenantId]);
+  }
   useEffect(() => {
     if (
       (tenantId !== null && tenantId !== undefined) ||

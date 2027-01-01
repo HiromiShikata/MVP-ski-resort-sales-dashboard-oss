@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { forecastSalesByDay, summarizeForecast } from "../../domain/forecast-sales-by-day";
 import type { SalesForecastViewData } from "../../domain/sales-forecast";
 import { SalesForecastView } from "./SalesForecastView";

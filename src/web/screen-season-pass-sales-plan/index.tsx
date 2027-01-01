@@ -83,9 +83,11 @@ export default function SeasonPassSalesPlanScreen({
     }
   }, [records, starts]);
 
-  useEffect(() => {
+  const [trackedTicketType, setTrackedTicketType] = useState(ticketType);
+  if (trackedTicketType !== ticketType) {
+    setTrackedTicketType(ticketType);
     setStarts({});
-  }, [ticketType]);
+  }
 
   useEffect(() => {
     onExampleQuestionsChange?.(examples);

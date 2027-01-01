@@ -4,6 +4,10 @@ import { useDailySalesWeather } from "./useDailySalesWeather";
 
 const reactState = vi.hoisted(() => ({ slots: [] as { value: unknown }[], cursor: 0 }));
 
+function resetRenderCursor(): void {
+  reactState.cursor = 0;
+}
+
 vi.mock("react", () => ({
   useState<T>(initial: T) {
     const index = reactState.cursor;
@@ -23,7 +27,7 @@ vi.mock("react", () => ({
 const flushMicrotasks = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function useWeatherUnderTest(): WeatherState {
-  reactState.cursor = 0;
+  resetRenderCursor();
   return useDailySalesWeather("facility/a", 30);
 }
 

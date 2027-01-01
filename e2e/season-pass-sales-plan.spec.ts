@@ -11,7 +11,7 @@ async function signIn(page: Page, loginId = E2E_LOGIN_ID): Promise<void> {
 function requiredEnv(name: string): string { const value = process.env[name] ?? ""; expect(value, `${name} must be set by npm run e2e`).not.toBe(""); return value; }
 async function openByMenu(page: Page, label: string): Promise<void> {
   const menu = page.getByRole("button", { name: "メニューを開く" });
-  let menuVisible = false;
+  let menuVisible: boolean;
   try {
     await menu.waitFor({ state: "visible", timeout: 10000 });
     menuVisible = await menu.isVisible();

@@ -1,4 +1,5 @@
-import { Sparkles, X } from "lucide-react";
+import { X } from "lucide-react";
+import { LegacySparklesIcon } from "../../../lib/legacy-sparkles-icon";
 import type { Area } from "../../../../domain/auth/permission";
 import type { AiQuestionPanelState } from "../../domain/ai-question-panel-state";
 
@@ -36,19 +37,19 @@ export function AiQuestionPanelView({
         onClick={onOpen}
         className={`${AI_QUESTION_PANEL_PLACEMENT_CLASS} inline-flex h-10 items-center gap-2 self-start rounded-md bg-[#2F5E9E] px-4 text-sm font-semibold text-white hover:bg-[#264b7f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5E9E]`}
       >
-        <Sparkles aria-hidden="true" className="h-4 w-4" />
+        <LegacySparklesIcon aria-hidden="true" className="h-4 w-4" />
         AI に質問
       </button>
     );
   }
   return (
     <aside
-      className={`${AI_QUESTION_PANEL_PLACEMENT_CLASS} flex w-full min-w-0 flex-col rounded-lg border border-[#BDBFC3] bg-white text-[#1B2A41] shadow-sm md:sticky md:top-4 md:w-80 md:shrink-0 md:self-start ${AI_QUESTION_PANEL_HEIGHT_CLASS}`}
+      className={`${AI_QUESTION_PANEL_PLACEMENT_CLASS} flex w-full min-w-0 flex-col rounded-lg border border-[#BDBFC3] bg-white text-[#1B2A41] shadow-xs md:sticky md:top-4 md:w-80 md:shrink-0 md:self-start ${AI_QUESTION_PANEL_HEIGHT_CLASS}`}
       aria-label="AI に質問"
     >
       <div className="flex items-center justify-between border-b border-[#E3E5E8] px-5 py-4">
         <h2 className="flex items-center gap-2 text-base font-semibold">
-          <Sparkles aria-hidden="true" className="h-4 w-4 text-[#2F5E9E]" />
+          <LegacySparklesIcon aria-hidden="true" className="h-4 w-4 text-[#2F5E9E]" />
           AI に質問
         </h2>
         <button

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FacilityRegistrationView } from "./FacilityRegistrationView";
 
 const meta = { title: "FacilityRegistration/FacilityRegistrationView", component: FacilityRegistrationView } satisfies Meta<typeof FacilityRegistrationView>;

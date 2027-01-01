@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { hakubaAreaTourismVisitors } from "../../../../domain/tourism/hakuba-area-tourism-visitors";
 import { hakubaObservationMonths } from "../../../../domain/weather/hakuba-observation-monthly";
 import { summarizeSeasons } from "../../domain/hakuba-snow-tourism";

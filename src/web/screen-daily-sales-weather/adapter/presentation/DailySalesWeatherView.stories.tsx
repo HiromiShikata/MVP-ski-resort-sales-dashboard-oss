@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { aggregateWeeklyRows, buildDailyRows, summarizeSales } from "../../domain/sales-weather-rows";
 import { DailySalesWeatherView } from "./DailySalesWeatherView";
 import { jmaDailyNaganoFixture } from "../../../../domain/weather/fixtures/jma-daily-nagano-2026-12";

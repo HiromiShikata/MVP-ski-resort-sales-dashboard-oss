@@ -1,3 +1,4 @@
+import { keepLegendOrder } from "../../../lib/chart-legend";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { ReactNode } from "react";
 import { Card } from "../../../components/ui/card";
@@ -122,12 +123,21 @@ function yoyBarColor(row: FacilityComparisonRow): string {
   return primaryColor;
 }
 
+export function yoyAxisDomain(minimum: number, maximum: number): [number, number] {
+  const lower = Math.min(0, minimum);
+  const upper = Math.max(0, maximum);
+  return [lower, upper];
+}
+
 function FacilityComparisonYoyChart({ comparison }: { comparison: FacilityComparison }) {
   const chartRows = comparison.rows.map((row) => ({ ...row, yoyPercent: row.yoyPercent ?? 0, yoyLabel: percentSignedFormat(row.yoyPercent) }));
+  const yoyValues = chartRows.map((row) => row.yoyPercent);
+  const yoyDomain = yoyAxisDomain(Math.min(0, ...yoyValues), Math.max(0, ...yoyValues));
+  const plotRows: object[] = chartRows.length === 0 ? [{}] : chartRows;
   return (
     <ResponsiveContainer width="100%" height={220}>
-      <BarChart data={chartRows} layout="vertical" margin={{ top: 0, right: 48, bottom: 0, left: 0 }}>
-        <XAxis type="number" hide domain={[(minimum: number) => Math.min(0, minimum), (maximum: number) => Math.max(0, maximum)]} />
+      <BarChart data={plotRows} layout="vertical" margin={{ top: 0, right: 48, bottom: 0, left: 0 }}>
+        <XAxis type="number" hide domain={yoyDomain} allowDataOverflow />
         <YAxis type="category" dataKey="facilityName" width={128} tickLine={false} axisLine={false} tick={{ fill: textColor, fontSize: 13 }} />
         <ReferenceLine x={0} stroke={lineColor} />
         <Bar dataKey="yoyPercent" barSize={20} radius={4} background={{ fill: surfaceColor }} isAnimationActive={false}>
@@ -154,17 +164,17 @@ function FacilityComparisonSalesCategoryChart({ comparison }: { comparison: Faci
           width={128}
           tickLine={false}
           axisLine={false}
-          tick={({ x, y, payload }: { x: number; y: number; payload: { value: string } }) => {
+          tick={({ x, y, payload }: { x: string | number; y: string | number; payload: { value: string } }) => {
             const isSelected = chartRows.some((row) => row.facilityName === payload.value && row.isSelected);
             return (
-              <text x={x} y={y} dy={4} textAnchor="end" fill={textColor} fontSize={13} fontWeight={isSelected ? 700 : 400}>
+              <text x={Number(x)} y={Number(y)} dy={4} textAnchor="end" fill={textColor} fontSize={13} fontWeight={isSelected ? 700 : 400}>
                 {payload.value}
               </text>
             );
           }}
         />
-        <Tooltip formatter={(value: number) => `${integerFormatter.format(value)} 万円`} cursor={{ fill: surfaceColor }} />
-        <Legend iconType="square" wrapperStyle={{ fontSize: 12, color: mutedColor }} />
+        <Tooltip formatter={(value) => `${integerFormatter.format(Number(value ?? 0))} 万円`} cursor={{ fill: surfaceColor }} />
+        <Legend itemSorter={keepLegendOrder} iconType="square" wrapperStyle={{ fontSize: 12, color: mutedColor }} />
         {salesCategories.map((category) => (
           <Bar
             key={category.id}

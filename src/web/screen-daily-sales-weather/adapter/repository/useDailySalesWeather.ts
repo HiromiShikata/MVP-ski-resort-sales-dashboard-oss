@@ -11,10 +11,7 @@ export function useDailySalesWeather(facilityId: string, periodDays: number): We
   const [weatherState, setWeatherState] = useState<WeatherState>(null);
 
   useEffect(() => {
-    if (!facilityId) {
-      setWeatherState(null);
-      return;
-    }
+    if (!facilityId) return;
     const controller = new AbortController();
     fetch(`${APP_BASE_PATH}/api/weather?facilityId=${encodeURIComponent(facilityId)}&periodDays=${periodDays}`, { signal: controller.signal })
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
@@ -29,5 +26,5 @@ export function useDailySalesWeather(facilityId: string, periodDays: number): We
     return () => controller.abort();
   }, [facilityId, periodDays]);
 
-  return weatherState;
+  return facilityId === "" ? null : weatherState;
 }

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AccountIssuanceView } from "./AccountIssuanceView";
 const meta = {
   title: "AccountIssuance/AccountIssuanceView",

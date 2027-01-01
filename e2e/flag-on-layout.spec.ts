@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { APP_BASE_PATH } from "../src/shared/app-path.ts";
+import { japaneseBusinessDate } from "../src/shared/business-date.ts";
 import { E2E_LOGIN_ID, E2E_SUPER_ADMIN_LOGIN_ID } from "./e2e-account.ts";
 
 /**
@@ -437,7 +438,7 @@ test("sales registration keeps date and category controls inside their parents a
   expect(measurements.controls).toHaveLength(2);
   expect(measurements.controls.every((control) => control.insideViewport && control.insideParent && control.scrollFits)).toBe(true);
   expect(measurements.dateText.textWidth + calendarIndicatorReservePx).toBeLessThanOrEqual(measurements.dateText.contentWidth);
-  expect([measurements.currentJapanDate, measurements.previousJapanDate]).toContain(measurements.controls[0]?.value);
+  expect(measurements.controls[0]?.value).toBe(japaneseBusinessDate(new Date()));
 });
 
 test("daily sales weather view keeps 日別 and 週別 buttons on one line at both widths", async ({ page }, testInfo) => {
@@ -473,11 +474,11 @@ test("the snow and tourism screen shows every x-axis label, keeps axis names cle
   const tourismChart = page.locator(".recharts-wrapper").nth(2);
 
   for (const chart of [snowChart, temperatureChart]) {
-    const ticks = chart.locator(".recharts-xAxis .recharts-cartesian-axis-tick-value");
+    const ticks = chart.locator(".recharts-xAxis-tick-labels .recharts-cartesian-axis-tick-value");
     await expect(ticks).toHaveCount(10);
     await expect(ticks.filter({ hasText: "2024-25" })).toHaveCount(1);
   }
-  await expect(tourismChart.locator(".recharts-xAxis .recharts-cartesian-axis-tick-value")).toHaveCount(5);
+  await expect(tourismChart.locator(".recharts-xAxis-tick-labels .recharts-cartesian-axis-tick-value")).toHaveCount(5);
 
   const boxOf = async (locator: Locator) => {
     const box = await locator.boundingBox();

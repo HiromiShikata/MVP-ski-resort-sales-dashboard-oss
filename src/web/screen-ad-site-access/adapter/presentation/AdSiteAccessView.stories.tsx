@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AdSiteAccessView, type AdSiteAccessChartData } from "./AdSiteAccessView";
 import { adChannels } from "../../domain/ad-site-access-data";
 

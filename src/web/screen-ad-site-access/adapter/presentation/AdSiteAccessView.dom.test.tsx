@@ -34,15 +34,32 @@ function renderChart(data: AdSiteAccessChartData[]) {
 }
 
 function seriesCircleCount(container: HTMLElement, stroke: string): number {
-  const seriesGroup = Array.from(container.querySelectorAll<SVGGElement>("g.recharts-line")).find(
-    (group) => group.querySelector(`path.recharts-line-curve[stroke="${stroke}"]`),
+  return Array.from(container.querySelectorAll<SVGCircleElement>("g.recharts-line-dots circle")).filter(
+    (circle) => circle.getAttribute("fill") === stroke,
+  ).length;
+}
+
+function renderLineChart(data: AdSiteAccessChartData[]) {
+  return renderChart(data);
+}
+
+function lineChart(container: HTMLElement): SVGSVGElement | null {
+  const title = Array.from(container.querySelectorAll<HTMLHeadingElement>("h2")).find(
+    (heading) => heading.textContent === "サイト訪問と前売り購入（週別）",
   );
-  return seriesGroup?.querySelectorAll("circle").length ?? 0;
+  const card = title?.closest("div.rounded-lg");
+  return card?.querySelector<SVGSVGElement>("svg.recharts-surface:not([aria-label])") ?? null;
+}
+
+function lineChartYAxisLines(chart: SVGSVGElement): SVGLineElement[] {
+  return Array.from(chart.querySelectorAll<SVGLineElement>(".recharts-yAxis .recharts-cartesian-axis-line"));
 }
 
 describe("AdSiteAccessView isolated sessions points", () => {
   beforeEach(() => {
     vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(500);
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(256);
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       width: 500, height: 256, top: 0, right: 500, bottom: 256, left: 0, x: 0, y: 0, toJSON: () => undefined,
     });
@@ -74,5 +91,23 @@ describe("AdSiteAccessView isolated sessions points", () => {
     });
 
     expect(seriesCircleCount(scenario.container, "#2F5E9E")).toBe(expectedCircles);
+  });
+
+  it.each([
+    { name: "all values are null", sessions: [null, null, null], sales: [null, null, null], drawsLines: false },
+    { name: "values exist", sessions: [1, null, null], sales: [null, 2, null], drawsLines: true },
+  ])("draws both line-chart axis lines when $name", async ({ sessions, sales, drawsLines }) => {
+    vi.useFakeTimers();
+    const scenario = renderLineChart(sessions.map((value, index) => ({
+      ...chartData([value])[0],
+      advanceTicketSales: sales[index],
+    })));
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    const chart = lineChart(scenario.container);
+    expect(chart).not.toBeNull();
+    expect(lineChartYAxisLines(chart as SVGSVGElement)).toHaveLength(drawsLines ? 2 : 0);
   });
 });

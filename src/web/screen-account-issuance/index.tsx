@@ -24,9 +24,11 @@ export function AccountIssuancePage({
   const [selectedTenantId, setSelectedTenantId] = useState<string | null>(
     tenantId,
   );
-  useEffect(() => {
+  const [trackedTenantId, setTrackedTenantId] = useState(tenantId);
+  if (trackedTenantId !== tenantId) {
+    setTrackedTenantId(tenantId);
     setSelectedTenantId(tenantId);
-  }, [tenantId]);
+  }
   useEffect(() => {
     if (tenantId !== null || tenants.length > 0) return;
     let active = true;

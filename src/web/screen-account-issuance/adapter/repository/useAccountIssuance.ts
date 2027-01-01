@@ -23,6 +23,48 @@ const message = (fallback: string, body: unknown) => {
     ? value.messages.join("、")
     : fallback;
 };
+async function requestAccountIssuanceData(query: string): Promise<{
+  accounts: Account[];
+  roles: Role[];
+  facilities: Facility[];
+}> {
+  const responses = await Promise.all([
+    fetch(`${APP_BASE_PATH}/api/accounts${query}`, {
+      credentials: "same-origin",
+    }),
+    fetch(`${APP_BASE_PATH}/api/roles${query}`, {
+      credentials: "same-origin",
+    }),
+    fetch(`${APP_BASE_PATH}/api/facilities${query}`, {
+      credentials: "same-origin",
+    }),
+  ]);
+  if (responses.some((response) => !response.ok))
+    throw new Error("読み込めませんでした");
+  const bodies = await Promise.all(
+    responses.map((response) => response.json() as Promise<unknown>),
+  );
+  const accountItems = (bodies[0] as { accounts?: unknown }).accounts;
+  return {
+    accounts: Array.isArray(accountItems)
+      ? accountItems.map((account) => {
+          const value = account as Partial<Account>;
+          return {
+            loginId: value.loginId ?? "",
+            displayName: value.displayName ?? "",
+            roleId: value.roleId ?? "",
+            roleName: value.roleName ?? "",
+            facilityIds: Array.isArray(value.facilityIds)
+              ? value.facilityIds
+              : [],
+            createdAt: value.createdAt ?? "",
+          };
+        })
+      : [],
+    roles: (bodies[1] as { roles?: Role[] }).roles ?? [],
+    facilities: (bodies[2] as { facilities?: Facility[] }).facilities ?? [],
+  };
+}
 export function useAccountIssuance(tenantId: string | null) {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
@@ -36,48 +78,19 @@ export function useAccountIssuance(tenantId: string | null) {
   const [csvResults, setCsvResults] = useState<Result[]>([]);
   const query =
     tenantId === null ? "" : `?tenantId=${encodeURIComponent(tenantId)}`;
-  const load = useCallback(async () => {
+  const [trackedQuery, setTrackedQuery] = useState(query);
+  if (trackedQuery !== query) {
+    setTrackedQuery(query);
     setLoading(true);
-    setError(null);
+  }
+  const reload = useCallback(async () => {
+    setLoading(true);
     try {
-      const responses = await Promise.all([
-        fetch(`${APP_BASE_PATH}/api/accounts${query}`, {
-          credentials: "same-origin",
-        }),
-        fetch(`${APP_BASE_PATH}/api/roles${query}`, {
-          credentials: "same-origin",
-        }),
-        fetch(`${APP_BASE_PATH}/api/facilities${query}`, {
-          credentials: "same-origin",
-        }),
-      ]);
-      if (responses.some((response) => !response.ok))
-        throw new Error("読み込めませんでした");
-      const bodies = await Promise.all(
-        responses.map((response) => response.json() as Promise<unknown>),
-      );
-      const accountItems = (bodies[0] as { accounts?: unknown }).accounts;
-      setAccounts(
-        Array.isArray(accountItems)
-          ? accountItems.map((account) => {
-              const value = account as Partial<Account>;
-              return {
-                loginId: value.loginId ?? "",
-                displayName: value.displayName ?? "",
-                roleId: value.roleId ?? "",
-                roleName: value.roleName ?? "",
-                facilityIds: Array.isArray(value.facilityIds)
-                  ? value.facilityIds
-                  : [],
-                createdAt: value.createdAt ?? "",
-              };
-            })
-          : [],
-      );
-      setRoles((bodies[1] as { roles?: Role[] }).roles ?? []);
-      setFacilities(
-        (bodies[2] as { facilities?: Facility[] }).facilities ?? [],
-      );
+      const data = await requestAccountIssuanceData(query);
+      setAccounts(data.accounts);
+      setRoles(data.roles);
+      setFacilities(data.facilities);
+      setError(null);
     } catch {
       setError("アカウント情報を読み込めませんでした");
     } finally {
@@ -85,8 +98,16 @@ export function useAccountIssuance(tenantId: string | null) {
     }
   }, [query]);
   useEffect(() => {
-    void load();
-  }, [load]);
+    requestAccountIssuanceData(query)
+      .then((data) => {
+        setAccounts(data.accounts);
+        setRoles(data.roles);
+        setFacilities(data.facilities);
+        setError(null);
+      })
+      .catch(() => setError("アカウント情報を読み込めませんでした"))
+      .finally(() => setLoading(false));
+  }, [query]);
   const issueAccount = async (
     input: {
       loginId: string;
@@ -121,7 +142,7 @@ export function useAccountIssuance(tenantId: string | null) {
         loginId: input.loginId,
         initialPassword: body?.initialPassword ?? "",
       }]);
-      if (reloadAccounts) await load();
+      if (reloadAccounts) await reload();
       return { ok: true, message: "登録しました" };
     } catch {
       const failureMessage = "通信に失敗しました。時間をおいて再度お試しください";
@@ -180,7 +201,7 @@ export function useAccountIssuance(tenantId: string | null) {
         message: result.message,
       });
     }
-    if (accountIssued) await load();
+    if (accountIssued) await reload();
     setCsvResults(results);
   };
   return {
@@ -194,6 +215,6 @@ export function useAccountIssuance(tenantId: string | null) {
     issue,
     importCsv,
     clearIssued: () => setIssued([]),
-    reload: load,
+    reload,
   };
 }

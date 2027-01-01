@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { AreaVisitorForecast } from "../../../../domain/area-visitor-forecast/area-visitor-forecast";
 import { AccuracySection } from "./AccuracySection";
 const fixture = { accuracy: [{ method: "visitors_only",

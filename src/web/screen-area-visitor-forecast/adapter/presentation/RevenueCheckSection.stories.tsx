@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import publicForecast from "../../../../worker/public-data/area-visitor-forecast.json";
 import type { AreaVisitorForecast } from "../../../../domain/area-visitor-forecast/area-visitor-forecast";
 import { RevenueCheckSection } from "./RevenueCheckSection";

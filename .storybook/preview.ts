@@ -1,10 +1,4 @@
-import type { Preview } from "@storybook/react";
+import { definePreview } from "@storybook/react-vite";
 import "../src/web/index.css";
 
-const preview: Preview = {
-  parameters: {
-    controls: { expanded: true },
-  },
-};
-
-export default preview;
+export default definePreview({ parameters: { controls: { expanded: true } } });

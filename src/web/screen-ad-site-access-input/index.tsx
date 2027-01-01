@@ -16,7 +16,11 @@ export default function AdSiteAccessInputScreen({
   registrationGuidanceReleased?: boolean;
 }) {
   const [selectedFacilityId, setSelectedFacilityId] = useState(facilityId);
-  useEffect(() => setSelectedFacilityId(facilityId), [facilityId]);
+  const [trackedFacilityId, setTrackedFacilityId] = useState(facilityId);
+  if (trackedFacilityId !== facilityId) {
+    setTrackedFacilityId(facilityId);
+    setSelectedFacilityId(facilityId);
+  }
   const form = useAdSiteAccessInput(selectedFacilityId);
   const { records } = form;
   const newestRecord = useMemo(() => records.reduce<typeof records[number] | undefined>((newest, record) => newest === undefined || record.recordDate > newest.recordDate ? record : newest, undefined), [records]);
