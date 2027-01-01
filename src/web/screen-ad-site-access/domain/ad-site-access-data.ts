@@ -31,7 +31,7 @@ function sumNullable(values: readonly (number | null)[]): number | null {
   return present.length === 0 ? null : present.reduce((sum, value) => sum + value, 0);
 }
 
-export function weekCountForPeriod(periodDays: number): number { return Math.min(26, Math.max(1, Math.round(periodDays / 7))); }
+export function weekCountForPeriod(periodDays: number): number { return Math.min(26, Math.max(1, Math.ceil(periodDays / 7))); }
 
 export function buildAdWeeks(facilityId: string, periodDays: number, registeredSales: readonly RegisteredSales[] = [], adRecords: readonly RegisteredAdSiteAccess[] = [], advanceTickets: readonly RegisteredAdvanceTicket[] = []): AdWeek[] {
   const weekCount = weekCountForPeriod(periodDays);
@@ -39,10 +39,11 @@ export function buildAdWeeks(facilityId: string, periodDays: number, registeredS
   const endDate = sourceDates.length === 0 ? null : Math.max(...sourceDates.map((date) => Date.parse(`${date}T00:00:00Z`)));
   return Array.from({ length: weekCount }, (_, weekIndex) => {
     const channels = Object.fromEntries(adChannels.map(({ id }) => [id, { cost: null, impressions: null, clicks: null, siteVisits: null, advancePurchases: null }])) as Record<AdChannelId, ChannelWeekMetrics>;
-    const lastWeekAdjustment = weekCount > 1 && weekIndex === weekCount - 1 ? 86_400_000 : 0;
-    const nextLastWeekAdjustment = weekCount > 1 && weekIndex === weekCount - 2 ? 86_400_000 : 0;
-    const weekStart = endDate === null ? null : endDate - (weekCount - weekIndex) * 7 * 86_400_000 + lastWeekAdjustment;
-    const weekEnd = endDate === null ? null : endDate - (weekCount - weekIndex - 1) * 7 * 86_400_000 + (weekIndex === weekCount - 1 ? 86_400_000 : nextLastWeekAdjustment);
+    const dayMilliseconds = 86_400_000;
+    const firstDate = endDate === null ? null : endDate - (periodDays - 1) * dayMilliseconds;
+    const firstWeekDays = periodDays % 7 || 7;
+    const weekStart = firstDate === null ? null : firstDate + (weekIndex === 0 ? 0 : firstWeekDays + (weekIndex - 1) * 7) * dayMilliseconds;
+    const weekEnd = weekStart === null ? null : weekStart + (weekIndex === 0 ? firstWeekDays : 7) * dayMilliseconds;
     const inWeek = (date: string) => { const timestamp = Date.parse(`${date}T00:00:00Z`); return timestamp >= (weekStart ?? timestamp) && timestamp < (weekEnd ?? timestamp); };
     const matchingAds = adRecords.filter((record) => record.facilityId === facilityId && inWeek(record.recordDate));
     for (const { id } of adChannels) {

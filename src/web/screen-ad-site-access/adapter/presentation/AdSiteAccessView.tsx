@@ -269,7 +269,7 @@ export function AdSiteAccessView({
               </ResponsiveContainer>
             </div>
             <p className="mt-3 text-xs text-[#565960]">
-              左軸：サイト訪問（セッション）／右軸：前売り購入（件）
+              左軸：サイト訪問（セッション）／右軸：前売り購入（前売り券入力の枚数）
             </p>
           </CardContent>
         </Card>

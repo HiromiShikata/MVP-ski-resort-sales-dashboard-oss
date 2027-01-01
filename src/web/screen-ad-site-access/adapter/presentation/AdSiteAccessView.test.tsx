@@ -85,4 +85,22 @@ describe("AdSiteAccessView", () => {
     expect(html).toContain("¥2,500");
     expect(html).toContain("最も低い");
   });
+
+  it("explains that the chart purchase series is the number of ticket inputs", () => {
+    const html = renderToStaticMarkup(
+      <AdSiteAccessView
+        channelFilter="all"
+        chartData={[]}
+        lowestCostPerPurchase={null}
+        onChannelFilterChange={() => undefined}
+        rows={[]}
+        salesLabel="前売り購入（全体）"
+        sessionsLabel="サイト訪問（全体）"
+        totalSpend={null}
+        visibleChannels={adChannels}
+      />,
+    );
+
+    expect(html).toContain("左軸：サイト訪問（セッション）／右軸：前売り購入（前売り券入力の枚数）");
+  });
 });
