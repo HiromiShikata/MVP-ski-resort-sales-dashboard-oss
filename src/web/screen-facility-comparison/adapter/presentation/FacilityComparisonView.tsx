@@ -126,17 +126,18 @@ function yoyBarColor(row: FacilityComparisonRow): string {
 export function yoyAxisDomain(minimum: number, maximum: number): [number, number] {
   const lower = Math.min(0, minimum);
   const upper = Math.max(0, maximum);
-  return lower === upper ? [lower, upper + 1] : [lower, upper];
+  return [lower, upper];
 }
 
 function FacilityComparisonYoyChart({ comparison }: { comparison: FacilityComparison }) {
   const chartRows = comparison.rows.map((row) => ({ ...row, yoyPercent: row.yoyPercent ?? 0, yoyLabel: percentSignedFormat(row.yoyPercent) }));
   const yoyValues = chartRows.map((row) => row.yoyPercent);
   const yoyDomain = yoyAxisDomain(Math.min(0, ...yoyValues), Math.max(0, ...yoyValues));
+  const plotRows: object[] = chartRows.length === 0 ? [{}] : chartRows;
   return (
     <ResponsiveContainer width="100%" height={220}>
-      <BarChart data={chartRows} layout="vertical" margin={{ top: 0, right: 48, bottom: 0, left: 0 }}>
-        <XAxis type="number" hide domain={yoyDomain} />
+      <BarChart data={plotRows} layout="vertical" margin={{ top: 0, right: 48, bottom: 0, left: 0 }}>
+        <XAxis type="number" hide domain={yoyDomain} allowDataOverflow />
         <YAxis type="category" dataKey="facilityName" width={128} tickLine={false} axisLine={false} tick={{ fill: textColor, fontSize: 13 }} />
         <ReferenceLine x={0} stroke={lineColor} />
         <Bar dataKey="yoyPercent" barSize={20} radius={4} background={{ fill: surfaceColor }} isAnimationActive={false}>
