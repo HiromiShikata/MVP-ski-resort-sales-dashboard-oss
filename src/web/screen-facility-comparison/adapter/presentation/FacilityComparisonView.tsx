@@ -60,7 +60,7 @@ function FacilityComparisonTableRow({ row }: { row: FacilityComparisonRow }) {
       <td className={cn(cellClassName, "text-left")}>
         <span className={cn(row.isSelected && "font-bold")}>{row.facilityName}</span>
         {row.isSelected && (
-          <span className="ml-2 rounded bg-[#E9EFF8] px-2 py-0.5 text-[11px] text-[#2F5E9E] ring-1 ring-[#F2C46D]">選択中</span>
+          <span data-screen-context-hidden className="ml-2 rounded bg-[#E9EFF8] px-2 py-0.5 text-[11px] text-[#2F5E9E] ring-1 ring-[#F2C46D]">選択中</span>
         )}
       </td>
       <td className={cn(cellClassName, row.isSelected && "font-bold")}>{row.salesManYen === null ? "—" : `${integerFormatter.format(row.salesManYen)} 万円`}</td>

@@ -9,16 +9,16 @@ const row = (overrides: Partial<ChannelRow> = {}): ChannelRow => ({
 describe("buildAdSiteAccessExamples", () => {
   it("offers only ranking questions backed by registered channel metrics", () => {
     expect(buildAdSiteAccessExamples([row()])).toEqual([
-      "広告費がいちばん大きい経路はどれですか",
-      "クリックがいちばん多い経路はどれですか",
-      "表示回数がいちばん多い経路はどれですか",
+      "費用がいちばん大きいチャネルはどれですか",
+      "クリックがいちばん多いチャネルはどれですか",
+      "表示回数がいちばん多いチャネルはどれですか",
     ]);
   });
 
   it("omits unavailable values and returns no more than three questions", () => {
     expect(buildAdSiteAccessExamples([row({ cost: null, clicks: null, impressions: 1, siteVisits: 2 })])).toEqual([
-      "表示回数がいちばん多い経路はどれですか",
-      "サイト訪問がいちばん多い経路はどれですか",
+      "表示回数がいちばん多いチャネルはどれですか",
+      "サイト訪問がいちばん多いチャネルはどれですか",
     ]);
     expect(buildAdSiteAccessExamples([])).toEqual([]);
   });

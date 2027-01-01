@@ -65,4 +65,38 @@ describe("readScreenContext", () => {
     expect(context).not.toContain("240");
     expect(axes.map((axis) => axis.getAttribute("style"))).toEqual(previousStyles);
   });
+
+  it("leaves out the selected-facility mark and separates the lowest-cost mark, then restores both", () => {
+    Object.defineProperty(HTMLElement.prototype, "innerText", {
+      configurable: true,
+      get() {
+        return visibleInnerText(this);
+      },
+    });
+
+    const screen = document.createElement("section");
+    screen.innerHTML = `
+      <table>
+        <tr>
+          <td>架空スキー場<span data-screen-context-hidden style="margin-left: 8px">選択中</span></td>
+          <td>¥2,500<span data-screen-context-space-before class="ml-2">最も低い</span></td>
+        </tr>
+      </table>
+    `;
+    document.body.append(screen);
+    const mark = screen.querySelector<HTMLElement>("[data-screen-context-hidden]");
+    const lowest = screen.querySelector<HTMLElement>("[data-screen-context-space-before]");
+    const previousMarkStyle = mark?.getAttribute("style") ?? null;
+    const previousLowestHtml = lowest?.parentElement?.innerHTML ?? "";
+
+    const context = readScreenContext(screen);
+
+    expect(context).toContain("架空スキー場");
+    expect(context).not.toContain("選択中");
+    expect(context).toContain("¥2,500 最も低い");
+    expect(mark?.getAttribute("style") ?? null).toBe(previousMarkStyle);
+    expect(lowest?.parentElement?.innerHTML).toBe(previousLowestHtml);
+    expect(lowest?.previousSibling?.nodeType).toBe(Node.TEXT_NODE);
+    expect(lowest?.previousSibling?.textContent).toBe("¥2,500");
+  });
 });

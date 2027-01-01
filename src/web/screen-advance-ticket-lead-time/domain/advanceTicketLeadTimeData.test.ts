@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildAdvanceTicketLeadTimeData, formatYearOverYearPercent } from "./advanceTicketLeadTimeData";
+import { buildAdvanceTicketLeadTimeData, currentCumulativeTickets, formatYearOverYearPercent } from "./advanceTicketLeadTimeData";
 
 const today = "2026-12-31";
 const tickets = [
@@ -84,4 +84,25 @@ describe("formatYearOverYearPercent", () => {
     { percent: 0, expected: "＋0%" },
     { percent: 8, expected: "＋8%" },
   ])("formats $percent as $expected", ({ percent, expected }) => expect(formatYearOverYearPercent(percent)).toBe(expected));
+});
+
+describe("currentCumulativeTickets", () => {
+  it.each([
+    {
+      name: "takes both seasons at the latest current-season point",
+      cumulative: [
+        { daysFromSeasonStart: 0, label: "7/1", thisSeasonTickets: 1, lastSeasonTickets: 1 },
+        { daysFromSeasonStart: 1, label: "7/2", thisSeasonTickets: 3, lastSeasonTickets: 2 },
+        { daysFromSeasonStart: 2, label: "7/3", thisSeasonTickets: null, lastSeasonTickets: 5 },
+      ],
+      expected: { thisSeasonTickets: 3, lastSeasonTickets: 2 },
+    },
+    {
+      name: "gives null when the current season has no point",
+      cumulative: [{ daysFromSeasonStart: 0, label: "7/1", thisSeasonTickets: null, lastSeasonTickets: 1 }],
+      expected: { thisSeasonTickets: null, lastSeasonTickets: null },
+    },
+  ])("$name", ({ cumulative, expected }) => {
+    expect(currentCumulativeTickets(cumulative)).toEqual(expected);
+  });
 });
