@@ -17,18 +17,20 @@ export function RoleManagementPage({
   const state = useRoleManagement(tenantId);
   return (
     <>
-      <select
-        aria-label="テナント"
-        value={tenantId ?? ""}
-        onChange={(event) => onTenantChange?.(event.target.value)}
-        className="mb-4 rounded-md border bg-white px-3 py-2"
-      >
-        {tenants?.map((tenant) => (
-          <option key={tenant.id} value={tenant.id}>
-            {tenant.name}
-          </option>
-        ))}
-      </select>
+      {tenants && tenants.length > 0 && (
+        <select
+          aria-label="テナント"
+          value={tenantId ?? ""}
+          onChange={(event) => onTenantChange?.(event.target.value)}
+          className="mb-4 rounded-md border bg-white px-3 py-2"
+        >
+          {tenants.map((tenant) => (
+            <option key={tenant.id} value={tenant.id}>
+              {tenant.name}
+            </option>
+          ))}
+        </select>
+      )}
       <RoleManagementView
         {...state}
         onUpdate={state.update}
