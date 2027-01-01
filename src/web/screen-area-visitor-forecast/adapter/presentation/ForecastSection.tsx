@@ -123,6 +123,7 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
               stroke={colors[index % colors.length]}
               strokeWidth={1.5}
               dot={false}
+              zIndex={601}
               isAnimationActive={false}
             />
           ))}
