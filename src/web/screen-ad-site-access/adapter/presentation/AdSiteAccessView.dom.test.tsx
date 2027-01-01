@@ -33,6 +33,13 @@ function renderChart(data: AdSiteAccessChartData[]) {
   );
 }
 
+function seriesCircleCount(container: HTMLElement, stroke: string): number {
+  const seriesGroup = Array.from(container.querySelectorAll<SVGGElement>("g.recharts-line")).find(
+    (group) => group.querySelector(`path.recharts-line-curve[stroke="${stroke}"]`),
+  );
+  return seriesGroup?.querySelectorAll("circle").length ?? 0;
+}
+
 describe("AdSiteAccessView isolated sessions points", () => {
   beforeEach(() => {
     vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
@@ -52,28 +59,20 @@ describe("AdSiteAccessView isolated sessions points", () => {
     {
       name: "adds one point for an isolated session",
       sessions: [null, 5, null],
-      expectedAdditionalCircles: 1,
+      expectedCircles: 1,
     },
     {
       name: "does not add points for consecutive sessions",
       sessions: [null, 5, 6, 7, null],
-      expectedAdditionalCircles: 0,
+      expectedCircles: 0,
     },
-  ])("$name", async ({ sessions, expectedAdditionalCircles }) => {
+  ])("$name", async ({ sessions, expectedCircles }) => {
     vi.useFakeTimers();
-    const baseline = renderChart(chartData(sessions.map(() => null)));
-    await act(async () => {
-      vi.advanceTimersByTime(2000);
-    });
-    const baselineCircleCount = baseline.container.querySelectorAll("circle").length;
-    baseline.unmount();
-
     const scenario = renderChart(chartData(sessions));
     await act(async () => {
       vi.advanceTimersByTime(2000);
     });
-    const scenarioCircleCount = scenario.container.querySelectorAll("circle").length;
 
-    expect(scenarioCircleCount - baselineCircleCount).toBe(expectedAdditionalCircles);
+    expect(seriesCircleCount(scenario.container, "#2F5E9E")).toBe(expectedCircles);
   });
 });
