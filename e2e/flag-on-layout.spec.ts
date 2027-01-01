@@ -433,7 +433,7 @@ test("sales registration keeps date and category controls inside their parents a
   expect(measurements.controls).toHaveLength(2);
   expect(measurements.controls.every((control) => control.insideViewport && control.insideParent && control.scrollFits)).toBe(true);
   expect(measurements.dateText.textWidth + calendarIndicatorReservePx).toBeLessThanOrEqual(measurements.dateText.contentWidth);
-  expect(measurements.controls[0]?.value).toContain("2026");
+  expect(measurements.controls[0]?.value).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });
 
 test("daily sales weather view keeps 日別 and 週別 buttons on one line at both widths", async ({ page }, testInfo) => {
