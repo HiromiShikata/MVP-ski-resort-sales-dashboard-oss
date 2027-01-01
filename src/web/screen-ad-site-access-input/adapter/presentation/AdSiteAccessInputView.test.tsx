@@ -124,4 +124,23 @@ describe("AdSiteAccessInputView", () => {
     expect(within(rows[0]).getAllByRole("cell")[0]).toHaveTextContent("前売り購入 0件");
     expect(within(rows[1]).getAllByRole("cell")[0]).not.toHaveTextContent("前売り購入");
   });
+
+  it("names a Yahoo record in the registration list and shows a dash when the channel is missing", () => {
+    render(
+      <AdSiteAccessInputView
+        {...emptyProps}
+        facilities={[{ id: "facility-1", name: "北の森", facilityType: "ski_resort", jmaAreaCode: "200000", createdAtIso: "2026-12-01T00:00:00.000Z" }]}
+        records={[
+          { id: "ad-2", facilityId: "facility-1", recordDate: "2026-12-03", channel: "yahoo", adCostYen: 5000, impressionCount: 1000, clickCount: 60, siteSessionCount: 40, advancePurchaseCount: null, createdAtIso: "2026-12-03T01:00:00.000Z", updatedAtIso: "2026-12-03T01:00:00.000Z" },
+          { id: "ad-3", facilityId: "facility-1", recordDate: "2026-12-04", channel: null as unknown as "google", adCostYen: null, impressionCount: null, clickCount: null, siteSessionCount: 30, advancePurchaseCount: null, createdAtIso: "2026-12-04T01:00:00.000Z", updatedAtIso: "2026-12-04T01:00:00.000Z" },
+        ]}
+      />,
+    );
+
+    const tables = screen.getAllByRole("table");
+    const table = tables[tables.length - 1];
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(within(rows[0]).getAllByRole("cell")[0].textContent).toBe("北の森Yahoo!広告");
+    expect(within(rows[1]).getAllByRole("cell")[0].textContent).toBe("北の森—");
+  });
 });
