@@ -1,0 +1,24 @@
+name = "PLACEHOLDER_SAAS_WORKER_NAME"
+main = "src/worker/index.ts"
+compatibility_date = "2025-09-01"
+workers_dev = true
+define = { __SAAS_BUILD__ = "true" }
+
+[vars]
+SAAS_ENABLED = "true"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+html_handling = "none"
+run_worker_first = ["/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "PLACEHOLDER_SAAS_WORKER_NAME"
+database_id = "PLACEHOLDER_SAAS_D1_ID"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["0 18 * * *"]

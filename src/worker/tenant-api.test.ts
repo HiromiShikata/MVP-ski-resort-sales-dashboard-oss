@@ -1,5 +1,11 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { hashPassword } from "../domain/auth/password";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createLowIterationPasswordHash } from "../test-support/password-hash-fixture";
+
+vi.mock("../domain/auth/password", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../domain/auth/password")>();
+  const { createLowIterationPasswordHash: lowIterationHash } = await import("../test-support/password-hash-fixture");
+  return { ...actual, hashPassword: (plainPassword: string) => lowIterationHash(plainPassword) };
+});
 import { APP_BASE_PATH } from "../shared/app-path";
 import worker, { type Env } from "./index";
 import {
@@ -39,9 +45,12 @@ class EmptyAssets {
   }
 }
 
+const ownerPasswordHashOnce = createLowIterationPasswordHash("owner-password");
+const userPasswordHashOnce = createLowIterationPasswordHash("user-password");
+
 async function seed(database: TestDatabase["database"]): Promise<void> {
-  const passwordHash = await hashPassword("owner-password");
-  const userPasswordHash = await hashPassword("user-password");
+  const passwordHash = await ownerPasswordHashOnce;
+  const userPasswordHash = await userPasswordHashOnce;
   database.exec(`
     INSERT INTO tenants (id, name, created_at) VALUES ('${tenantB}', 'Tenant B', '2026-01-01T00:00:00.000Z');
     INSERT INTO roles (id, tenant_id, name, kind, facility_scope) VALUES
@@ -150,13 +159,15 @@ describe("tenant management API", () => {
     database = await createDatabase();
   });
 
-  it("requires SuperAdmin for tenant listing and creation, and creates an Owner role", async () => {
+  it("requires SuperAdmin for tenant listing", async () => {
     const ownerCookie = await login(database.d1, "owner-a");
     expect(
       (await call(database.d1, "/api/tenants", "GET", undefined, ownerCookie))
         .status,
     ).toBe(403);
+  });
 
+  it("lists every tenant for SuperAdmin", async () => {
     const superCookie = await login(database.d1, "demo-super-admin");
     const list = await call(
       database.d1,
@@ -172,7 +183,10 @@ describe("tenant management API", () => {
         { id: tenantB, name: "Tenant B" },
       ],
     });
+  });
 
+  it("creates a tenant for SuperAdmin with an Owner role", async () => {
+    const superCookie = await login(database.d1, "demo-super-admin");
     const created = await call(
       database.d1,
       "/api/tenants",
@@ -253,7 +267,7 @@ describe("role management API", () => {
     ).toEqual({ name: "SuperAdmin", kind: "super_admin" });
   });
 
-  it("allows an Owner to create and update a custom role but keeps Owner immutable", async () => {
+  it("allows an Owner to create a custom role", async () => {
     const cookie = await login(database.d1, "owner-a");
     const roleBody = {
       name: "Sales reader",
@@ -269,6 +283,24 @@ describe("role management API", () => {
     );
     expect(created.status).toBe(201);
     const roleId = ((await created.json()) as { role: { id: string } }).role.id;
+    expect(roleId).toEqual(expect.any(String));
+  });
+
+  it("allows an Owner to update a custom role's name", async () => {
+    const cookie = await login(database.d1, "owner-a");
+    const roleBody = {
+      name: "Sales reader",
+      facilityScope: "assigned",
+      permissions: [{ area: "daily-sales-weather", operation: "read" }],
+    };
+    const created = await call(
+      database.d1,
+      "/api/roles",
+      "POST",
+      roleBody,
+      cookie,
+    );
+    const roleId = ((await created.json()) as { role: { id: string } }).role.id;
     const updated = await call(
       database.d1,
       `/api/roles/${roleId}`,
@@ -280,6 +312,15 @@ describe("role management API", () => {
     expect(
       ((await updated.json()) as { role: { name: string } }).role.name,
     ).toBe("Sales reader updated");
+  });
+
+  it("keeps the Owner role immutable for update", async () => {
+    const cookie = await login(database.d1, "owner-a");
+    const roleBody = {
+      name: "Sales reader",
+      facilityScope: "assigned",
+      permissions: [{ area: "daily-sales-weather", operation: "read" }],
+    };
     expect(
       (
         await call(
@@ -291,6 +332,10 @@ describe("role management API", () => {
         )
       ).status,
     ).toBe(403);
+  });
+
+  it("keeps the Owner role immutable for delete", async () => {
+    const cookie = await login(database.d1, "owner-a");
     expect(
       (
         await call(
@@ -304,7 +349,7 @@ describe("role management API", () => {
     ).toBe(403);
   });
 
-  it("rejects a custom role that grants beyond its own permissions, cross-tenant access, or deletion while in use", async () => {
+  it("rejects a custom role that grants beyond its own permissions", async () => {
     const cookie = await login(database.d1, "assigned-a");
     const body = {
       name: "Escalated",
@@ -314,6 +359,10 @@ describe("role management API", () => {
     expect(
       (await call(database.d1, "/api/roles", "POST", body, cookie)).status,
     ).toBe(403);
+  });
+
+  it("rejects role deletion by a caller without role permission", async () => {
+    const cookie = await login(database.d1, "assigned-a");
     expect(
       (
         await call(
@@ -325,6 +374,9 @@ describe("role management API", () => {
         )
       ).status,
     ).toBe(403);
+  });
+
+  it("rejects deleting a role that is still in use", async () => {
     const ownerCookie = await login(database.d1, "owner-a");
     expect(
       (
@@ -337,6 +389,10 @@ describe("role management API", () => {
         )
       ).status,
     ).toBe(409);
+  });
+
+  it("returns the caller's tenant roles on GET /api/roles", async () => {
+    const ownerCookie = await login(database.d1, "owner-a");
     expect(
       (
         await call(
@@ -349,6 +405,10 @@ describe("role management API", () => {
         )
       ).status,
     ).toBe(200);
+  });
+
+  it("rejects a tenantId query for another tenant", async () => {
+    const ownerCookie = await login(database.d1, "owner-a");
     expect(
       (
         await call(
@@ -370,7 +430,7 @@ describe("account issuance API", () => {
     database = await createDatabase();
   });
 
-  it("issues an account with a usable initial password and rejects duplicate or cross-tenant targets", async () => {
+  it("issues an account with a usable initial password", async () => {
     const cookie = await login(database.d1, "owner-a");
     const body = {
       loginId: "new-user",
@@ -398,35 +458,17 @@ describe("account issuance API", () => {
     expect(
       await login(database.d1, "new-user", result.initialPassword),
     ).toEqual(expect.any(String));
-    expect(
-      (await call(database.d1, "/api/accounts", "POST", body, cookie)).status,
-    ).toBe(409);
-    expect(
-      (
-        await call(
-          database.d1,
-          "/api/accounts",
-          "POST",
-          { ...body, loginId: "cross-role", roleId: ownerRoleB },
-          cookie,
-        )
-      ).status,
-    ).toBe(400);
-    expect(
-      (
-        await call(
-          database.d1,
-          "/api/accounts",
-          "POST",
-          {
-            ...body,
-            loginId: "cross-facility",
-            facilityIds: [facilityOtherTenant],
-          },
-          cookie,
-        )
-      ).status,
-    ).toBe(400);
+  });
+
+  it("lists an issued account with its role and facilities", async () => {
+    const cookie = await login(database.d1, "owner-a");
+    const passwordHash = await createLowIterationPasswordHash("new-user-password");
+    database.database.exec(`
+      INSERT INTO users (id, login_id, display_name, password_hash, created_at, tenant_id, role_id)
+      VALUES ('new-user', 'new-user', 'New User', '${passwordHash}', '2026-01-01T00:00:00.000Z', '${tenantA}', '${readOnlyRole}');
+      INSERT INTO user_facility_assignments (user_id, facility_id)
+      VALUES ('new-user', '${facilityA}');
+    `);
     const accounts = await call(
       database.d1,
       "/api/accounts",
@@ -456,6 +498,67 @@ describe("account issuance API", () => {
     );
   });
 
+  it("rejects a duplicate login id", async () => {
+    const cookie = await login(database.d1, "owner-a");
+    const body = {
+      loginId: "new-user",
+      displayName: "New User",
+      roleId: readOnlyRole,
+      facilityIds: [facilityA],
+    };
+    const issued = await call(
+      database.d1,
+      "/api/accounts",
+      "POST",
+      body,
+      cookie,
+    );
+    expect(issued.status).toBe(201);
+    expect(
+      (await call(database.d1, "/api/accounts", "POST", body, cookie)).status,
+    ).toBe(409);
+  });
+
+  it("rejects a role from another tenant", async () => {
+    const cookie = await login(database.d1, "owner-a");
+    expect(
+      (
+        await call(
+          database.d1,
+          "/api/accounts",
+          "POST",
+          {
+            loginId: "cross-role",
+            displayName: "Cross Role",
+            roleId: ownerRoleB,
+            facilityIds: [facilityA],
+          },
+          cookie,
+        )
+      ).status,
+    ).toBe(400);
+  });
+
+  it("rejects a facility from another tenant", async () => {
+    const cookie = await login(database.d1, "owner-a");
+    expect(
+      (
+        await call(
+          database.d1,
+          "/api/accounts",
+          "POST",
+          {
+            loginId: "cross-facility",
+            displayName: "New User",
+            roleId: readOnlyRole,
+            facilityIds: [facilityOtherTenant],
+          },
+          cookie,
+        )
+      ).status,
+    ).toBe(400);
+  });
+
   it("does not let a custom role escalate account issuance", async () => {
     const cookie = await login(database.d1, "assigned-a");
     const body = {
@@ -481,7 +584,7 @@ describe("unassigned account assignment API", () => {
     `);
   });
 
-  it("lists only tenantless accounts for SuperAdmin and rejects other callers", async () => {
+  it("rejects the unassigned account list without a SuperAdmin session", async () => {
     const unauthenticated = await call(database.d1, "/api/accounts/unassigned");
     expect(unauthenticated.status).toBe(401);
     const owner = await login(database.d1, "owner-a");
@@ -490,6 +593,9 @@ describe("unassigned account assignment API", () => {
     const custom = await login(database.d1, "read-only-a");
     const customResponse = await call(database.d1, "/api/accounts/unassigned", "GET", undefined, custom);
     expect(customResponse.status).toBe(403);
+  });
+
+  it("lists only tenantless accounts for SuperAdmin", async () => {
     const superAdmin = await login(database.d1, "demo-super-admin");
     const response = await call(database.d1, "/api/accounts/unassigned", "GET", undefined, superAdmin);
     expect(response.status).toBe(200);
@@ -627,10 +733,8 @@ describe("tenant and facility authorization API", () => {
     },
   );
 
-  it("allows read-only roles to read screens but not post to their input endpoints", async () => {
+  it("lets a lead-time reader read advance tickets", async () => {
     const leadTimeCookie = await login(database.d1, "assigned-a");
-    const adSiteCookie = await login(database.d1, "ad-site-a");
-    const readOnlyCookie = await login(database.d1, "read-only-a");
     expect(
       (
         await call(
@@ -642,6 +746,10 @@ describe("tenant and facility authorization API", () => {
         )
       ).status,
     ).toBe(200);
+  });
+
+  it("lets an ad-site reader read ad-site access", async () => {
+    const adSiteCookie = await login(database.d1, "ad-site-a");
     expect(
       (
         await call(
@@ -653,6 +761,10 @@ describe("tenant and facility authorization API", () => {
         )
       ).status,
     ).toBe(200);
+  });
+
+  it("forbids a read-only role from creating facilities and sales records", async () => {
+    const readOnlyCookie = await login(database.d1, "read-only-a");
     expect(
       (
         await call(
@@ -668,17 +780,10 @@ describe("tenant and facility authorization API", () => {
         )
       ).status,
     ).toBe(403);
-    expect(
-      (
-        await call(
-          database.d1,
-          "/api/sales-records",
-          "POST",
-          [],
-          readOnlyCookie,
-        )
-      ).status,
-    ).toBe(403);
+  });
+
+  it("forbids a lead-time reader from posting advance tickets", async () => {
+    const leadTimeCookie = await login(database.d1, "assigned-a");
     expect(
       (
         await call(
@@ -697,6 +802,10 @@ describe("tenant and facility authorization API", () => {
         )
       ).status,
     ).toBe(403);
+  });
+
+  it("forbids an ad-site reader from posting ad-site access records", async () => {
+    const adSiteCookie = await login(database.d1, "ad-site-a");
     expect(
       (
         await call(

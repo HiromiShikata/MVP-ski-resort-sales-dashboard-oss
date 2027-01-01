@@ -22,7 +22,7 @@ describe("useTenantManagement", () => {
 
   it("loads tenants and creates one", async () => {
     const fetchMock = vi.fn()
-      .mockResolvedValueOnce(response({ tenants: [{ id: "tenant-1", name: "海野制作株式会社" }] }))
+      .mockResolvedValueOnce(response({ tenants: [{ id: "tenant-1", name: "Example Operator" }] }))
       .mockResolvedValueOnce(response({ tenant: { id: "tenant-2", name: "新しいテナント" } }, 201));
     vi.stubGlobal("fetch", fetchMock);
 
@@ -33,7 +33,7 @@ describe("useTenantManagement", () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe(`${APP_BASE_PATH}/api/tenants`);
     expect(fetchMock.mock.calls[1]?.[0]).toBe(`${APP_BASE_PATH}/api/tenants`);
     expect(requestBody(fetchMock, 1)).toEqual({ name: "新しいテナント" });
-    expect(result.current.tenants).toEqual([{ id: "tenant-1", name: "海野制作株式会社" }]);
+    expect(result.current.tenants).toEqual([{ id: "tenant-1", name: "Example Operator" }]);
   });
 
   it.each([

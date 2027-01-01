@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { strict as assert } from "node:assert";
-import { hashPassword } from "../src/domain/auth/password.ts";
+import { createLowIterationPasswordHash } from "../src/test-support/password-hash-fixture.ts";
 import { E2E_DISPLAY_NAME, E2E_LOGIN_ID, E2E_SUPER_ADMIN_DISPLAY_NAME, E2E_SUPER_ADMIN_LOGIN_ID, E2E_UNASSIGNED_LOGIN_IDS } from "./e2e-account.ts";
 
 
@@ -38,7 +38,7 @@ export async function seedLocalDatabase(stateDirectory: string, password: string
     stateDirectory,
     `CREATE TABLE IF NOT EXISTS d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP));${recordedMigrations}`,
   );
-  const passwordHash = await hashPassword(password);
+  const passwordHash = await createLowIterationPasswordHash(password);
   runWranglerSql(
     stateDirectory,
     `INSERT INTO users (id, login_id, display_name, password_hash, created_at) VALUES ('0b6f3c52-7a0e-4a64-9d4e-6f1f2c3b4a51', '${E2E_LOGIN_ID}', '${E2E_DISPLAY_NAME}', '${passwordHash}', '2026-01-01T00:00:00.000Z');`,

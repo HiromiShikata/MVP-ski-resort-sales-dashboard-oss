@@ -19,13 +19,16 @@ import { facilityTypeOptions, type WebFacility } from "../domain/facility";
 import { buildScreenUrl, parseScreenRoute } from "./domain/route";
 import { isPermitted, type Area } from "../../domain/auth/permission";
 import { settingsAreaDefinitions } from "../domain/settings";
+import type { SettingsCard } from "../settings-cards";
 
 export function HomePage({
   user,
   onLoggedOut,
+  settingsCards,
 }: {
   user: AuthUserView;
   onLoggedOut: () => void;
+  settingsCards?: readonly SettingsCard[];
 }) {
   const { logout, failure } = useLogout(onLoggedOut);
   const { facilities, error: facilitiesError, addFacility } = useFacilities();
@@ -155,6 +158,7 @@ export function HomePage({
         navigate({ screen });
       }}
       role={role}
+      settingsCards={settingsCards}
     />
   ) : (
     <p className="rounded-lg border bg-white p-6 text-sm">

@@ -1,5 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { InMemoryFacilityRepository } from "../facility/InMemoryFacilityRepository";
+
+vi.mock("../auth/password", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../auth/password")>();
+  const { createLowIterationPasswordHash } = await import("../../test-support/password-hash-fixture");
+  return { ...actual, hashPassword: (plainPassword: string) => createLowIterationPasswordHash(plainPassword) };
+});
 import { verifyPassword } from "../auth/password";
 import { issueAccount, validateAccountIssuanceInput, type AccountRepository, type IssuedAccount } from "./account-issuance";
 

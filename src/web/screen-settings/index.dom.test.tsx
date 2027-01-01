@@ -91,4 +91,11 @@ describe("SettingsScreen", () => {
     render(<SettingsScreen />);
     expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
   });
+
+  it("renders the settings cards it is given with their titles and content", () => {
+    const ExtraCard = () => <p>拡張カードの本文</p>;
+    render(<SettingsScreen settingsCards={[{ id: "extra", title: "拡張カード", Component: ExtraCard }]} />);
+    expect(screen.getByRole("heading", { level: 3, name: "拡張カード" })).toBeDefined();
+    expect(screen.getByText("拡張カードの本文")).toBeDefined();
+  });
 });

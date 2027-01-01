@@ -1,6 +1,6 @@
 import { loginWithPassword, type AuthSessionStore } from "../domain/auth/login";
 import { hashSessionToken } from "../domain/auth/session-token";
-import { APP_BASE_PATH } from "../shared/app-path";
+import { APP_BASE_PATH, sessionCookiePath } from "../shared/app-path";
 import {
   areas,
   canGrantRole,
@@ -15,6 +15,9 @@ import {
 } from "./account/unassigned-accounts";
 
 export const SESSION_COOKIE_NAME = "sid";
+
+export const TENANT_LIST_SQL =
+  "SELECT id, name FROM tenants ORDER BY CASE WHEN id = 'tenant-umino' THEN 0 ELSE 1 END, created_at ASC, id ASC";
 
 export async function handleApiRequest(
   request: Request,
@@ -84,7 +87,7 @@ async function handleManagementRequest(
     if (request.method === "GET")
       return rowsResponse(
         database,
-        "SELECT id, name FROM tenants ORDER BY CASE WHEN id = 'tenant-umino' THEN 0 ELSE 1 END, created_at ASC, id ASC",
+        TENANT_LIST_SQL,
         "tenants",
       );
     if (request.method === "POST") {
@@ -520,7 +523,7 @@ async function handleLogout(
 }
 
 function sessionCookie(value: string, maxAgeSeconds: number): string {
-  return `${SESSION_COOKIE_NAME}=${value}; Path=${APP_BASE_PATH}; Max-Age=${maxAgeSeconds}; HttpOnly; Secure; SameSite=Strict`;
+  return `${SESSION_COOKIE_NAME}=${value}; Path=${sessionCookiePath(APP_BASE_PATH)}; Max-Age=${maxAgeSeconds}; HttpOnly; Secure; SameSite=Strict`;
 }
 
 function readCookie(request: Request, name: string): string | null {

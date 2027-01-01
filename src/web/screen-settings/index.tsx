@@ -3,12 +3,15 @@ import { useEffect, useState } from "react";
 import { APP_BASE_PATH } from "../../shared/app-path";
 import { isPermitted, type Role } from "../../domain/auth/permission";
 import { settingsAreaDefinitions } from "../domain/settings";
+import type { SettingsCard } from "../settings-cards";
 
 export default function SettingsScreen({
   role,
   onOpen,
+  settingsCards = [],
 }: {
   role?: Role;
+  settingsCards?: readonly SettingsCard[];
   onOpen?: (
     screen:
       | "settings/facilities"
@@ -87,6 +90,13 @@ export default function SettingsScreen({
         href: screenKey,
         onOpen: () => onOpen?.(screenKey),
       }))}
-    />
+    >
+      {settingsCards.map(({ id, title, Component }) => (
+        <section key={id} className="rounded-lg border border-[#D9DEE7] bg-white p-5">
+          <h3 className="font-semibold">{title}</h3>
+          <Component />
+        </section>
+      ))}
+    </SettingsView>
   );
 }

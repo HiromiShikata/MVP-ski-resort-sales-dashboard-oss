@@ -56,6 +56,12 @@ async function flushAnswerUpdate() {
   });
 }
 
+async function flushUntil(isDone: () => boolean, maxTurns = 50) {
+  for (let turn = 0; turn < maxTurns && !isDone(); turn++) {
+    await flushAnswerUpdate();
+  }
+}
+
 describe("HomePage AI question panel", () => {
   it.each([true, false])(
     "never reserves bottom padding in the page body for the panel, with the panel open=%s",
@@ -194,10 +200,14 @@ describe("HomePage AI question panel", () => {
     let resolveAnswer: ((response: Response) => void) | undefined;
     vi.stubGlobal("fetch", routeFetch(() => new Promise<Response>((resolve) => { resolveAnswer = resolve; })));
     renderHomePage();
-    await waitFor(() => expect((screen.getByRole("combobox", { name: "施設" }) as HTMLSelectElement).value).toBe("facility-a"));
+    const facilitySelect = () => screen.getByRole("combobox", { name: "施設" }) as HTMLSelectElement;
+    await flushUntil(() => facilitySelect().value === "facility-a");
+    expect(facilitySelect().value).toBe("facility-a");
+    await flushAnswerUpdate();
     fireEvent.change(screen.getByRole("textbox", { name: "質問を入力" }), { target: { value: "質問" } });
     fireEvent.click(screen.getByRole("button", { name: "送信" }));
-    await waitFor(() => expect(screen.getByRole("status")).toBeTruthy());
+    await flushUntil(() => screen.queryByRole("status") !== null);
+    expect(screen.getByRole("status")).toBeTruthy();
     resolveAnswer?.(new Response(JSON.stringify({ answer: "遅れて届いた回答" }), { status: 200 }));
     await flushAnswerUpdate();
     expect(screen.getByText("遅れて届いた回答")).toBeTruthy();

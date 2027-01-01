@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hashPassword } from "../domain/auth/password";
+import { createLowIterationPasswordHash } from "../test-support/password-hash-fixture";
 import { hashSessionToken } from "../domain/auth/session-token";
 import type {
   AuthSessionStore,
@@ -8,6 +8,8 @@ import type {
 } from "../domain/auth/login";
 import type { Role } from "../domain/auth/permission";
 import { handleApiRequest, SESSION_COOKIE_NAME } from "./api";
+
+const demoPasswordHashOnce = createLowIterationPasswordHash("pw-1");
 
 class MemoryStore implements AuthSessionStore {
   readonly sessions = new Map<
@@ -70,9 +72,9 @@ async function buildStore(): Promise<MemoryStore> {
       loginId: "demo",
       displayName: "デモ",
       tenantId: "tenant-umino",
-      tenantName: "海野制作株式会社",
+      tenantName: "Example Operator",
       role,
-      passwordHash: await hashPassword("pw-1"),
+      passwordHash: await demoPasswordHashOnce,
     },
   ]);
 }
@@ -152,7 +154,7 @@ describe("auth api", () => {
         loginId: "demo",
         displayName: "デモ",
         tenantId: "tenant-umino",
-        tenantName: "海野制作株式会社",
+        tenantName: "Example Operator",
         role: {
           id: "super_admin",
           name: "SuperAdmin",
