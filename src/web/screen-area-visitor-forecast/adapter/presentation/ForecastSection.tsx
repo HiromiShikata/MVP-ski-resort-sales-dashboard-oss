@@ -53,6 +53,16 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
       };
     }),
   ];
+  // The y-axis ends at the largest plotted line value, so the forecast band (stacked above the mean) does not set the scale.
+  const plottedValues = [
+    ...forecastMonths.map((item) => item.meanThousand),
+    ...data.history.flatMap((season) =>
+      season.months
+        .filter((item) => months.includes(item.month))
+        .map((item) => item.visitorsThousand),
+    ),
+  ];
+  const plottedMax = Math.ceil(Math.max(0, ...plottedValues) / 10) * 10;
 
   return (
     <section className="rounded-lg border border-[#BDBFC3] bg-white p-4 shadow-xs">
@@ -72,14 +82,20 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
           />
           <XAxis dataKey="month" tick={{ fill: "#565960", fontSize: 12 }} />
           <YAxis
+            allowDataOverflow
+            domain={[0, plottedMax]}
             tick={{ fill: "#565960", fontSize: 12 }}
             width={56}
           />
           <Tooltip />
-          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Legend
+            wrapperStyle={{ fontSize: 12 }}
+            itemSorter={(item) => (item.value === "予測平均" ? 0 : 1)}
+          />
           <Area
             dataKey="low"
             name="予測下限"
+            legendType="none"
             stackId="forecast-band"
             stroke="none"
             fill="transparent"
@@ -88,6 +104,7 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
           <Area
             dataKey="band"
             name="予測範囲"
+            legendType="none"
             stackId="forecast-band"
             stroke="none"
             fill="#E9EFF8"
