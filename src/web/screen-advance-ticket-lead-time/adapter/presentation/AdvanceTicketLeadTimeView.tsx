@@ -131,7 +131,13 @@ export function AdvanceTicketLeadTimeView({ data, guidance = null }: AdvanceTick
             </div>
             <p className="mt-3 text-sm">
               <span className={data.isBelowLastSeason ? "font-semibold text-[#1B2A41]" : "font-semibold text-[#2F5E9E]"}>
-                {`今日時点の前売り累計: 今シーズン ${formatTicketsOrUnregistered(todayTickets.thisSeasonTickets)}、昨年 ${formatTicketsOrUnregistered(todayTickets.lastSeasonTickets)}、前年比 ${yearOverYearText}（昨年の同じ月日までの累計と比べる）`}
+                {"今日時点の前売り累計: "}
+                <span className="whitespace-nowrap">{`今シーズン ${formatTicketsOrUnregistered(todayTickets.thisSeasonTickets)}`}</span>
+                {"、"}
+                <span className="whitespace-nowrap">{`昨年 ${formatTicketsOrUnregistered(todayTickets.lastSeasonTickets)}`}</span>
+                {"、"}
+                <span className="whitespace-nowrap">{`前年比 ${yearOverYearText}`}</span>
+                {"（昨年の同じ月日までの累計と比べる）"}
               </span>
             </p>
           </CardContent>

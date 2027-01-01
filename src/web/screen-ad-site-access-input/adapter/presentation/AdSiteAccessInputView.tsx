@@ -2,9 +2,9 @@ import { japaneseDateOfInstant } from "../../../../shared/business-date";
 import type { AdSiteAccessRecord } from "../../../../domain/ad-site-access/ad-site-access";
 import type { WebFacility } from "../../../domain/facility";
 import { findFacilityName } from "../../../domain/facility";
+import { adSiteAccessChannelNames } from "../../domain/ad-site-access-channel-names";
 
 const numberFormat = new Intl.NumberFormat("ja-JP");
-import { adSiteAccessChannelNames } from "../../domain/ad-site-access-channel-names";
 
 type AdSiteAccessInputViewProps = {
   facilityId: string;

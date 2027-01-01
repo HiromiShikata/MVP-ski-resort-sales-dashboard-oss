@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AdvanceTicketLeadTimeView } from "./AdvanceTicketLeadTimeView";
@@ -47,6 +47,16 @@ describe("AdvanceTicketLeadTimeView cumulative chart", () => {
   it("states today's cumulative tickets per season in text, with 未登録 for a missing value", () => {
     const { container } = render(<AdvanceTicketLeadTimeView data={data} />);
     expect(container).toHaveTextContent("今日時点の前売り累計: 今シーズン 3枚、昨年 2枚、前年比 ＋50%（昨年の同じ月日までの累計と比べる）");
+  });
+
+  it("keeps each today value on one line while the sentence stays one text", () => {
+    const { container } = render(<AdvanceTicketLeadTimeView data={data} />);
+    const sentence = container.querySelector<HTMLElement>("p.mt-3");
+    if (!sentence) throw new Error("today sentence is not rendered");
+    expect(sentence.textContent).toBe("今日時点の前売り累計: 今シーズン 3枚、昨年 2枚、前年比 ＋50%（昨年の同じ月日までの累計と比べる）");
+    for (const value of ["今シーズン 3枚", "昨年 2枚", "前年比 ＋50%"]) {
+      expect(within(sentence).getByText(value)).toHaveClass("whitespace-nowrap");
+    }
   });
 
   it("shows 未登録 for a season without a value today", () => {
