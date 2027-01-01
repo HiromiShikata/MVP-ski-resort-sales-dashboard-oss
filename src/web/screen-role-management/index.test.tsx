@@ -20,16 +20,16 @@ describe("RoleManagementPage", () => {
       <RoleManagementPage
         tenantId="tenant-2"
         tenants={[
-          { id: "tenant-1", name: "雪山スキー場" },
-          { id: "tenant-2", name: "高原スキー場" },
+          { id: "tenant-1", name: "Tenant Alpha" },
+          { id: "tenant-2", name: "Tenant Beta" },
         ]}
       />,
     );
 
     expect(html).toContain('<select aria-label="テナント"');
-    expect(html).toContain('<option value="tenant-1">雪山スキー場</option>');
+    expect(html).toContain('<option value="tenant-1">Tenant Alpha</option>');
     expect(html).toContain(
-      '<option value="tenant-2" selected="">高原スキー場</option>',
+      '<option value="tenant-2" selected="">Tenant Beta</option>',
     );
     expect(html).toContain("権限管理");
   });
