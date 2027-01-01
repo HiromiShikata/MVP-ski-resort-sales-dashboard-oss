@@ -42,15 +42,17 @@ function renderChart(data: ChartPoint[]) {
 }
 
 function seriesCircleCount(container: HTMLElement, stroke: string): number {
-  const seriesGroup = Array.from(container.querySelectorAll<SVGGElement>("g.recharts-line")).find(
-    (group) => group.querySelector(`path.recharts-line-curve[stroke="${stroke}"]`),
-  );
-  return seriesGroup?.querySelectorAll("circle").length ?? 0;
+  // Recharts 3 renders a line's dots in a sibling `g.recharts-line-dots` layer, not inside `g.recharts-line`.
+  return Array.from(container.querySelectorAll<SVGCircleElement>("g.recharts-line-dots circle")).filter(
+    (circle) => circle.getAttribute("fill") === stroke,
+  ).length;
 }
 
 describe("SalesForecastView isolated actual points", () => {
   beforeEach(() => {
     vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(500);
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(256);
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       width: 500, height: 256, top: 0, right: 500, bottom: 256, left: 0, x: 0, y: 0, toJSON: () => undefined,
     });
