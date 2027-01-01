@@ -18,6 +18,23 @@ const data = {
   isBelowLastSeason: false,
 } as const;
 
+const emptyData = {
+  ...data,
+  cumulative: data.cumulative.map((point) => ({
+    ...point,
+    thisSeasonTickets: null,
+    lastSeasonTickets: null,
+  })),
+};
+
+function renderChart(chartData: typeof data | typeof emptyData) {
+  return render(<AdvanceTicketLeadTimeView data={chartData} />);
+}
+
+function yAxisLine(container: HTMLElement): SVGLineElement | null {
+  return container.querySelector(".recharts-yAxis .recharts-cartesian-axis-line");
+}
+
 describe("AdvanceTicketLeadTimeView cumulative chart", () => {
   beforeEach(() => {
     vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
@@ -44,5 +61,18 @@ describe("AdvanceTicketLeadTimeView cumulative chart", () => {
     expect(screen.getByText("昨年")).toBeInTheDocument();
     expect(container.querySelectorAll(".recharts-line-curve")).toHaveLength(2);
     expect(container.querySelectorAll("circle")).toHaveLength(1);
+  });
+
+  it.each([
+    { name: "all values are null", chartData: emptyData, drawsLine: false },
+    { name: "at least one value is a number", chartData: data, drawsLine: true },
+  ])("$name", async ({ chartData, drawsLine }) => {
+    vi.useFakeTimers();
+    const scenario = renderChart(chartData);
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    expect(Boolean(yAxisLine(scenario.container))).toBe(drawsLine);
   });
 });

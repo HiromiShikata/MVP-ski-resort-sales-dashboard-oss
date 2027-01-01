@@ -39,6 +39,16 @@ function seriesCircleCount(container: HTMLElement, stroke: string): number {
   ).length;
 }
 
+function renderLineChart(data: AdSiteAccessChartData[]) {
+  return renderChart(data);
+}
+
+function lineChartYAxisLines(container: HTMLElement): SVGLineElement[] {
+  const line = container.querySelector(".recharts-line-curve");
+  const chart = line?.closest("svg");
+  return Array.from(chart?.querySelectorAll<SVGLineElement>(".recharts-yAxis .recharts-cartesian-axis-line") ?? []);
+}
+
 describe("AdSiteAccessView isolated sessions points", () => {
   beforeEach(() => {
     vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
@@ -75,5 +85,21 @@ describe("AdSiteAccessView isolated sessions points", () => {
     });
 
     expect(seriesCircleCount(scenario.container, "#2F5E9E")).toBe(expectedCircles);
+  });
+
+  it.each([
+    { name: "all values are null", sessions: [null, null, null], sales: [null, null, null], drawsLines: false },
+    { name: "values exist", sessions: [1, null, null], sales: [null, 2, null], drawsLines: true },
+  ])("draws both line-chart axis lines when $name", async ({ sessions, sales, drawsLines }) => {
+    vi.useFakeTimers();
+    const scenario = renderLineChart(sessions.map((value, index) => ({
+      ...chartData([value])[0],
+      advanceTicketSales: sales[index],
+    })));
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    expect(lineChartYAxisLines(scenario.container)).toHaveLength(drawsLines ? 2 : 0);
   });
 });
