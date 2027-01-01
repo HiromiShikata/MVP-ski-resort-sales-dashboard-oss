@@ -54,7 +54,6 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
       };
     }),
   ];
-  // The y-axis ends at the largest plotted line value, so the forecast band (stacked above the mean) does not set the scale.
   const plottedValues = [
     ...forecastMonths.map((item) => item.meanThousand),
     ...data.history.flatMap((season) =>

@@ -34,7 +34,6 @@ function renderChart(data: AdSiteAccessChartData[]) {
 }
 
 function seriesCircleCount(container: HTMLElement, stroke: string): number {
-  // Recharts 3 renders a line's dots in a sibling `g.recharts-line-dots` layer, not inside `g.recharts-line`.
   return Array.from(container.querySelectorAll<SVGCircleElement>("g.recharts-line-dots circle")).filter(
     (circle) => circle.getAttribute("fill") === stroke,
   ).length;
