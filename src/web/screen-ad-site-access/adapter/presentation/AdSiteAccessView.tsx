@@ -343,7 +343,7 @@ export function AdSiteAccessView({
                         ? "—"
                         : formatYen(row.costPerPurchase)}
                       {lowest ? (
-                        <span className="ml-2 rounded bg-[#F2C46D] px-1.5 py-0.5 text-xs text-[#1B2A41]">
+                        <span data-screen-context-space-before className="ml-2 rounded bg-[#F2C46D] px-1.5 py-0.5 text-xs text-[#1B2A41]">
                           最も低い
                         </span>
                       ) : null}

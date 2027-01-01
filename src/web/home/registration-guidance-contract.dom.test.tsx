@@ -172,9 +172,9 @@ const questionContracts: Record<string, readonly QuestionContract[]> = {
     { question: "昨年の前売り券の累計は何枚でしたか", answeringValues: ["利用日", "1111"] },
   ],
   "ad-site-access": [
-    { question: "広告費がいちばん大きい経路はどれですか", answeringValues: ["Google 広告", "¥2,222,221"] },
-    { question: "クリックがいちばん多い経路はどれですか", answeringValues: ["Google 広告", "5,801"] },
-    { question: "表示回数がいちばん多い経路はどれですか", answeringValues: ["Google 広告", "12,221"] },
+    { question: "費用がいちばん大きいチャネルはどれですか", answeringValues: ["Google 広告", "¥2,222,221"] },
+    { question: "クリックがいちばん多いチャネルはどれですか", answeringValues: ["Google 広告", "5,801"] },
+    { question: "表示回数がいちばん多いチャネルはどれですか", answeringValues: ["Google 広告", "12,221"] },
   ],
   "sales-registration": [
     { question: "いちばん新しい登録の日付はいつですか", answeringValues: ["2026-12-29"] },
@@ -193,8 +193,8 @@ const questionContracts: Record<string, readonly QuestionContract[]> = {
   ],
   "ad-site-access-input": [
     { question: "いちばん新しい登録の日付はいつですか", answeringValues: ["2026-12-29"] },
-    { question: "2026-12-29の広告費はいくらですか", answeringValues: ["1,234,567"] },
-    { question: "2026-12-29のサイトのアクセス数はいくつですか", answeringValues: ["2,345"] },
+    { question: "2026-12-29のGoogle 広告の広告費はいくらですか", answeringValues: ["1,234,567"] },
+    { question: "2026-12-29のGoogle 広告のサイトのアクセス数はいくつですか", answeringValues: ["2,345"] },
   ],
 };
 

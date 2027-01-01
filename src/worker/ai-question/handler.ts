@@ -2,13 +2,15 @@ import { D1AiQuestionUsageStore } from "../../adapter/d1/D1AiQuestionUsageStore"
 import { AI_DAILY_LIMIT_MESSAGE } from "./daily-limit-message";
 import {
   AI_QUESTION_MODEL,
+  buildAiQuestionInput,
+  type AiQuestionInput,
   buildAiQuestionMessages,
   parseAiQuestionRequest,
+  readAiQuestionAnswer,
   utcDay,
-  type AiChatMessage,
 } from "../../domain/ai-question/ai-question";
 import { isPermitted, type Area } from "../../domain/auth/permission";
-import { isWithinWorkersAiInputBudget, WORKERS_AI_DAILY_CALL_LIMIT, WORKERS_AI_MAX_OUTPUT_TOKENS } from "../../domain/workers-ai/input-budget";
+import { isWithinWorkersAiInputBudget, WORKERS_AI_DAILY_CALL_LIMIT } from "../../domain/workers-ai/input-budget";
 import { jsonResponse } from "../http/json-response";
 import type { Env } from "../index";
 import { findAuthenticatedUser } from "../session/find-authenticated-user";
@@ -35,31 +37,25 @@ export async function handlePostAiQuestion(request: Request, env: Env, nowMs: nu
   }
   try {
     if (env.AI === undefined) return unavailable();
-    const result = await runAiQuestion(env.AI, {
-      messages,
-      max_tokens: WORKERS_AI_MAX_OUTPUT_TOKENS,
-    });
-    if (typeof result !== "object" || result === null || !("response" in result) || typeof result.response !== "string") {
+    const result = await runAiQuestion(env.AI, buildAiQuestionInput(messages));
+    const reading = readAiQuestionAnswer(result);
+    if (reading.kind === "unusable") {
       console.error("AI question returned an unusable response", describeAiQuestionResult(result));
       return unavailable();
     }
-    const answer = result.response.trim();
-    if (answer === "") {
-      console.error("AI question returned an empty response");
+    if (reading.kind === "empty") {
+      console.error("AI question returned an empty or truncated response");
       return emptyUnavailable();
     }
-    return jsonResponse({ answer }, 200);
+    return jsonResponse({ answer: reading.text }, 200);
   } catch (error) {
     console.error("AI question failed", error);
     return unavailable();
   }
 }
 
-type AiQuestionInput = { messages: AiChatMessage[]; max_tokens: number };
-type AiQuestionOutput = { response?: string } | ReadableStream;
-
-function runAiQuestion(ai: { run(model: string, input: unknown): Promise<unknown> }, input: AiQuestionInput): Promise<AiQuestionOutput> {
-  return ai.run(AI_QUESTION_MODEL, input) as Promise<AiQuestionOutput>;
+function runAiQuestion(ai: { run(model: string, input: unknown): Promise<unknown> }, input: AiQuestionInput): Promise<unknown> {
+  return ai.run(AI_QUESTION_MODEL, input);
 }
 
 function describeAiQuestionResult(result: unknown): { type: string; keys?: string[] } {

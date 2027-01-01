@@ -52,7 +52,7 @@ class FakeD1Database {
 
 function buildEnvironment() {
   const database = new FakeD1Database();
-  const run = vi.fn().mockResolvedValue({ response: "  回答です。  " });
+  const run = vi.fn().mockResolvedValue(chatResult("  回答です。  "));
   return { DB: database as unknown as D1Database, ASSETS: {} as Fetcher, AI: { run }, database, run };
 }
 
@@ -65,6 +65,10 @@ function request(body: unknown, cookie = "sid=valid") {
 }
 
 type AiQuestionResponseBody = { error?: string; messages?: string[]; answer?: string };
+
+function chatResult(content: unknown, finishReason = "stop") {
+  return { choices: [{ message: { role: "assistant", content }, finish_reason: finishReason }] };
+}
 
 async function readJson(response: Response): Promise<AiQuestionResponseBody> {
   return (await response.json()) as AiQuestionResponseBody;
@@ -90,8 +94,10 @@ describe("handlePostAiQuestion", () => {
     expect(response.status).toBe(200);
     expect(await readJson(response)).toEqual({ answer: "回答です。" });
     expect(environment.run).toHaveBeenCalledWith(AI_QUESTION_MODEL, {
-      max_tokens: 400,
       messages: buildAiQuestionMessages({ ...validBody, screenContext: "" }),
+      reasoning_effort: "low",
+      temperature: 0,
+      max_tokens: 1000,
     });
   });
 
@@ -208,14 +214,19 @@ describe("handlePostAiQuestion", () => {
   it("passes the model, token limit, and built messages, then trims the answer", async () => {
     const environment = buildEnvironment();
     const response = await handlePostAiQuestion(request(validBody), environment as never, nowMs);
-    expect(environment.run).toHaveBeenCalledWith(AI_QUESTION_MODEL, { max_tokens: 400, messages: buildAiQuestionMessages(validBody) });
+    expect(environment.run).toHaveBeenCalledWith(AI_QUESTION_MODEL, {
+      messages: buildAiQuestionMessages(validBody),
+      reasoning_effort: "low",
+      temperature: 0,
+      max_tokens: 1000,
+    });
     expect(response.status).toBe(200);
     expect(await readJson(response)).toEqual({ answer: "回答です。" });
   });
 
   it.each(["", "   ", "\n\t"])("returns the unavailable answer message for a %j model response", async (responseText) => {
     const environment = buildEnvironment();
-    environment.run.mockResolvedValue({ response: responseText });
+    environment.run.mockResolvedValue(chatResult(responseText));
 
     const response = await handlePostAiQuestion(request(validBody), environment as never, nowMs);
 
@@ -225,6 +236,16 @@ describe("handlePostAiQuestion", () => {
     expect(environment.run).toHaveBeenCalledTimes(1);
   });
 
+  it("returns the unavailable answer message when the model stops at the output limit", async () => {
+    const environment = buildEnvironment();
+    environment.run.mockResolvedValue(chatResult("途中まで", "length"));
+
+    const response = await handlePostAiQuestion(request(validBody), environment as never, nowMs);
+
+    expect(response.status).toBe(502);
+    expect((await readJson(response)).messages?.[0]).toContain("答えを作れませんでした");
+  });
+
   it("invokes a Workers AI binding with its binding receiver", async () => {
     const environment = buildEnvironment();
     const binding = {
@@ -232,8 +253,8 @@ describe("handlePostAiQuestion", () => {
       run(this: { marker: string }, model: typeof AI_QUESTION_MODEL, input: unknown) {
         expect(this.marker).toBe("Workers AI binding");
         expect(model).toBe(AI_QUESTION_MODEL);
-        expect(input).toEqual({ messages: buildAiQuestionMessages(validBody), max_tokens: 400 });
-        return Promise.resolve({ response: "結合された回答" });
+        expect(input).toEqual({ messages: buildAiQuestionMessages(validBody), reasoning_effort: "low", temperature: 0, max_tokens: 1000 });
+        return Promise.resolve(chatResult("結合された回答"));
       },
     };
     const response = await handlePostAiQuestion(request(validBody), { ...environment, AI: binding } as never, nowMs);
@@ -243,8 +264,9 @@ describe("handlePostAiQuestion", () => {
 
   it.each([
     { name: "throws", result: undefined, throws: true },
-    { name: "returns a non-string response", result: { response: 123 }, throws: false },
-    { name: "returns no response", result: {}, throws: false },
+    { name: "returns a non-string content", result: chatResult(123), throws: false },
+    { name: "returns no choices", result: {}, throws: false },
+    { name: "returns the former response shape", result: { response: "回答です。" }, throws: false },
   ])("returns 502 for AI that $name without refunding usage and logs the failure", async ({ result, throws }) => {
     const environment = buildEnvironment();
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);

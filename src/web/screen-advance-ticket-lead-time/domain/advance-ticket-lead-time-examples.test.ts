@@ -16,4 +16,11 @@ describe("buildAdvanceTicketLeadTimeExamples", () => {
   it("does not offer questions for null values", () => {
     expect(buildAdvanceTicketLeadTimeExamples({ buckets: [{ label: "3〜7日前", sharePercent: null }], cumulative: [{ label: "12月30日", thisSeasonTickets: null, lastSeasonTickets: null }] } as never)).toEqual([]);
   });
+
+  it("offers the cumulative question only while the current season has a value", () => {
+    expect(buildAdvanceTicketLeadTimeExamples({
+      buckets: [{ label: "3〜7日前", sharePercent: null }],
+      cumulative: [{ label: "7月1日", thisSeasonTickets: null, lastSeasonTickets: 4 }],
+    } as never)).toEqual(["昨年の前売り券の累計は何枚でしたか"]);
+  });
 });

@@ -2,16 +2,9 @@ import { japaneseDateOfInstant } from "../../../../shared/business-date";
 import type { AdSiteAccessRecord } from "../../../../domain/ad-site-access/ad-site-access";
 import type { WebFacility } from "../../../domain/facility";
 import { findFacilityName } from "../../../domain/facility";
+import { adSiteAccessChannelNames } from "../../domain/ad-site-access-channel-names";
 
 const numberFormat = new Intl.NumberFormat("ja-JP");
-const channelNames: Record<string, string> = {
-  google: "Google 広告",
-  yahoo: "Yahoo!広告",
-  meta: "Meta",
-  line: "LINE",
-  flyer: "チラシ",
-  organic: "広告以外",
-};
 
 type AdSiteAccessInputViewProps = {
   facilityId: string;
@@ -200,7 +193,7 @@ export function AdSiteAccessInputView({
                   <td className="py-2">
                     {findFacilityName(facilities, record.facilityId)}
                     <br />
-                    {channelNames[record.channel ?? ""] ?? record.channel ?? "—"}
+                    {adSiteAccessChannelNames[record.channel ?? ""] ?? record.channel ?? "—"}
                     {record.advancePurchaseCount != null && (
                       <>
                         <br />

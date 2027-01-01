@@ -107,4 +107,9 @@ export function buildAdvanceTicketLeadTimeData(
   };
 }
 
+export function currentCumulativeTickets(cumulative: readonly CumulativeAdvanceSalesPoint[]): { thisSeasonTickets: number | null; lastSeasonTickets: number | null } {
+  const latest = cumulative.reduce<CumulativeAdvanceSalesPoint | null>((latestPoint, point) => point.thisSeasonTickets === null ? latestPoint : point, null);
+  return { thisSeasonTickets: latest?.thisSeasonTickets ?? null, lastSeasonTickets: latest?.lastSeasonTickets ?? null };
+}
+
 export const formatYearOverYearPercent = (percent: number): string => percent < 0 ? `−${Math.abs(percent)}%` : `＋${percent}%`;

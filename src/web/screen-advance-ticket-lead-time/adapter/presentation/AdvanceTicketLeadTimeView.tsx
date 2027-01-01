@@ -1,6 +1,6 @@
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../components/ui/card";
-import { formatYearOverYearPercent, type AdvanceTicketLeadTimeData } from "../../domain/advanceTicketLeadTimeData";
+import { currentCumulativeTickets, formatYearOverYearPercent, type AdvanceTicketLeadTimeData } from "../../domain/advanceTicketLeadTimeData";
 import { RegistrationGuidance } from "../../../components/registration-guidance/RegistrationGuidance";
 
 const colors = {
@@ -14,6 +14,8 @@ const colors = {
 
 const formatTickets = (value: number | null): string => (value === null ? "—" : `${value.toLocaleString("ja-JP")}枚`);
 
+const formatTicketsOrUnregistered = (value: number | null): string => (value === null ? "未登録" : formatTickets(value));
+
 type AdvanceTicketLeadTimeViewProps = {
   data: AdvanceTicketLeadTimeData;
   guidance?: { message: string; action: { label: string; onClick: () => void } | null } | null;
@@ -22,6 +24,7 @@ type AdvanceTicketLeadTimeViewProps = {
 export function AdvanceTicketLeadTimeView({ data, guidance = null }: AdvanceTicketLeadTimeViewProps) {
   const largestShare = Math.max(...data.buckets.map((bucket) => bucket.sharePercent ?? 0));
   const yearOverYearText = data.yearOverYearPercent === null ? "—" : formatYearOverYearPercent(data.yearOverYearPercent);
+  const todayTickets = currentCumulativeTickets(data.cumulative);
   const latestCurrentSeasonDay = data.cumulative.reduce((latestDay, point) => (
     point.thisSeasonTickets === null ? latestDay : point.daysFromSeasonStart
   ), -1);
@@ -128,7 +131,13 @@ export function AdvanceTicketLeadTimeView({ data, guidance = null }: AdvanceTick
             </div>
             <p className="mt-3 text-sm">
               <span className={data.isBelowLastSeason ? "font-semibold text-[#1B2A41]" : "font-semibold text-[#2F5E9E]"}>
-                {`今日時点の前売り累計は前年比 ${yearOverYearText}（昨年の同じ月日までの累計と比べる）`}
+                {"今日時点の前売り累計: "}
+                <span className="whitespace-nowrap">{`今シーズン ${formatTicketsOrUnregistered(todayTickets.thisSeasonTickets)}`}</span>
+                {"、"}
+                <span className="whitespace-nowrap">{`昨年 ${formatTicketsOrUnregistered(todayTickets.lastSeasonTickets)}`}</span>
+                {"、"}
+                <span className="whitespace-nowrap">{`前年比 ${yearOverYearText}`}</span>
+                {"（昨年の同じ月日までの累計と比べる）"}
               </span>
             </p>
           </CardContent>
