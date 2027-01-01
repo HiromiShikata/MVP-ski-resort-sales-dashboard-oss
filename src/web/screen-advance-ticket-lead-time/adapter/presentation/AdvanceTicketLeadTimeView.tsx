@@ -87,6 +87,7 @@ export function AdvanceTicketLeadTimeView({ data, guidance = null }: AdvanceTick
                   <CartesianGrid stroke={colors.line} strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="label" tick={{ fill: colors.muted, fontSize: 12 }} stroke={colors.line} />
                   <YAxis
+                    axisLine={data.cumulative.some((point) => point.thisSeasonTickets !== null || point.lastSeasonTickets !== null)}
                     tick={{ fill: colors.muted, fontSize: 12 }}
                     stroke={colors.line}
                     tickFormatter={(value: number) => value.toLocaleString("ja-JP")}

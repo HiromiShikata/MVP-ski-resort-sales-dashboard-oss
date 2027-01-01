@@ -112,7 +112,7 @@ export function ForecastSection({ data }: { data: AreaVisitorForecast }) {
             name="予測平均"
             stroke="#2F5E9E"
             strokeWidth={3}
-            dot={{ r: 4 }}
+            dot={{ r: 4, clipDot: false }}
             isAnimationActive={false}
           />
           {data.history.map((season, index) => (

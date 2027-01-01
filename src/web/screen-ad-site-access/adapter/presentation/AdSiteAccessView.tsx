@@ -230,6 +230,7 @@ export function AdSiteAccessView({
                   />
                   <YAxis
                     yAxisId="sessions"
+                    axisLine={chartData.some((point) => point.sessions !== null || point.advanceTicketSales !== null)}
                     tick={{ fill: "#565960", fontSize: 12 }}
                     stroke="#BDBFC3"
                     width={48}
@@ -237,6 +238,7 @@ export function AdSiteAccessView({
                   <YAxis
                     yAxisId="sales"
                     orientation="right"
+                    axisLine={chartData.some((point) => point.sessions !== null || point.advanceTicketSales !== null)}
                     tick={{ fill: "#565960", fontSize: 12 }}
                     stroke="#BDBFC3"
                     width={40}
