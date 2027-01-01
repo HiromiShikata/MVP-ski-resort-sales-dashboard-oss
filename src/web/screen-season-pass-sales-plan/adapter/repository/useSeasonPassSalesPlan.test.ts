@@ -96,6 +96,54 @@ describe("useSeasonPassSalesPlan", () => {
     }
   });
 
+  it("replaces the records with the new facility's records when the facility changes", async () => {
+    const salesRecord = (facilityId: string, tierName: string) => ({ facilityId, ticketType: "season_pass", season: "2025-26", tierName, saleDate: "2025-10-01", priceYen: 10000, perks: "", ticketCount: 1, quantityLimit: 10 });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith("/api/market-ticket-price")) return Promise.resolve(Response.json(marketTicketPrice));
+        const facilityId = url.includes("facility-b") ? "facility-b" : "facility-a";
+        return Promise.resolve(Response.json({ records: [salesRecord(facilityId, facilityId === "facility-b" ? "通常" : "早割")] }));
+      }),
+    );
+
+    useSalesPlanUnderTest("facility-a");
+    await flushMicrotasks();
+    expect(reactState.slots[0]?.value).toEqual([salesRecord("facility-a", "早割")]);
+
+    useSalesPlanUnderTest("facility-b");
+    await flushMicrotasks();
+    expect(reactState.slots[0]?.value).toEqual([salesRecord("facility-b", "通常")]);
+    expect(reactState.slots[1]?.value).toEqual(marketTicketPrice);
+    expect(reactState.slots[2]?.value).toBe(false);
+    expect(reactState.slots[3]?.value).toBe(null);
+  });
+
+  it("clears the error of a failed facility when the facility changes to none", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith("/api/market-ticket-price")) return Promise.resolve(Response.json(marketTicketPrice));
+        return Promise.resolve(new Response(null, { status: 503 }));
+      }),
+    );
+    useSalesPlanUnderTest("facility-a");
+    await flushMicrotasks();
+    expect(reactState.slots[3]?.value).toBe("データを取得できません");
+
+    const fetchMock = vi.fn((input: RequestInfo | URL) => Promise.resolve(String(input).endsWith("/api/market-ticket-price") ? Response.json(marketTicketPrice) : new Response(null, { status: 404 })));
+    vi.stubGlobal("fetch", fetchMock);
+    useSalesPlanUnderTest("");
+    await flushMicrotasks();
+    expect(reactState.slots[0]?.value).toEqual([]);
+    expect(reactState.slots[1]?.value).toEqual(marketTicketPrice);
+    expect(reactState.slots[2]?.value).toBe(false);
+    expect(reactState.slots[3]?.value).toBe(null);
+    expect(fetchMock.mock.calls.map(([input]) => String(input))).toEqual([`${APP_BASE_PATH}/api/market-ticket-price`]);
+  });
+
   it.each([
     ["tierName", "tierNameCharacters"],
     ["perks", "perksCharacters"],
