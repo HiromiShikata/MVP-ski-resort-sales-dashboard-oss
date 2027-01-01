@@ -43,10 +43,16 @@ function renderLineChart(data: AdSiteAccessChartData[]) {
   return renderChart(data);
 }
 
-function lineChartYAxisLines(container: HTMLElement): SVGLineElement[] {
-  const line = container.querySelector(".recharts-line-curve");
-  const chart = line?.closest("svg");
-  return Array.from(chart?.querySelectorAll<SVGLineElement>(".recharts-yAxis .recharts-cartesian-axis-line") ?? []);
+function lineChart(container: HTMLElement): SVGSVGElement | null {
+  const title = Array.from(container.querySelectorAll<HTMLHeadingElement>("h2")).find(
+    (heading) => heading.textContent === "サイト訪問と前売り購入（週別）",
+  );
+  const card = title?.closest("div.rounded-lg");
+  return card?.querySelector<SVGSVGElement>("svg.recharts-surface:not([aria-label])") ?? null;
+}
+
+function lineChartYAxisLines(chart: SVGSVGElement): SVGLineElement[] {
+  return Array.from(chart.querySelectorAll<SVGLineElement>(".recharts-yAxis .recharts-cartesian-axis-line"));
 }
 
 describe("AdSiteAccessView isolated sessions points", () => {
@@ -100,6 +106,8 @@ describe("AdSiteAccessView isolated sessions points", () => {
       vi.advanceTimersByTime(2000);
     });
 
-    expect(lineChartYAxisLines(scenario.container)).toHaveLength(drawsLines ? 2 : 0);
+    const chart = lineChart(scenario.container);
+    expect(chart).not.toBeNull();
+    expect(lineChartYAxisLines(chart as SVGSVGElement)).toHaveLength(drawsLines ? 2 : 0);
   });
 });
