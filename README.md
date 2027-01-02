@@ -18,6 +18,8 @@ No credentials or deployment identifiers are included in this repository. Provid
 - `npm run build`
 - `npm run e2e`
 
+The pre-push hook runs `npm run lint`, `npm run typecheck`, and the vitest tests affected by the commits being pushed. CI runs the tests affected by the change against the base branch in four parallel shards on every pull request and on pushes to `main`, and fails unless every shard succeeds. When the change touches a vitest or vite config, `package.json`, `package-lock.json`, or a `tsconfig*.json` file, the shards run the whole suite instead (`scripts/ci-test-scope.sh` decides).
+
 The app is served only under the path in `src/shared/app-path.ts`. Requests outside that path return 404. E2E tests use a local Worker and local D1.
 
 ## Deployment
