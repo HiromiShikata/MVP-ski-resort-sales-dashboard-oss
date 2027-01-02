@@ -31,7 +31,6 @@ type Case = {
 let fixture: Fixture;
 let preparedRefs: string[] = [];
 
-// git exports GIT_DIR and related variables into a hook; they must not reach the temporary repositories.
 const childEnv = (): NodeJS.ProcessEnv =>
   Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 
@@ -175,7 +174,6 @@ const cases: Case[] = [
 
 beforeAll(() => {
   fixture = setupFixture();
-  // Commits and pushes run here, under the 60 s hook timeout, so each test only runs the hook.
   preparedRefs = cases.map((testCase) => testCase.refsFor(fixture, testCase.branch));
 }, 60_000);
 
