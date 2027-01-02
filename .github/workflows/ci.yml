@@ -25,7 +25,21 @@ jobs:
       - run: npm run typecheck
       - run: npx vitest run src/worker/api.contract.test.ts
       - run: npm run build
+  test-scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    outputs:
+      mode: ${{ steps.scope.outputs.mode }}
+    env:
+      BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: scope
+        run: echo "mode=$(git diff --name-only "$BASE" HEAD | sh scripts/ci-test-scope.sh)" >> "$GITHUB_OUTPUT"
   affected-test-shard:
+    needs: [test-scope]
     runs-on: ubuntu-latest
     timeout-minutes: 7
     strategy:
@@ -34,6 +48,7 @@ jobs:
         shard: [1, 2, 3, 4]
     env:
       BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}
+      MODE: ${{ needs.test-scope.outputs.mode }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,7 +58,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx vitest run --changed "$BASE" --shard=${{ matrix.shard }}/4 --passWithNoTests
+      - name: Run the whole suite when the test setup changed, otherwise the affected tests
+        run: |
+          if [ "$MODE" = all ]; then
+            npx vitest run --shard=${{ matrix.shard }}/4 --passWithNoTests
+          else
+            npx vitest run --changed "$BASE" --shard=${{ matrix.shard }}/4 --passWithNoTests
+          fi
   affected-test:
     needs: [affected-test-shard]
     if: always()
