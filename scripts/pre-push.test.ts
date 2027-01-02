@@ -29,9 +29,14 @@ type Case = {
 };
 
 let fixture: Fixture;
+let preparedRefs: string[] = [];
+
+// git exports GIT_DIR and related variables into a hook; they must not reach the temporary repositories.
+const childEnv = (): NodeJS.ProcessEnv =>
+  Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 
 const git = (cwd: string, ...args: string[]): string =>
-  execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  execFileSync("git", args, { cwd, encoding: "utf8", env: childEnv() }).trim();
 
 const writeStub = (stubBin: string, name: string): void => {
   const path = join(stubBin, name);
@@ -170,23 +175,27 @@ const cases: Case[] = [
 
 beforeAll(() => {
   fixture = setupFixture();
+  // Commits and pushes run here, under the 60 s hook timeout, so each test only runs the hook.
+  preparedRefs = cases.map((testCase) => testCase.refsFor(fixture, testCase.branch));
 }, 60_000);
 
 afterAll(() => {
-  rmSync(fixture.root, { recursive: true, force: true });
+  if (fixture) {
+    rmSync(fixture.root, { recursive: true, force: true });
+  }
 });
 
 describe("pre-push hook", () => {
-  for (const testCase of cases) {
+  cases.forEach((testCase, index) => {
     it(testCase.name, () => {
-      const refs = testCase.refsFor(fixture, testCase.branch);
+      const refs = preparedRefs[index];
       const logPath = join(fixture.root, `${testCase.branch}.log`);
       const result = spawnSync(hookPath, [], {
         cwd: fixture.repo,
         input: refs,
         encoding: "utf8",
         env: {
-          ...process.env,
+          ...childEnv(),
           PATH: `${fixture.stubBin}:${process.env.PATH ?? ""}`,
           STUB_LOG: logPath,
           ...testCase.env,
@@ -197,5 +206,5 @@ describe("pre-push hook", () => {
         testCase.expectPass,
       );
     });
-  }
+  });
 });
