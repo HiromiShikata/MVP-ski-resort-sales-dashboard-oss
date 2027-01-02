@@ -1,5 +1,16 @@
 #!/bin/sh
-# Blocks a push until lint and type-check pass. The full test suite runs in CI.
+# Blocks a push until lint and type-check pass, and the vitest tests affected by the pushed commits pass.
+# A push that only deletes refs checks nothing.
 set -e
+hooks_dir="$(dirname "$0")"
+refs="$(cat)"
+plan="$(printf '%s\n' "$refs" | sh "$hooks_dir/../scripts/pre-push-plan.sh")"
+if [ -z "$plan" ]; then
+  exit 0
+fi
 npm run lint
 npm run typecheck
+files="$(printf '%s\n' "$plan" | sed '1d')"
+if [ -n "$files" ]; then
+  printf '%s\n' "$files" | xargs -d '\n' npx vitest related --run --passWithNoTests
+fi

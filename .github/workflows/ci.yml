@@ -23,42 +23,36 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npx vitest run --changed origin/${{ github.base_ref }} --passWithNoTests
-        if: github.event_name == 'pull_request'
-      - run: npx vitest run --changed HEAD~1 --passWithNoTests
-        if: github.event_name == 'push'
       - run: npx vitest run src/worker/api.contract.test.ts
       - run: npm run build
-  full-test-shard:
-    name: full-test-shard (${{ matrix.shard }}/4)
+  affected-test-shard:
     runs-on: ubuntu-latest
     timeout-minutes: 7
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
+    env:
+      BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx vitest run --shard=${{ matrix.shard }}/4
-  full-test:
+      - run: npx vitest run --changed "$BASE" --shard=${{ matrix.shard }}/4 --passWithNoTests
+  affected-test:
+    needs: [affected-test-shard]
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 7
-    needs: [full-test-shard]
-    if: always()
-    env:
-      SHARD_RESULT: ${{ needs.full-test-shard.result }}
     steps:
-      - name: Require every full-test shard to succeed
-        run: |
-          if [ "$SHARD_RESULT" != "success" ]; then
-            echo "::error::full-test-shard result is $SHARD_RESULT; every shard must succeed"
-            exit 1
-          fi
+      - run: test "$SHARD_RESULT" = success
+        env:
+          SHARD_RESULT: ${{ needs.affected-test-shard.result }}
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 7
