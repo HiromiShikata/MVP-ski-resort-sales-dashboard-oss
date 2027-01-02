@@ -26,6 +26,7 @@ type Case = {
   env: Record<string, string>;
   expectedLog: string[];
   expectPass: boolean;
+  withoutOriginMain?: boolean;
 };
 
 let fixture: Fixture;
@@ -170,6 +171,18 @@ const cases: Case[] = [
     expectedLog: ["npm run lint"],
     expectPass: false,
   },
+  {
+    name: "missing origin/main blocks the push before any check runs",
+    branch: "missing-origin-main-branch",
+    refsFor: (f, branch) => {
+      git(f.repo, "switch", "-q", "-c", branch, "origin/main");
+      return refLine(branch, commitFiles(f.repo, ["j.ts"], "Add first file"), zeroSha);
+    },
+    env: {},
+    expectedLog: [],
+    expectPass: false,
+    withoutOriginMain: true,
+  },
 ];
 
 beforeAll(() => {
@@ -188,6 +201,12 @@ describe("pre-push hook", () => {
     it(testCase.name, () => {
       const refs = preparedRefs[index];
       const logPath = join(fixture.root, `${testCase.branch}.log`);
+      const originMainSha = testCase.withoutOriginMain
+        ? git(fixture.repo, "rev-parse", "refs/remotes/origin/main")
+        : "";
+      if (testCase.withoutOriginMain) {
+        git(fixture.repo, "update-ref", "-d", "refs/remotes/origin/main");
+      }
       const result = spawnSync(hookPath, [], {
         cwd: fixture.repo,
         input: refs,
@@ -199,6 +218,9 @@ describe("pre-push hook", () => {
           ...testCase.env,
         },
       });
+      if (testCase.withoutOriginMain) {
+        git(fixture.repo, "update-ref", "refs/remotes/origin/main", originMainSha);
+      }
       expect(readLog(logPath)).toEqual(testCase.expectedLog);
       expect(result.status === 0, `exit ${result.status}: ${result.stderr}`).toBe(
         testCase.expectPass,
