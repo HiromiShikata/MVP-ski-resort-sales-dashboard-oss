@@ -18,6 +18,8 @@ No credentials or deployment identifiers are included in this repository. Provid
 - `npm run build`
 - `npm run e2e`
 
+The pre-push hook runs `npm run lint` and `npm run typecheck`. CI runs the full `npm test` suite, split into four shards, on every pull request and on pushes to `main`.
+
 The app is served only under the path in `src/shared/app-path.ts`. Requests outside that path return 404. E2E tests use a local Worker and local D1.
 
 ## Deployment

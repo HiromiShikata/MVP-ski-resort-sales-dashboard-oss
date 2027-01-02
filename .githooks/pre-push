@@ -1,6 +1,5 @@
 #!/bin/sh
-# Blocks a push until lint, type-check and unit tests pass.
+# Blocks a push until lint and type-check pass. The full test suite runs in CI.
 set -e
 npm run lint
 npm run typecheck
-npx vitest run --passWithNoTests

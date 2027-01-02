@@ -29,6 +29,36 @@ jobs:
         if: github.event_name == 'push'
       - run: npx vitest run src/worker/api.contract.test.ts
       - run: npm run build
+  full-test-shard:
+    name: full-test-shard (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run --shard=${{ matrix.shard }}/4
+  full-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    needs: [full-test-shard]
+    if: always()
+    env:
+      SHARD_RESULT: ${{ needs.full-test-shard.result }}
+    steps:
+      - name: Require every full-test shard to succeed
+        run: |
+          if [ "$SHARD_RESULT" != "success" ]; then
+            echo "::error::full-test-shard result is $SHARD_RESULT; every shard must succeed"
+            exit 1
+          fi
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 7
